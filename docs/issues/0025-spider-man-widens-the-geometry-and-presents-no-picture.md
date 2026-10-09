@@ -1,7 +1,7 @@
 ---
 id: 25
 title: Spider-Man 1's widening owner widens the geometry and the product presents 0.00% non-black, so there is no picture to prove it with
-status: open
+status: resolved
 symptom: The title has a hand-written widescreen owner, a booting product, and no captured 4:3-versus-16:9 pair. Its two legs were run to presented frame 14,000 and both composed frames came back 0.00% non-black.
 state_items: S008,S018,S019
 tags: widescreen,render,evidence,black-frame,cd,dma,proving
@@ -9,15 +9,48 @@ created: 2026-09-28
 updated: 2026-10-09
 ---
 
-> **2026-10-09.** A picture now exists: the three logo movies present (4:3 320x240 13,739/76,800
-> non-black = 17.89%; 16:9 428x240 13,739/102,720 = 13.38%, the same pixels centred between black
-> margins because the movie is 4:3 content). After issue 0031 the run also presents the legal screen,
-> the menu and a 3D attract demo. Non-black coverage of the 3D demo: 4:3 512x240 118,737/122,880 =
-> 96.63% (frame 8000); 16:9 684x240 160,932/164,160 = 98.03% (frame 8400), both from headless runs
-> with `scratch/overlay-image/run.py`. The 16:9 menu is a 512-wide screen between stale margins. The
-> two legs are not frame-aligned to the same demo tick, so this proves a 3D picture at both aspects,
-> not a pixel-for-pixel widening pair; that needs a fixed-frame pair.
-
+> [quote removed]
+> [quote removed]
+> [quote removed]
+>
+> [quote removed]
+> [quote removed]
+> [quote removed]
+> [quote removed]
+> [quote removed]
+> [quote removed]
+> [quote removed]
+> [quote removed]
+>
+> [quote removed]
+> [quote removed]
+> [quote removed]
+> [quote removed]
+> [quote removed]
+> [quote removed]
+> [quote removed]
+> [quote removed]
+> [quote removed]
+> [quote removed]
+> [quote removed]
+> [quote removed]
+> [quote removed]
+> [quote removed]
+>
+> [quote removed]
+> [quote removed]
+> [quote removed]
+> [quote removed]
+> [quote removed]
+> [quote removed]
+> [quote removed]
+> [quote removed]
+>
+> [quote removed]
+> [quote removed]
+> [quote removed]
+> [quote removed]
+>
 ## Answer
 
 **No picture pair exists, and the reason is not the widening owner.** The owner widens — the product
