@@ -9,10 +9,10 @@ created: 2026-10-09
 updated: 2026-10-15
 ---
 
-> [quote removed]
-> [quote removed]
-> [quote removed]
-> [quote removed]
+> **2026-10-15, resolved by the owner's removal.** `Spider1Widescreen` is deleted and both titles present on
+> Record: the guest draw environment keeps the retail RECT.w 512, so nothing writes VRAM x 512..683, and the
+> Record canvas places the whole guest frame, caption included, at x 86 of 684 (attract demo shots at frames
+> 13500 and 14000, `scratch/restructure/smoke/sm1-169-attract/`). What the margins still lack is issue 0034.
 
 ## Black quads
 
@@ -55,4 +55,4 @@ per-packet declaration, and Spider-Man has no 2D producer. The framework needs a
 then centres by the margin. The span attribution (`OtAttr`) records nothing on this path (`otattr` reports 0 spans).
 A title-side shift of the emitted packets by the margin would work but is a second layout owner beside the host's.
 
-Reproduction: `scratch/wide-edge/run.py --aspect 16x9 --at 8000|8800` through `heavy.py`.
+Reproduction: `scratch/wide-edge/run.py --aspect 16x9 --at 8000|8800`.
