@@ -6,8 +6,10 @@ symptom: the Activision, Neversoft and title-card movies fill sink columns 0..28
 state_items: S008
 tags: spiderman1,widescreen,movie,record
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-12-05
 ---
+
+> [quote removed]
 
 # 0042 — At 16:9 the logo movies present at the left edge
 

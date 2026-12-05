@@ -3,8 +3,10 @@ id: 40
 title: "Spider-Man 2 has no debug warp"
 status: open
 created: 2026-11-03
-updated: 2026-11-03
+updated: 2026-12-05
 ---
+
+> [quote removed]
 
 # 0040 — Spider-Man 2 has no debug warp
 

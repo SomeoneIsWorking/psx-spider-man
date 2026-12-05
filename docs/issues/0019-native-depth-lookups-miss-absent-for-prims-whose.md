@@ -11,6 +11,8 @@ updated: 2026-12-05
 
 > **Records check 2026-12-05: still open.** psxport's vertex place table (`runtime/psx/cpu/vertex_places.h`, `9250c451`) now carries places through SWC2, MFC2, LW and SW, which covers the spill reload below, but not halfword stores (`sh`), which is how these packets are written.
 
+> **Transcripts 2026-12-05:** the session logs only list this file (last 2026-10-15); no user word and no fix for halfword (`sh`) stores. Stays open.
+
 MEASURED 2026-08-24 (RE-08): over a 240s headless run, 60.91% of prims carry real per-vertex depth
 (1354377/2223704) with 84.60% lookup hit; misses split 86% ABSENT / 14% STALE. Root shape of the
 ABSENT class, read from disassembly (disasm.py spot-check after Ghidra,

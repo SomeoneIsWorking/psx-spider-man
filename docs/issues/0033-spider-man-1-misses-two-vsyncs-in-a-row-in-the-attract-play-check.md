@@ -2,12 +2,14 @@
 id: 33
 title: Spider-Man 1 misses two display fields in a row in the attract play check
 status: open
-symptom: the windowed player build's 3700-frame play check reports a longest miss run of 2, breaking RESTRUCTURE §0's "[quote removed]"
+symptom: the windowed player build's 3700-frame play check reports a longest miss run of 2, breaking RESTRUCTURE §0's "never 2 missed frames in a row"
 state_items: S019
 tags: pacing,frame-time,play-check
 created: 2026-10-14
-updated: 2026-10-16
+updated: 2026-12-05
 ---
+
+> **Transcripts 2026-12-05:** filed by a review stage on 2026-10-14 and not reproduced in five runs on 2026-10-16 (`ce43e9a`); the user never reported it and no later session ran the check. Stays open.
 
 ## Observed
 

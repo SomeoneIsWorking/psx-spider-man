@@ -6,8 +6,10 @@ symptom: the attract demo shows the gunmen, a debris pile and a red marker on bl
 state_items: S008,S019
 tags: render,attract
 created: 2026-11-13
-updated: 2026-11-13
+updated: 2026-12-05
 ---
+
+> **Transcripts 2026-12-05:** filed by the main session on 2026-11-13 from its own second-machine install check ("Nobody is working on it"), not by the user; no later session traced it. Stays open.
 
 # 0041 — Spider-Man 1's attract demo draws the world black with a stray yellow line
 

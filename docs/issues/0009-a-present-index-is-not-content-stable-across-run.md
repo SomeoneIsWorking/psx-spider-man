@@ -6,8 +6,10 @@ state_items: S011
 symptom: present 4500 showed a corrupted city skyline in one run and a pause screen in another, on builds minutes apart; 'the same frame' is not the same frame
 tags: method,instrument,measurement,trap
 created: 2026-08-06
-updated: 2026-08-21
+updated: 2026-12-05
 ---
+
+> **Transcripts 2026-12-05:** the session logs only list this file; no user word on it and no change to the method since 2026-08-21. Stays open.
 
 FOUND 2026-08-06 while re-checking the city-skyline corruption noted in issue 0007. I captured
 present 4500 with both render fixes in, expecting to see whether the corruption survived. It showed
@@ -70,7 +72,7 @@ but NOT the same FRAME. Compare that to the failure this issue was opened for, w
 gave a city skyline and a pause menu.
 
 WHAT THAT IS AND IS NOT GOOD FOR, stated so nobody over-trusts it:
-  * GOOD ENOUGH for "[quote removed]" — you are looking at the same content, so a
+  * GOOD ENOUGH for "did this defect survive the fix?" — you are looking at the same content, so a
     before/after comparison is answering the question you asked.
   * NOT good enough for byte-exact diffing or for a pixel-level regression gate. 8 colours of drift
     means the two frames are a few animation/pacing ticks apart, not identical.
