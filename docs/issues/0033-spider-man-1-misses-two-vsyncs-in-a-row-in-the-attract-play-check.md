@@ -6,8 +6,10 @@ symptom: the windowed player build's 3700-frame play check reports a longest mis
 state_items: S019
 tags: pacing,frame-time,play-check
 created: 2026-10-14
-updated: 2026-10-16
+updated: 2026-12-05
 ---
+
+> **Transcripts 2026-12-05:** filed by a review stage on 2026-10-14 and not reproduced in five runs on 2026-10-16 (`ce43e9a`); the user never reported it and no later session ran the check. Stays open.
 
 ## Observed
 

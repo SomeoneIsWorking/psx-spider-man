@@ -6,8 +6,10 @@ symptom: attract demo at 16:9, frame 14000, a translucent darkening covers x 86.
 state_items: S008
 tags: spiderman1,widescreen,2d,record
 created: 2026-10-15
-updated: 2026-10-15
+updated: 2026-12-05
 ---
+
+> **Transcripts 2026-12-05:** nothing after filing on 2026-10-15; no user word and no fix. Stays open.
 
 Reproduce: `spiderman_port` headless with `aspect=1`, `pick spiderman1`, shot at frame 14000
 (`scratch/restructure/smoke/sm1-169-attract/f14000.png`). The darkened span is exactly the
