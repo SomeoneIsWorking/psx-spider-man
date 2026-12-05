@@ -1,6 +1,7 @@
 #include "spiderman1/screen_cull.h"
 
 #include "core.h"
+#include "depth_test.h"
 #include "emit_memory.h"
 #include "guest_call.h"
 #include "native_dispatch.h"
@@ -80,6 +81,15 @@ void finish(Core &core, std::uint32_t codes) {
 
 enum class Packing { Fixed12, Fixed16 };
 
+// A face's OT slot spans 4 of the view units its sort reads.
+constexpr float slotViewUnits = 4.0f;
+
+// The view units of a packing's SZ: a 16-bit list projects at 16 times the units its sort reads
+// (IR3 >> 4).
+float depthScale(Packing packing) {
+  return packing == Packing::Fixed16 ? 1.0f / 16.0f : 1.0f;
+}
+
 // 0x8007B798 / 0x8007B9CC: 12.4 vertices (shifted down before RTPS) or 16-bit ones (IR shifted
 // after).
 void projectPacked(Core &core, Packing packing) {
@@ -96,6 +106,7 @@ void projectPacked(Core &core, Packing packing) {
   const std::uint32_t reused = out + reuseBase;
   std::uint32_t codes = allCodes;
   psx::cpu::Gte &gte = core.gte();
+  const psx::cpu::DepthUnit unit(gte, depthScale(packing));
   const psx::present::EmitMemory memory(core);
   for (; count != 0u; --count, list += 8u, out += 8u, view += 8u) {
     const std::uint32_t first = core.mem_r32(list);
@@ -243,6 +254,7 @@ void projectFlagged(Core &core, Packing packing) {
   std::uint32_t reuse = core.mem_r32(reuseCursor);
   std::uint32_t out = flaggedVertices;
   FlaggedCodes codes(0x60006000u);
+  const psx::cpu::DepthUnit unit(core.gte(), depthScale(packing));
   for (; count != 0u; --count, list += 8u, out += 8u) {
     std::uint32_t vxy = core.mem_r32(list);
     std::uint32_t vz = core.mem_r32(list + 4u);
@@ -292,6 +304,12 @@ void ScreenCull::install(Core &core) {
       core, projectFlaggedOffset, "Spider project flagged offset", flaggedOffset);
   psx::cpu::installNativeOverride(core, projectFlagged12, "Spider project flagged 12.4", flagged12);
   psx::cpu::installNativeOverride(core, projectFlagged16, "Spider project flagged 16", flagged16);
+  // Every face of the packed lists is sorted alone by its depth: the world and the articulated
+  // models.
+  for (const std::uint32_t entry :
+       {projectPacked12, projectPacked16, projectFlagged12, projectFlagged16}) {
+    core.depthTest.mark(entry, psx::present::DepthOrder::Polygon, slotViewUnits);
+  }
 }
 
 void ScreenCull::flagged12(Core *core) {
