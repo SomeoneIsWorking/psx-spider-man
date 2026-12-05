@@ -62,14 +62,14 @@ def launch(argument: str | None, prepare_only: bool) -> None:
         except ProvisionError as error:
             raise ToolError(str(error)) from error
         provisioned[title.disc_env] = disc
-    build = launcher.build_product(ROOT, PRODUCT_TARGET, os.environ)
+    program = launcher.build_product(ROOT, PRODUCT_TARGET, os.environ)
     if prepare_only:
         launcher.say(f"{len(provisioned)} title(s) provisioned and {PRODUCT_TARGET} is built")
         return
     env = player_environment(os.environ, product=PRODUCT_TARGET)
     env.update(provisioned)
     # No argument: the product picks among the provisioned titles in its window.
-    launcher.exec_product(build / "bin" / PRODUCT_TARGET, [], env, ROOT)
+    launcher.exec_product(program, [], env, ROOT)
 
 
 def main(argv: Sequence[str] | None = None) -> int:
