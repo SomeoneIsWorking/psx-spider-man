@@ -23,12 +23,18 @@ reproduced yet.
 ## Work
 
 Native depth (psxport `docs/presentation.md` Depth) for Spider-Man 1, on branch `fan/spiderman` (needs psxport
-`fan/spiderman` `86bc414f`, which gives the plain face writer's vertices their places and one site): the packed and
-flagged projection passes (`ScreenCull`, `0x8007B798`/`0x8007B9CC`/`0x8007BBD4`/`0x8007BD04`) open a `DepthUnit`
-(1/16 for the 16-bit lists, which project at 16x the units their sort reads) and are marked `DepthOrder::Polygon`
-with a 4-unit bin (one OT slot of the faces' sort). Shown active from a saved `l1a2_t` state (present 90): with depth
-on, Spider-Man's own overlapping parts order by depth (235 pixels differ from `PSXPORT_DEPTH=0`), nothing else in
-the frame changes, and the report's replayed rooftop frames show no breakage.
+`fan/spiderman`, which gives the plain face writer's moved vertices their places and the site that placed them).
+The packed and flagged projection passes (`ScreenCull`, `0x8007B798`/`0x8007B9CC`/`0x8007BBD4`/`0x8007BD04`) open a
+`DepthUnit` (1/16 for the 16-bit lists, which project at 16x the units their sort reads). A primitive's site is the
+function that placed its packet vertices: the packed lists' faces are stored by the guest writer `0x8007C4D8` but
+keep the projector's site, so `0x8007B798`/`0x8007B9CC` are marked; the flagged lists' faces are stored by the native
+`FaceWriter` (`0x8007F394`), which is marked itself. Both are `DepthOrder::Polygon` with a 4-unit bin (one OT slot:
+the faces sort at `z & ~3`).
 
-Open: show it on the wall frame (a title warp to a spot, or a newer report state). Not expressed: the additive fog
-overlay of a face that loses the depth test still draws in slot order (`FaceRun::fog`).
+Shown active from a saved `l1a2_t` state (present 90): with depth on, 378 pixels differ from `PSXPORT_DEPTH=0`;
+without the `FaceWriter` mark 235 do, so the flagged world faces now test too (143 pixels more, at overlapping
+edges of the fence and the far buildings); nothing in the frame breaks.
+
+Open: show it on the wall frame. `l1a1_t` arrives in its intro flyby, and a title warp to a spot needs the player
+object's position, which is not reversed yet. Not expressed: the additive fog overlay of a face that loses the
+depth test still draws in slot order (`FaceRun::fog`).

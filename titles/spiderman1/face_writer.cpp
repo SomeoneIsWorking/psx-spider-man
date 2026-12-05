@@ -1,6 +1,7 @@
 #include "spiderman1/face_writer.h"
 
 #include "core.h"
+#include "depth_test.h"
 #include "emit_memory.h"
 #include "native_dispatch.h"
 #include "r3000.h"
@@ -324,6 +325,8 @@ void FaceRun::fog(std::uint32_t slot, std::uint32_t flags) {
 
 void FaceWriter::install(Core &core) {
   psx::cpu::installNativeOverride(core, writeFlaggedFaces, "Spider flagged face writer", write);
+  // Its faces' vertices are stored here, each sorted alone by its depth.
+  core.depthTest.mark(writeFlaggedFaces, psx::present::DepthOrder::Polygon, slotViewUnits);
 }
 
 void FaceWriter::write(Core *corePtr) {

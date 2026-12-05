@@ -6,6 +6,7 @@
 #include "guest_call.h"
 #include "native_dispatch.h"
 #include "r3000.h"
+#include "spiderman1/face_writer.h"
 #include "spiderman1/screen_window.h"
 
 namespace spider::spider1 {
@@ -80,9 +81,6 @@ void finish(Core &core, std::uint32_t codes) {
 }
 
 enum class Packing { Fixed12, Fixed16 };
-
-// A face's OT slot spans 4 of the view units its sort reads.
-constexpr float slotViewUnits = 4.0f;
 
 // The view units of a packing's SZ: a 16-bit list projects at 16 times the units its sort reads
 // (IR3 >> 4).
@@ -305,9 +303,8 @@ void ScreenCull::install(Core &core) {
   psx::cpu::installNativeOverride(core, projectFlagged12, "Spider project flagged 12.4", flagged12);
   psx::cpu::installNativeOverride(core, projectFlagged16, "Spider project flagged 16", flagged16);
   // Every face of the packed lists is sorted alone by its depth: the world and the articulated
-  // models.
-  for (const std::uint32_t entry :
-       {projectPacked12, projectPacked16, projectFlagged12, projectFlagged16}) {
+  // models. Their faces keep these sites through the guest writer 0x8007C4D8.
+  for (const std::uint32_t entry : {projectPacked12, projectPacked16}) {
     core.depthTest.mark(entry, psx::present::DepthOrder::Polygon, slotViewUnits);
   }
 }

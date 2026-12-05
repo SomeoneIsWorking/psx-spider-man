@@ -29,11 +29,16 @@ whole pixel in the next. A frame's draw list had one placed vertex in 463 of 518
 
 ## Fix
 
-psxport `fan/spiderman` `86bc414f`: `ExecutorState::moveToGte`/`loadToGte` hand a carried place (and its site) to
+psxport `fan/spiderman` `9a5f78a4`: `ExecutorState::moveToGte`/`loadToGte` hand a carried place (and its site) to
 the entry through `Gte::moveData` (`docs/presentation.md` Sub-pixel place, Who keeps it). After it, 423 of 494
 polygons have every vertex placed and 364 share one site.
 
 Shown 2026-12-05 from one saved `l1a2_t` gameplay state, present 90 (`ires=0`, 3840x2160): HEAD draws the seams, the
 fix draws none, two runs of the fix identical; the in-between present 91 is clean too; the report's replayed scene at
 pad frame 1634 matches. Tomba 2 (shore opening state, frame 40) presents identically with and without the change.
+A `SWC2` of a moved entry now notes the site that placed the word, as `SW` of it already did. A probe logging every
+store this re-attributes (placer differing from the storing function) found only Spider-Man's (`0x8007B628`,
+`0x8007B9CC`, `0x8007BE90`, `0x8007C2AC` stored by `0x8007C4D8`) and none in Spyro 1 (Artisans, Stone Hill, Town
+Square, the balloonist), Spyro 2 (Summer Forest, Glimmer), Spyro 3 (Sunrise Spring, Sunny Villa) or Tomba 2 (the
+shore, the Mouse Village, the Tower of Courage), so no other title's depth marks change.
 Lands on `main` with the psxport change.
