@@ -3,8 +3,10 @@ id: 39
 title: "Enter Electro presents only black when left with no input"
 status: open
 created: 2026-11-03
-updated: 2026-11-04
+updated: 2026-12-05
 ---
+
+> **Transcripts 2026-12-05:** the 2026-11-03 sessions landed the black-intro fix (`af4ed2b`, `4d45c91`, both on main); the actors-only DEMO left open on 2026-11-04 was not worked again and the user never mentioned it. Stays open for that DEMO.
 
 # 0039 — Enter Electro presents only black when left with no input
 

@@ -3,8 +3,10 @@ id: 40
 title: "Spider-Man 2 has no debug warp"
 status: open
 created: 2026-11-03
-updated: 2026-11-03
+updated: 2026-12-05
 ---
+
+> **Transcripts 2026-12-05:** nothing after filing on 2026-11-03; no user word and no Spider-Man 2 warp on main. Stays open.
 
 # 0040 — Spider-Man 2 has no debug warp
 

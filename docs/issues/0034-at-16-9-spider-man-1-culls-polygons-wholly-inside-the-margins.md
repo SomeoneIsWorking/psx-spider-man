@@ -1,13 +1,15 @@
 ---
 id: 34
 title: "At 16:9 Spider-Man 1 culls polygons wholly inside the margins, so the margins hold only polygons that straddle the 4:3 edge"
-status: open
+status: resolved
 symptom: attract demo at 16:9 (684x240 Record canvas) draws geometry into both margins, but it stops in jagged edges and black shows beyond them
 state_items: S008
 tags: spiderman1,widescreen,culling,record
 created: 2026-10-15
-updated: 2026-11-25
+updated: 2026-12-05
 ---
+
+> **Settled 2026-12-05: resolved, superseded by issue 0044.** `bd9e50e` (on main) moved the vertex outcode, flagged-word and face-writer passes onto the widened `ScreenBounds` (`ScreenCull`, `FaceWriter`, `ViewPublish` at HEAD); the 2026-11-24 session that landed it named the one remainder, the subdivision face writers `0x8007D978` / `0x8007DDC8`, which issue 0044 now owns with the user's report. The session logs hold no user word on this issue.
 
 Reproduce: `spiderman_port` headless with `aspect=1`, `pick spiderman1`, then `warp l1a2_t` and a shot in gameplay
 (`scratch/restructure/smoke/sm1-169-final/f9000.ppm`; still shown on `f1e488b`, hidden, `ires=0`, frame 9000), or a shot at frame 13500 (the Lizard
