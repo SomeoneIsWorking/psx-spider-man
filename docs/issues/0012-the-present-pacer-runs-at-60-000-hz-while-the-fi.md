@@ -1,16 +1,18 @@
 ---
 id: 12
 title: the present pacer runs at 60.000 Hz while the field clock runs at 59.940 Hz: the beat drops ~1 rendered frame in 3 for ~1.8 s out of every 16.7 s
-status: open
+status: resolved
 state_items: S009
 symptom: windowed gameplay judders/flickers in a recurring ~2 s burst roughly every 17 s; presents arrive as a 1 ms pair followed by a 32 ms gap instead of one every 16.68 ms; new pictures reaching the screen fall from 29.0/s to 19.7/s inside a burst
 tags: pacing,temporal,flicker,windowed,presentclock,gpu_pace_subframe,vblank_advance,beat,framework-wart,MAILBOX
 created: 2026-08-06
-updated: 2026-08-06
+updated: 2026-12-05
 ---
 
+> **Resolved (records check 2026-12-05).** Cause: the pacer slept to a 60.000 Hz deadline (`gpu_pace_subframe`) while the field clock counted 59.940 Hz, so the two slipped one field every 16.7 s. Fix: psxport `254548d3` (`FramePacer`), `caa8b809` (`runtime/psx/frame/field_rate.h`) and `6e57ea9c` (one pacer path): deadlines step at the guest's own field rate (NTSC 59.817 Hz) and `gpu_pace_subframe`/`vblank_advance` no longer exist. The remaining repeat of one present about every 5.5 s on a 60.00 Hz display is accepted (psxport `docs/presentation.md`). The text below is the history.
+
 FOUND 2026-08-06 (step G6, reproducing the user-reported Spider-Man flicker). This is a TEMPORAL
-defect, not a pictorial one. See the "[quote removed]" section at the bottom: across 390 consecutive
+defect, not a pictorial one. See the "what this is NOT" section at the bottom: across 390 consecutive
 presents in 3 scenes the PICTURE never alternated.
 
 ## Symptom, measured

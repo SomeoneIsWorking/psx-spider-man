@@ -1,6 +1,7 @@
 ---
 id: 26
 title: The CD-ROM interrupt has no owner at all — the guest registers a BIOS event class the framework never raises, and the BIOS CD-ROM handler does not exist
+status: resolved
 symptom: reaches retail STR movie field 1 at 0x8002AC8C and presents it, then spins; 4,199
          presented frames, 0 submitted prims, 0.00% non-black, DMA channel 3 armed once and never
          started
@@ -10,12 +11,12 @@ created: 2026-09-28
 updated: 2026-10-09
 ---
 
-> [quote removed]
-> [quote removed]
-> [quote removed]
-> [quote removed]
-> [quote removed]
-> [quote removed]
+> **§5's conclusion is FALSIFIED BY MEASUREMENT — read §9 before using §5.** §5 says restoring the
+> guest's own interrupt-source registration "would still leave IRQ2 with no service, because the
+> framework does not walk `0x800B2888` either". The framework does not walk it — **the guest does**,
+> from `FUN_8008BA00`, and it is the thing standing between field 1 and field 2. §9 names the real
+> cause with the disassembly and the live guest words. §5 is retained for the provenance of the
+> framework-side work it proposed, not as the current diagnosis.
 
 > **Resolved 2026-10-09.** The CD interrupt is delivered to the guest's own handler (`0x8008BA00` ->
 > `0x8008DA24` -> `0x8008C3E0`), which the title's CdInit arms. What stalled the stream was the title's
@@ -30,7 +31,7 @@ updated: 2026-10-09
 a mis-armed mask, not a declined verifier, not a missing BIOS libc leaf: the guest's CD-ROM service
 is a **BIOS event class the framework has no arm for**, and the BIOS's own CD-ROM interrupt handler
 — the thing that on hardware reads the controller response and calls the game's CdReadyCallback — is
-ROM code this port does not have. Issue 0024's "[quote removed]" and issue 0025's black pair
+ROM code this port does not have. Issue 0024's "armed and never started" and issue 0025's black pair
 are both downstream of this.
 
 ## 1. `I_STAT&I_MASK=0x004` is IRQ2, the CD-ROM, and that part was right
@@ -98,7 +99,7 @@ CdRead 71 sectors x 2048 from LBA 397   -> 0x800FCA9C (mode 0x180)
 ```
 
 The 71-sector STR read is issued. **The guest asks, and the answer is lost upstream of the transfer.**
-So "[quote removed]" is a consequence, not the cause, and the cause is the absence of any
+So "armed and never started" is a consequence, not the cause, and the cause is the absence of any
 CD-ROM interrupt owner.
 
 ## 4. The cause, from bytes
@@ -182,7 +183,7 @@ already right about what that means:
 ```cpp
 // Declining here only says the BIOS element chain did not own this source. Games commonly route
 // CD-ROM through the custom exception exit and a separate master table, so do not misdiagnose a
-// correct VBlank-only verifier as "[quote removed]".
+// correct VBlank-only verifier as "the game has no CD service".
 ```
 
 — and then the CD bit goes to the custom exception exit, where nothing walks `0x800B3B18`.
@@ -251,8 +252,8 @@ be a tap: the guest's own CD-ROM service would still never run.
 
 * Flipping `cdStreamCallbacks.owner` to `HostPump`. That re-enables `cd_drive_stock_read` and would
   very likely produce sectors — and it is the exact error
-  `runtime/psx/guest_cd_stream_callback_layout.h` warns about: *"[quote removed]"
-* This title is a stock-libcd consumer; its own
+  `runtime/psx/guest_cd_stream_callback_layout.h` warns about: *"Calling that callback from the pump
+  first makes CdReady observe a stale libcd result."* This title is a stock-libcd consumer; its own
   ISR `0x8008C3E0` stages the controller response and must run first. That declaration is **correct**
   and stays.
 * Keeping only `I_MASK |= 0x4` and adding a native "CD service" override at the title. Same reason:
@@ -286,7 +287,7 @@ to widen, and issue 0025 stands unchanged.**
 1. **The BIOS-census instrument reported ZERO stubs** on its first run because a `jr` was recognised
    by testing `word & 0x1F` for the `rd` field — and bits 4..0 are the funct field's own low bits,
    which are `0x08` for every real `jr`. The census rejected 100% of them and would have read as
-   "[quote removed]". Both the accept and the reject cases are now pinned in
+   "this title makes no BIOS calls". Both the accept and the reject cases are now pinned in
    `--selftest` (53/53).
 2. **The framework-set parser read zero case labels out of `memcard.cpp` and
    `bios_pad_work_area.cpp`** because they write `case 0xABu:` and the pattern required a colon
@@ -319,7 +320,7 @@ while (!s_resp_ready) {
 ```
 
 **The abandonment path clears `s_req_pending` and leaves `s_resp_ready` set.** The comment says the
-main thread "[quote removed]", but the main thread setting `s_resp_ready` on a
+main thread "may service a stale slot harmlessly", but the main thread setting `s_resp_ready` on a
 request the server thread has already abandoned is exactly what makes the NEXT request's guard loop
 spin to its own timeout forever. The endpoint then serves one command per process, for the rest of
 the run. So on this title the live `rw` channel is **not a usable measurement surface in the stuck

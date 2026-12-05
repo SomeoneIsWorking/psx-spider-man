@@ -1,3 +1,11 @@
+---
+id: 27
+title: "A mode whose object allocation returns zero writes into guest address 0x0B"
+status: resolved
+created: 2026-10-08
+updated: 2026-10-15
+---
+
 # 0027 — a mode whose object allocation returns zero writes into guest address 0x0B
 
 **Status:** resolved 2026-10-15 by the owners' removal: `Spider1MenuMode`, `Spider1AlternateMode` and

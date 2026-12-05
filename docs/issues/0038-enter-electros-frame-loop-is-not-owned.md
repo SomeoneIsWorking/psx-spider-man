@@ -1,3 +1,11 @@
+---
+id: 38
+title: "Enter Electro's frame loop is not owned"
+status: open
+created: 2026-10-28
+updated: 2026-11-15
+---
+
 # 0038 — Enter Electro's frame loop is not owned
 
 Status: open (2026-10-28, Spider-Man 1 owned 2026-11-15). Owner: `titles/spiderman2/frame_driver.cpp`.

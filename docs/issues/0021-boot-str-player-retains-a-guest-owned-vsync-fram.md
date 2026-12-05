@@ -1,13 +1,15 @@
 ---
 id: 21
 title: boot STR player retains a guest-owned VSync frame loop before the finite mode driver
-status: investigating
+status: resolved
 symptom: fatal guest VSync at 0x80084BE0 from FUN_8002AA0C return 0x8002AC8C after render seam frame 1
 state_items: S002,S004,S013,S018
 tags: frame-loop,fmv,vsync,spiderman1,re-22,dynarec,lightrec
 created: 2026-08-27
-updated: 2026-09-27
+updated: 2026-12-05
 ---
+
+> **Resolved (records check 2026-12-05).** Cause: `Spider1FrameDriver::runBootPrefix` ran the retail boot sequencer, whose STR player `FUN_8002AA0C` waits in libetc `VSync(0)` at `0x8002AC8C`/`0x8002AE1C`/`0x8002AFEC`, before any field owner existed, so the protected VSync trap fired. Fix: the boot prefix and mode driver were deleted (`27178e2`) and `spider1::FrameDriver::serviceMovieVsync` (`titles/spiderman1/frame_driver.cpp`) ends a turn at each of the player's VSync stops and delivers that field; the gameplay loop is owned since `06846a1`. The text below is the history.
 
 ## Current state (2026-10-15)
 
@@ -343,7 +345,7 @@ makes the controller's INT1 sector-ready event due on the emulated CPU clock. Tw
 owners for one sector. Related: `GuestCdStreamCallbackLayout::DeliveryOwner::GuestInterrupt` promises
 that the controller raises INT1 and the guest libcd ISR consumes it, but nothing in the framework arms
 the guest's CD interrupt mask — a title that replaces `CdInit`, as this one does, has to supply that
-arm itself or the promise is silently unkept. Issue 0018's "[quote removed]"
+arm itself or the promise is silently unkept. Issue 0018's "callback clock versus sector-ready clock"
 section already names the composition test and says the `Cd` clock and `rec_dispatch` calls are not
 yet injectable.
 
