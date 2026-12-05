@@ -1,13 +1,15 @@
 ---
 id: 18
 title: STR VLC decode can overrun its output buffer and overwrite the allocator free list before dem1
-status: investigating
+status: resolved
 state_items: S002, S013
 symptom: Before dem1, FUN_8002A338 can continue decoding past its first 0x25800-byte VLC buffer until its 0x0401 output overwrites the next live free-node link; a later allocator traversal then follows 0x04010401.
 tags: boot,allocator,fmv,str,vlc,nondeterminism
 created: 2026-08-22
-updated: 2026-08-25
+updated: 2026-12-05
 ---
+
+> **Resolved by removal (records check 2026-12-05).** Both owners this investigation suspected are gone: the generated decoder `gen_func_8002A338` went with the generated-source path (all guest code runs on psxport's executor since `27178e2`), and the wall-clock stream callback budget (`Cd::pumpStream`, `stream_t0_ns`, `CD_STREAM_MAX_BURST`) was replaced by psxport `7b4c0d62` (streams paced by guest fields and head position; `StockLibcd::pumpStream(core, sectors)` today), the duplicate delivery owner the 2026-08-25 section predicted. The exact missing terminating code was never captured; the boot now reaches the menu and attract demo (issue 0039 proof). Reopen if an allocator walk reads `0x04010401` again. The text below is the history.
 
 ## Evidence
 

@@ -1,3 +1,11 @@
+---
+id: 43
+title: "Seams"
+status: open
+created: 2026-11-21
+updated: 2026-12-05
+---
+
 # 0043 — Seams
 
 User, 2026-11-21, Fedora (feedback report `20261121-104045-seams`, Spider-Man): "Seams"

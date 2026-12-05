@@ -6,8 +6,10 @@ symptom: at 16:9 the Marvel logo is centred on the 684x240 Record canvas with bl
 state_items: S016
 tags: spiderman2,widescreen,record
 created: 2026-10-15
-updated: 2026-10-15
+updated: 2026-12-05
 ---
+
+> **Records check 2026-12-05:** EE-04 is past (issue 0039, `af4ed2b`/`4d45c91`): Enter Electro presents its movie, title and attract DEMO levels, so 3D frames now exist. The 16:9 picture of those frames is still unverified and the projection and cull owners are still not reverse-engineered.
 
 Reproduce: `spiderman_port` headless with `aspect=1`, `pick spiderman2`, shot at frame 300. The logo is the
 4:3 picture at x 86 with black margins, which is correct for a 2D screen. Nothing past it presents: the intro

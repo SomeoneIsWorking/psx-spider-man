@@ -1,6 +1,7 @@
 ---
 id: 26
 title: The CD-ROM interrupt has no owner at all — the guest registers a BIOS event class the framework never raises, and the BIOS CD-ROM handler does not exist
+status: resolved
 symptom: reaches retail STR movie field 1 at 0x8002AC8C and presents it, then spins; 4,199
          presented frames, 0 submitted prims, 0.00% non-black, DMA channel 3 armed once and never
          started

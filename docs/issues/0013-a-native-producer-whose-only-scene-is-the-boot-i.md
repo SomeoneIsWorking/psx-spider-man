@@ -1,13 +1,15 @@
 ---
 id: 13
 title: A native producer whose only scene is the boot-init frame cannot be pixel-gated — the window is 2 frames of black
-status: open
+status: wontfix
 state_items: S005, S006, S007
 symptom: producer-enabled vs producer-disabled A/B reports 0 pixels differing even though the producer provably ran (produced=2 clears=2 in band)
 tags: render,producer,gate,negative-control,envelope
 created: 2026-08-06
-updated: 2026-08-26
+updated: 2026-12-05
 ---
+
+> **Wontfix (records check 2026-12-05).** This issue asks for a pixel gate on the frame-envelope producer. Every test, gate and verifier was deleted in `183bf23` and the workspace keeps none, so there is no gate to build; `game/render/frame_envelope.cpp` is judged in the running product like every other owner. The text below is the history.
 
 ## What happened
 
