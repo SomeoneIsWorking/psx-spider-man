@@ -1,3 +1,11 @@
+---
+id: 40
+title: "Spider-Man 2 has no debug warp"
+status: open
+created: 2026-11-03
+updated: 2026-11-03
+---
+
 # 0040 — Spider-Man 2 has no debug warp
 
 Status: open (2026-11-03). Owner: `titles/spiderman2/runtime.h` (`debugMenu_`, an empty psxport `TitleDebugMenu`).

@@ -6,8 +6,10 @@ state_items: S006
 symptom: depth coverage % below expectation; ABSENT misses dominate; vertices stored via sh after stack spill get no depth record; 39% of prims fall to the 2D band
 tags: RE-08,depth,ndepth,halfword,spill,gte-store,render
 created: 2026-08-24
-updated: 2026-08-24
+updated: 2026-12-05
 ---
+
+> **Records check 2026-12-05: still open.** psxport's vertex place table (`runtime/psx/cpu/vertex_places.h`, `9250c451`) now carries places through SWC2, MFC2, LW and SW, which covers the spill reload below, but not halfword stores (`sh`), which is how these packets are written.
 
 MEASURED 2026-08-24 (RE-08): over a 240s headless run, 60.91% of prims carry real per-vertex depth
 (1354377/2223704) with 84.60% lookup hit; misses split 86% ABSENT / 14% STALE. Root shape of the

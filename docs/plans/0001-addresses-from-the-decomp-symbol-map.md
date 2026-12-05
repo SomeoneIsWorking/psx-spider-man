@@ -1,3 +1,10 @@
+---
+id: 1
+title: "Guest addresses from the decomp symbol map"
+status: planned
+created: 2026-11-15
+---
+
 # 0001 — Guest addresses from the decomp symbol map
 
 RE knowledge lives in the decomp repository; the port reads guest addresses from its symbol map as generated

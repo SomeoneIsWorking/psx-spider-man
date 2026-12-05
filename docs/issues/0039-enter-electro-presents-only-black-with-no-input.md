@@ -1,3 +1,11 @@
+---
+id: 39
+title: "Enter Electro presents only black when left with no input"
+status: open
+created: 2026-11-03
+updated: 2026-11-04
+---
+
 # 0039 — Enter Electro presents only black when left with no input
 
 Status: open (2026-11-03): the black intro is fixed; one attract DEMO level draws only its actors. Owner: `titles/spiderman2/` (`spider::enterelectro`).
