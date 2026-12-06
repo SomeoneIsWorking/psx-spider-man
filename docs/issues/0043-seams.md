@@ -1,7 +1,7 @@
 ---
 id: 43
 title: Spider-Man's model shows light seams along its polygon edges above native scale
-status: fixed on branch
+status: fixed
 symptom: at ires 0 (8x), thin background-coloured lines run along the edges of Spider-Man's polygons (back, arms, legs); the native device render has none
 tags: spiderman1,render,places
 created: 2026-11-21
@@ -29,7 +29,7 @@ whole pixel in the next. A frame's draw list had one placed vertex in 463 of 518
 
 ## Fix
 
-psxport `fan/spiderman` `9a5f78a4`: `ExecutorState::moveToGte`/`loadToGte` hand a carried place (and its site) to
+psxport `d23a3c06`: `ExecutorState::moveToGte`/`loadToGte` hand a carried place (and its site) to
 the entry through `Gte::moveData` (`docs/presentation.md` Sub-pixel place, Who keeps it). After it, 423 of 494
 polygons have every vertex placed and 364 share one site.
 
@@ -41,4 +41,4 @@ store this re-attributes (placer differing from the storing function) found only
 `0x8007B9CC`, `0x8007BE90`, `0x8007C2AC` stored by `0x8007C4D8`) and none in Spyro 1 (Artisans, Stone Hill, Town
 Square, the balloonist), Spyro 2 (Summer Forest, Glimmer), Spyro 3 (Sunrise Spring, Sunny Villa) or Tomba 2 (the
 shore, the Mouse Village, the Tower of Courage), so no other title's depth marks change.
-Lands on `main` with the psxport change.
+Landed on psxport `main` 2026-12-06 (`d23a3c06`, `aa5567ac`).
