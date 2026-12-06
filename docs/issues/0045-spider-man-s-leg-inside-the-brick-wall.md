@@ -22,8 +22,8 @@ reproduced yet.
 
 ## Work
 
-Native depth (psxport `docs/presentation.md` Depth) for Spider-Man 1, on branch `fan/spiderman` (needs psxport
-`fan/spiderman`, which gives the plain face writer's moved vertices their places and the site that placed them).
+Native depth (psxport `docs/presentation.md` Depth) for Spider-Man 1, landed 2026-12-06 with psxport `d23a3c06`,
+which gives the plain face writer's moved vertices their places and the site that placed them.
 The packed and flagged projection passes (`ScreenCull`, `0x8007B798`/`0x8007B9CC`/`0x8007BBD4`/`0x8007BD04`) open a
 `DepthUnit` (1/16 for the 16-bit lists, which project at 16x the units their sort reads). A primitive's site is the
 function that placed its packet vertices: the packed lists' faces are stored by the guest writer `0x8007C4D8` but
