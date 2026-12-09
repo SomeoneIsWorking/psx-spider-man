@@ -29,6 +29,8 @@ add_library(spider_shared STATIC
   game/execution/guest_execution.cpp
   game/runtime/debug_menu.cpp
   game/runtime/level_warp.cpp
+  game/runtime/shell_overlay.cpp
+  game/runtime/stage_autosave.cpp
   game/runtime/runtime.cpp)
 spider_configure_runtime_target(spider_shared)
 
@@ -39,8 +41,6 @@ set(SPIDERMAN1_SOURCES
   titles/spiderman1/load_cover.cpp
   titles/spiderman1/load_floor.cpp
   titles/spiderman1/screen_skip.cpp
-  titles/spiderman1/shell_overlay.cpp
-  titles/spiderman1/stage_autosave.cpp
   titles/spiderman1/screen_window.cpp
   titles/spiderman1/face_writer.cpp
   titles/spiderman1/screen_cull.cpp

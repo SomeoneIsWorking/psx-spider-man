@@ -1,12 +1,20 @@
 ---
 id: 47
 title: "Enter Electro keeps its stage-boundary save prompt and has no Continue on the newest save"
-status: open
+status: fixed
 symptom: Spider-Man 2 carries the same "save game progress ?" prompt and BASLUS-01378 card file as Spider-Man 1, and neither autosaves nor leads its menu with a selected Continue
 tags: spiderman2,save
 created: 2026-12-09
 updated: 2026-12-09
 ---
+
+> **2026-12-09 (sm2save2, fixed):** landed on the shared `spider::StageAutosave` (`game/runtime/stage_autosave.*`;
+> Enter Electro's layout in `titles/spiderman2/runtime.cpp`). Shown in two identical runs each (`scratch/sm2save2/identity.txt`):
+> New Game, `e1m0_t`, warp `e2m1_t` saves with the "Saving" icon and no prompt, warp `e3m0_t` saves again and rotates
+> the first into backup 1, the card left with no file; a fresh boot's menu opens on CONTINUE and X runs `e1m0_t`'s
+> movies into play (`continue2_sheet.png`, `c5/m3.png`). Spider-Man 1 on the moved code: the same copy as before
+> (`02c27689`) and Continue into `l1a3_t`; its MEMORY CARD page's SAVE GAME DATA becomes the newest copy with the
+> autosave as backup 1 (`manual_sheet.png`). RE: spider-man-decomp `docs/notes/saving.md` (Enter Electro section), EE-06.
 
 > **2026-12-09 (sm2warp):** unblocked. The front end runs (issue 0039 note) and `warp <level>` exists (issue 0040).
 > `warp e2m1_t` from `e1m0_t` reaches the prompt: `main` case 3 calls FUN_8007A3C4 when gp+0x838 is zero or the

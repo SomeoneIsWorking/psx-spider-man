@@ -1,6 +1,7 @@
 #pragma once
 
 #include "runtime/level_warp.h"
+#include "runtime/shell_overlay.h"
 #include "stock_pad_buffers.h"
 
 #include <cstdint>
@@ -19,8 +20,12 @@ inline constexpr std::uint32_t libetcVblankCountAddress = 0x800C082Cu;
 // callback at this base + 4*ch; FUN_8009CFF4 dispatches it.
 inline constexpr std::uint32_t guestDmaCallbackTable = 0x800C12B8u;
 
-// The overlay loader FUN_8001E8E4 relocates NAME.bin by NAME.rel through FUN_8001EEF0(rel, bin). bin is a block of
-// the allocator FUN_8007032C, whose 8-byte header ends in its size << 4 | flags.
+// Overlay_load FUN_8001E8E4 links its descriptors at [gp+0x610], the next at +0x3C; Overlay_call
+// FUN_8001EE40(name, entry, a, b) runs the descriptor's entry table at +0xC.
+inline constexpr OverlayList overlayList{.head = 0x800C1D74u, .next = 0x3Cu};
+
+// The overlay loader FUN_8001E8E4 relocates NAME.bin by NAME.rel through FUN_8001EEF0(rel, bin).
+// bin is a block of the allocator FUN_8007032C, whose 8-byte header ends in its size << 4 | flags.
 inline constexpr std::uint32_t overlayRelocator = 0x8001EEF0u;
 inline constexpr std::uint32_t heapBlockHeaderBytes = 8u;
 
@@ -32,8 +37,8 @@ inline constexpr psx::input::StockPadBuffers::Layout padBuffers{
 };
 
 // The gameplay loop FUN_80031D40 runs while the main mode word (gp+0x82C) is zero; main 0x80031F54
-// then switches on it, 3 being the level route that loads the name at 0x800B3184 (+4 of main's mode
-// block 0x800B3180). Its frame wait is the leaf field spin FUN_80069154(1) called at 0x80031E8C,
+// then switches on it, 3 being the level route that loads the name at 0x800B3184 (+4 of the game
+// record 0x800B3180). Its frame wait is the leaf field spin FUN_80069154(1) called at 0x80031E8C,
 // before DrawSync(1) and submitFrame.
 inline constexpr std::uint32_t fieldSpin = 0x80069154u;
 inline constexpr std::uint32_t fieldSpinEnd = 0x80069188u;

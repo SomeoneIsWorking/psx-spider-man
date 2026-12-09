@@ -137,7 +137,7 @@ save, and the port's menu can restore a backup.
 Success: Spider-Man 1's "SAVE GAME PROGRESS ?" at a level change never waits; the record the game's save list
 would write lands as the newest copy with the icon; a fresh boot's main menu opens on CONTINUE and choosing it
 starts the saved progress. Enter Electro has the same prompt (`save game progress ?`, `bu00:BASLUS-01378`) and
-gets the same once it reaches gameplay.
+gets the same.
 
 Non-goals: writing card bytes the game's own routines did not produce; touching a save the player made by hand.
 
