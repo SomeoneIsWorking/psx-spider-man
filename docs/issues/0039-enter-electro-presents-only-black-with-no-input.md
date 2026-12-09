@@ -6,12 +6,24 @@ created: 2026-11-03
 updated: 2026-12-09
 ---
 
+> **2026-12-09 (smdemo):** Spider-Man 1's actors-only DEMO is retail behaviour, not a port defect. The port
+> (main `f4dcdb9`, hidden, unpaced, sink 3840x2160, ires 0, fps60 1, no input) plays `dem1_t` (level name
+> `0x800A568C`, demo flag `0x800B5778` = 1) as a henchman, Spider-Man and the DEMO caption on black. The Beetle
+> full-console reference (`psxport/tools/oracle/console.py run`, the same CHD, authentic SCPH-1001 BIOS, no input,
+> native) plays `dem1_t` the same way: its 14 captures 150 fields apart from field 6000 show the same henchmen,
+> Spider-Man and caption on black, then the menu. `Dem1_L.psx` (12,288 bytes raw) and `Dem1_G.psx` (7,836 bytes)
+> are that small on the disc (re-frontier, 2026-08-21), so that level has almost no world geometry to draw.
+> Evidence: `scratch/smdemo/port_sm1_attract.png` (port), `beetle_sm1_attract.png` (reference), their logs and
+> scripts. Not done: Enter Electro's actors-only DEMO was not yet compared with the reference. If the
+> reference draws it on black too, close this issue. If the reference draws its city, trace the port's level
+> draw for that DEMO.
+
 > **2026-12-09 (sm2warp):** re-run on main `7654373`, hidden, unpaced, sink 3840x2160, ires 0, fps60 1, Start pressed:
 > the Marvel logo, PRESS START title, the Spider-Man logo movie, the main menu, New Game and the level movie all
 > present, and New Game reaches `e1m0_t` (`scratch/sm2warp/repro*`, `r1`). Nothing stops after the Marvel logo (still
 > showing at field 300, Start pressed there). The actors-only DEMO below stays open.
 
-> [quote removed]
+> **Transcripts 2026-12-05:** the 2026-11-03 sessions landed the black-intro fix (`af4ed2b`, `4d45c91`, both on main); the actors-only DEMO left open on 2026-11-04 was not worked again and the user never mentioned it. Stays open for that DEMO.
 
 # 0039 — Enter Electro presents only black when left with no input
 
