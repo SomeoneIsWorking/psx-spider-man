@@ -33,9 +33,9 @@ std::string LevelWarp::tableName(Core &core, int row) const {
   if (row < 0 || row >= static_cast<int>(layout_.rowLimit)) {
     return {};
   }
-  return readName(
-      core,
-      core.mem_r32(layout_.levelTable + static_cast<std::uint32_t>(row) * layout_.rowBytes + 4u));
+  return readName(core,
+                  core.mem_r32(layout_.levelTable +
+                               static_cast<std::uint32_t>(row) * layout_.rowBytes + rowName));
 }
 
 std::string LevelWarp::currentName(Core &core) const {

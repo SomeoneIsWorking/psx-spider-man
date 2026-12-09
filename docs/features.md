@@ -47,8 +47,8 @@ title's own rows name `titles/<title>/`.
 
 | hop | joins | owner |
 |---|---|---|
-| 1 | psxport F-SAVE.4 | `titles/spiderman1/stage_autosave.cpp:savePrompt` — `Save_prompt` 0x8006F294 as the shell's save steps into a fresh file image, `Card_write` under `CardAutosave::keptWrite` |
-| 2 | psxport F-SAVE.4 | `titles/spiderman1/stage_autosave.cpp:costume` — the front end's first `Costume_set` loads the newest copy into the record, so the menu opens on CONTINUE |
+| 1 | psxport F-SAVE.4 | `game/runtime/stage_autosave.cpp:savePrompt` — `Save_prompt` (Spider-Man 1 `0x8006F294`, Enter Electro `0x8007A3C4`) as the shell's save steps into a fresh file image, `Card_write` under `CardAutosave::keptWrite` |
+| 2 | psxport F-SAVE.4 | `game/runtime/stage_autosave.cpp:costume` — the front end's first `Costume_set` loads the newest copy into the record, so the menu opens on CONTINUE |
 
 ## F-DEBUG
 

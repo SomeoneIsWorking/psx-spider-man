@@ -14,8 +14,11 @@ namespace spider {
 // boundary it applies at.
 class LevelWarp {
 public:
+  // A level table row's name pointer.
+  static constexpr std::uint32_t rowName = 4u;
+
   struct Layout {
-    // Level table: fixed rows with the name pointer at +4, ended by an empty name.
+    // Level table: fixed rows with the name pointer at rowName, ended by an empty name.
     std::uint32_t levelTable;
     std::uint32_t rowBytes;
     std::uint32_t rowLimit;

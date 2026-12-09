@@ -15,6 +15,10 @@ public:
   void registerOverrides(Game &game) override;
   std::unique_ptr<psx::game::FrameDriver> createFrameDriver(Game &game) override;
   void reportRun(Core &core) const override;
+  // The stage-boundary autosave (StageAutosave) keeps CardAutosave copies.
+  bool autosaves() const override {
+    return true;
+  }
   const psx::game::TitleDebugMenu &debugMenu() const override {
     return debugMenu_;
   }

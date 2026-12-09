@@ -2,6 +2,7 @@
 #pragma once
 
 #include "runtime/level_warp.h"
+#include "runtime/shell_overlay.h"
 
 #include <array>
 #include <cstdint>
@@ -91,6 +92,9 @@ inline constexpr LevelWarp::Layout levelWarpLayout{
     .levelSelector = 3u,
     .demoPlayback = demoPlayback,
 };
+
+// Overlay_load 0x8001B990 links its descriptors at [gp+0x5C8], the next at +0x2C.
+inline constexpr OverlayList overlayList{.head = 0x800B4DBCu, .next = 0x2Cu};
 
 // VSync(0) clock: pointer to the horizontal counter, its rebased baseline, last VSync field, and
 // the GPU status word the VSync tail reads.
