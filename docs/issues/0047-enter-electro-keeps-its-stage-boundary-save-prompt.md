@@ -15,6 +15,34 @@ updated: 2026-12-09
 > overlay's entry 1 (the Save Game list), NO returns and the level loads (`scratch/sm2warp/w2`, `w5`). `warp e3m1_t`
 > from `e2m1_t` shows no prompt. Not traced further here.
 
+> [quote removed]
+> [quote removed]
+> [quote removed]
+> [quote removed]
+> [quote removed]
+> [quote removed]
+> [quote removed]
+> [quote removed]
+> [quote removed]
+> [quote removed]
+> [quote removed]
+> [quote removed]
+> [quote removed]
+> [quote removed]
+> [quote removed]
+> [quote removed]
+>
+> [quote removed]
+> [quote removed]
+> [quote removed]
+> [quote removed]
+> [quote removed]
+> [quote removed]
+> [quote removed]
+> [quote removed]
+> [quote removed]
+> [quote removed]
+
 # 0047 — Enter Electro keeps its stage-boundary save prompt
 
 `SLUS_013.78` has the strings Spider-Man 1's prompt and card screens use (`save game progress ?` at file 0x8EB14,
