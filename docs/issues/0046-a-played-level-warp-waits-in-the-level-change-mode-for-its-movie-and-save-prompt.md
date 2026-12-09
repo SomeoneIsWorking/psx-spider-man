@@ -21,8 +21,8 @@ Not a hang and not a warp defect: the warp enters the level change the way a lev
   first warp (demo to `l1a2_t`) shows neither, so it returned in 11 fields.
 
 The mode-3 trace is the same with `PSXPORT_SPIDER1_LOAD_REMOVAL` on or off. The save prompt is the stage-boundary
-save prompt that the workspace rules replace with an autosave (project goal G005 neighbour: S020 notes); that is a goal
-row, not this defect.
+save prompt that the workspace rules replace with an autosave; that is goal G006 (S022, 2026-12-09: the prompt no
+longer waits), not this defect.
 
 Proof: demo to `l1a2_t`, to `l1a1_t` (Start on the movie), to `l1a3_t` (Up, X on the prompt) reaches mode 0 with the
 player in each new level; four runs, load removal on twice and off twice (`scratch/stall/proof_load.txt`).

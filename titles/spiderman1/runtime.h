@@ -29,6 +29,10 @@ public:
   bool interpolates() const override {
     return true;
   }
+  // The stage-boundary autosave (StageAutosave) keeps CardAutosave copies.
+  bool autosaves() const override {
+    return true;
+  }
   psx::present::ReplayFrame *replayFrame(Core &core) override;
   void reportRun(Core &core) const override;
 

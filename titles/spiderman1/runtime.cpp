@@ -9,6 +9,7 @@
 #include "spiderman1/platform_facts.h"
 #include "spiderman1/screen_cull.h"
 #include "spiderman1/session.h"
+#include "spiderman1/stage_autosave.h"
 #include "spiderman1/view_publish.h"
 
 namespace spider::spider1 {
@@ -36,6 +37,7 @@ void Runtime::registerOverrides(Game &game) {
   ScreenCull::install(game.core);
   FaceWriter::install(game.core);
   DrawReplay::registerOverrides(game.core);
+  StageAutosave::registerOverrides(game.core);
 }
 
 std::unique_ptr<psx::game::TitleSessionState> Runtime::createSession(Game &game) {
