@@ -45,6 +45,8 @@ Frame loop: Spider-Man 1 owns its gameplay loop (`GameLoop_run`): the frame wait
 | `spider1::LoadFloor` | `titles/spiderman1/load_floor.*` | The boot load floor: `Boot_init`'s 300-field `Pad_read` poll, one unpresented field per poll |
 | `spider1::LoadCover` | `titles/spiderman1/load_cover.*` | Loading removal (`PSXPORT_SPIDER1_LOAD_REMOVAL`): the level-change cover's `Cover_hold` spin passes its fields with no guest work, and the freeze capture's fields, all unpresented; the boot floor is gated by it too |
 | `spider1::ScreenSkip` | `titles/spiderman1/screen_skip.*` | Start on a screen the player does not control: a movie ends through `Movie_play`'s last-frame flag |
+| `spider1::StageAutosave` | `titles/spiderman1/stage_autosave.*` | The stage-boundary save prompt `Save_prompt` replaced by the shell's own save steps into a fresh file image, kept by psxport `CardAutosave` (`PSXPORT_SPIDER1_AUTOSAVE`, default on); the player's save-list writes kept too; the front end's first `Costume_set` loads the newest copy so the menu opens on CONTINUE |
+| `spider1::shellBase` | `titles/spiderman1/shell_overlay.*` | The loaded shell's code base from `Overlay_load`'s descriptor list |
 | `spider1::FieldClock` | `titles/spiderman1/field_clock.*` | The field count and the `VSync(0)` answer from the guest's own words |
 | facts | `titles/spiderman1/platform_facts.h`, `guest_layout.h` | Every named `SLUS_008.75` address, word and threshold |
 | `enterelectro::Runtime` | `titles/spiderman2/runtime.*` | The `submitFrame` override, the frame driver, the overlay loader, the run report |

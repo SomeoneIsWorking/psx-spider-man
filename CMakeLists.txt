@@ -39,6 +39,8 @@ set(SPIDERMAN1_SOURCES
   titles/spiderman1/load_cover.cpp
   titles/spiderman1/load_floor.cpp
   titles/spiderman1/screen_skip.cpp
+  titles/spiderman1/shell_overlay.cpp
+  titles/spiderman1/stage_autosave.cpp
   titles/spiderman1/screen_window.cpp
   titles/spiderman1/face_writer.cpp
   titles/spiderman1/screen_cull.cpp

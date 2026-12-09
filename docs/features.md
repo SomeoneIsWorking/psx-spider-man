@@ -43,6 +43,13 @@ title's own rows name `titles/<title>/`.
 | 1 | psxport F-WIDE.1 | `game/runtime/runtime.cpp:Runtime::guestWidescreenProjection` — the stock aspect policy; Record widens the canvas, the retail centre stays |
 | 2 | psxport F-WIDE.2 | missing — Spider-Man 1's outcode pass culls polygons wholly in a margin (issue 0034); Enter Electro unverified (issue 0036) |
 
+## F-SAVE
+
+| hop | joins | owner |
+|---|---|---|
+| 1 | psxport F-SAVE.4 | `titles/spiderman1/stage_autosave.cpp:savePrompt` — `Save_prompt` 0x8006F294 as the shell's save steps into a fresh file image, `Card_write` under `CardAutosave::keptWrite` |
+| 2 | psxport F-SAVE.4 | `titles/spiderman1/stage_autosave.cpp:costume` — the front end's first `Costume_set` loads the newest copy into the record, so the menu opens on CONTINUE |
+
 ## F-DEBUG
 
 | hop | joins | owner |

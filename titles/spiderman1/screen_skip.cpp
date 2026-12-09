@@ -1,5 +1,7 @@
 #include "spiderman1/screen_skip.h"
 
+#include "spiderman1/shell_overlay.h"
+
 #include "core.h"
 #include "game.h"
 #include "host_input.h"
@@ -24,13 +26,8 @@ void ScreenSkip::movieField(Core &core) {
 }
 
 bool ScreenSkip::isLegalWait(Core &core, std::uint32_t returnPc) {
-  for (std::uint32_t entry = core.mem_r32(overlayList); entry != 0u;
-       entry = core.mem_r32(entry + overlayNext)) {
-    if (core.mem_r32(entry + overlayHash) == shellHash) {
-      return returnPc == core.mem_r32(entry + overlayBase) + legalWaitReturn;
-    }
-  }
-  return false;
+  const std::uint32_t base = shellBase(core);
+  return base != 0u && returnPc == base + legalWaitReturn;
 }
 
 bool ScreenSkip::endsHeldWait(Core &core, std::uint32_t returnPc) {
