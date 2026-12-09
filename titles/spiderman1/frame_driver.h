@@ -2,7 +2,8 @@
 
 #include "execution_exit.h"
 #include "game_runtime.h"
-#include "spiderman1/level_warp.h"
+#include "runtime/level_warp.h"
+#include "spiderman1/guest_layout.h"
 #include "spiderman1/screen_skip.h"
 
 #include <cstdint>
@@ -31,8 +32,10 @@ public:
   // Points the first turn at retail main with crt0's return address.
   void beginGuest(Core &core);
   void stepFrame(Core &core, std::uint32_t frame) override;
-  // Arms a level arrival; a later step raises it through the guest's own level route.
-  std::string armWarp(std::string level);
+  // The level warp, raised from the gameplay loop's frame wait.
+  LevelWarp &levelWarp() {
+    return warp_;
+  }
 
 private:
   // A stop at a measured boundary, serviced as one display field; false means it is not one.
@@ -63,7 +66,7 @@ private:
   std::string traceLevel_;
   Game &game_;
   ExecuteSlice execute_;
-  LevelWarp warp_;
+  LevelWarp warp_{levelWarpLayout};
   ScreenSkip skip_;
   std::uint32_t vsyncCallback_ = 0;
   std::uint32_t movieFieldCount_ = 0;

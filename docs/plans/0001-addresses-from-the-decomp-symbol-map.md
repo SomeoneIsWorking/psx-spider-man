@@ -14,7 +14,7 @@ Every name the port's headers use was seeded into it on 2026-11-15.
 
 ## Today
 
-- `titles/spiderman1/guest_layout.h`, `platform_facts.h`, `stream_driver.h`, `level_warp.h`;
+- `titles/spiderman1/guest_layout.h`, `platform_facts.h`, `stream_driver.h`;
   `titles/spiderman2/guest_facts.h`; `game/render/gpu_env.cpp`, `scene_id.h`, `mesh_transform.cpp`: about 90
   `inline constexpr` addresses, each a hand copy with its meaning in a comment.
 

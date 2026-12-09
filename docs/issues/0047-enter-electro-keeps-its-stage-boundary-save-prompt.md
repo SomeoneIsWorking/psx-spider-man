@@ -8,6 +8,13 @@ created: 2026-12-09
 updated: 2026-12-09
 ---
 
+> **2026-12-09 (sm2warp):** unblocked. The front end runs (issue 0039 note) and `warp <level>` exists (issue 0040).
+> `warp e2m1_t` from `e1m0_t` reaches the prompt: `main` case 3 calls FUN_8007A3C4 when gp+0x838 is zero or the
+> row's flag word has bit 1; its menu (record at 0x800C1890, selection byte +0xE, 1 = YES preselected) waits in
+> `Field_spin` returning to 0x8007A570; YES swaps the last completed row's name into 0x800B3184 and runs the shell
+> overlay's entry 1 (the Save Game list), NO returns and the level loads (`scratch/sm2warp/w2`, `w5`). `warp e3m1_t`
+> from `e2m1_t` shows no prompt. Not traced further here.
+
 # 0047 — Enter Electro keeps its stage-boundary save prompt
 
 `SLUS_013.78` has the strings Spider-Man 1's prompt and card screens use (`save game progress ?` at file 0x8EB14,

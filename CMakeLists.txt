@@ -27,6 +27,8 @@ endfunction()
 
 add_library(spider_shared STATIC
   game/execution/guest_execution.cpp
+  game/runtime/debug_menu.cpp
+  game/runtime/level_warp.cpp
   game/runtime/runtime.cpp)
 spider_configure_runtime_target(spider_shared)
 
@@ -34,8 +36,6 @@ set(SPIDERMAN1_SOURCES
   titles/spiderman1/runtime.cpp
   titles/spiderman1/session.cpp
   titles/spiderman1/frame_driver.cpp
-  titles/spiderman1/debug_menu.cpp
-  titles/spiderman1/level_warp.cpp
   titles/spiderman1/load_cover.cpp
   titles/spiderman1/load_floor.cpp
   titles/spiderman1/screen_skip.cpp

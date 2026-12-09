@@ -1,5 +1,6 @@
 #pragma once
 
+#include "runtime/level_warp.h"
 #include "stock_pad_buffers.h"
 
 #include <cstdint>
@@ -28,6 +29,29 @@ inline constexpr std::uint32_t heapBlockHeaderBytes = 8u;
 inline constexpr psx::input::StockPadBuffers::Layout padBuffers{
     .slot0Buffer = 0x800B2CC0u,
     .slot1Buffer = 0x800B2CE2u,
+};
+
+// The gameplay loop FUN_80031D40 runs while the main mode word (gp+0x82C) is zero; main 0x80031F54
+// then switches on it, 3 being the level route that loads the name at 0x800B3184 (+4 of main's mode
+// block 0x800B3180). Its frame wait is the leaf field spin FUN_80069154(1) called at 0x80031E8C,
+// before DrawSync(1) and submitFrame.
+inline constexpr std::uint32_t fieldSpin = 0x80069154u;
+inline constexpr std::uint32_t fieldSpinEnd = 0x80069188u;
+inline constexpr std::uint32_t gameLoopFrameWaitReturn = 0x80031E94u;
+
+// The level table 0x800A3638 (title, name, three words; FUN_8001A700 walks at most 24 rows) and
+// the level script's change-level command (0xB5 in FUN_80066D84): FUN_80069E28 copies at most 9
+// characters of the name to 0x800B3184 and the mode word takes 3. 0x800C28F4 is non-zero while an
+// attract demo plays (FUN_8001935C blinks its caption; the pause menu FUN_80019848 refuses).
+inline constexpr spider::LevelWarp::Layout levelWarpLayout{
+    .levelTable = 0x800A3638u,
+    .rowBytes = 20u,
+    .rowLimit = 24u,
+    .nameCapacity = 9u,
+    .levelName = 0x800B3184u,
+    .modeState = 0x800C1F90u,
+    .levelSelector = 3u,
+    .demoPlayback = 0x800C28F4u,
 };
 
 } // namespace spider::enterelectro

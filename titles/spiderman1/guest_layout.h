@@ -1,6 +1,8 @@
 // Named SLUS_008.75 guest addresses the title's native owners read or write.
 #pragma once
 
+#include "runtime/level_warp.h"
+
 #include <array>
 #include <cstdint>
 
@@ -76,6 +78,19 @@ inline constexpr uint32_t posePartLimit = 64u;
 inline constexpr uint32_t objectListLimit = 1024u;
 // Non-zero while the level runs as an attract demo: FUN_80017AF4 draws the DEMO caption.
 inline constexpr uint32_t demoPlayback = 0x800B5778u;
+// FUN_80018800's level table at 0x800974A4 (20-byte rows, 34 at most) and the change-level command
+// (0xB5 in FUN_8005C7EC): a name of at most 9 characters in levelName and selector 3 in
+// primaryModeState.
+inline constexpr LevelWarp::Layout levelWarpLayout{
+    .levelTable = 0x800974A4u,
+    .rowBytes = 20u,
+    .rowLimit = 34u,
+    .nameCapacity = 9u,
+    .levelName = levelName,
+    .modeState = primaryModeState,
+    .levelSelector = 3u,
+    .demoPlayback = demoPlayback,
+};
 
 // VSync(0) clock: pointer to the horizontal counter, its rebased baseline, last VSync field, and
 // the GPU status word the VSync tail reads.
