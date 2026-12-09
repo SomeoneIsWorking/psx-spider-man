@@ -8,6 +8,16 @@ created: 2026-12-09
 updated: 2026-12-09
 ---
 
+> **2026-12-09 (sm2fig, fixed):** after Continue, Spider-Man drew flat red with green specks from the main menu
+> on (the menu figure, the demo, `e1m0_t`'s Beast scene); a boot without a save drew him textured. Draw data: every
+> costume texture rect `Costume_set` 0x8004E4B0 lists (0x800A63B4) and each CLUT row held the same ten words after
+> the Continue boot, all matching the no-save boot after the fix (`scratch/sm2fig/` `texlist.py bs bn`, `fs1 bn`).
+> Cause: `StageAutosave::costume` ran the record load's guest calls (checksum, tail merge, `Record_apply`) before the
+> original `Costume_set`, and those calls take a0..a3, so the front end's costume table in a0 was lost and the costume
+> was unpacked from whatever a0 held. The incoming a0..a3 are now put back before the original runs. Shown: New Game
+> and Continue reach the same `e1m0_t` flyby and Beast scene with Spider-Man textured; two Continue runs identical (40 shots, RAM, VRAM), every costume rect and CLUT
+> equal to a no-save boot's (`scratch/sm2fig/identity.txt`, `beast_before_cont_new.png`).
+
 > **2026-12-09 (sm2save2, fixed):** landed on the shared `spider::StageAutosave` (`game/runtime/stage_autosave.*`;
 > Enter Electro's layout in `titles/spiderman2/runtime.cpp`). Shown in two identical runs each (`scratch/sm2save2/identity.txt`):
 > New Game, `e1m0_t`, warp `e2m1_t` saves with the "Saving" icon and no prompt, warp `e3m0_t` saves again and rotates
