@@ -3,6 +3,7 @@
 #include "spiderman1/cd_initialization.h"
 #include "spiderman1/field_clock.h"
 #include "spiderman1/guest_layout.h"
+#include "spiderman1/load_cover.h"
 #include "spiderman1/load_floor.h"
 #include "spiderman1/platform_facts.h"
 #include "spiderman1/stream_driver.h"
@@ -18,6 +19,7 @@
 #include "native_dispatch.h"
 
 #include <cstdlib>
+#include <string>
 #include <lucent/log.h>
 #include <utility>
 
@@ -54,6 +56,11 @@ void FrameDriver::stepFrame(Core &core, std::uint32_t) {
     return;
   }
   warp_.apply(core);
+  traceMode(core);
+  if (LoadCover::spinning(core)) {
+    deliverLoadField(core, core.pc);
+    return;
+  }
   const psx::cpu::ExecutionResult result = execute_(core, core.pc);
   // A spent cycle budget is a field of guest time: deliver it; the next turn resumes there.
   if (result.reason == psx::cpu::ExecutionExitReason::BudgetExhausted && result.cycles != 0) {
@@ -134,7 +141,34 @@ void FrameDriver::serviceMovieVsync(Core &core) {
       "str", "Spider-Man 1 resumed retail STR field {} at 0x{:08X}", movieFieldCount_, core.pc);
 }
 
+void FrameDriver::traceMode(Core &core) {
+  const std::uint32_t mode = core.mem_r32(primaryModeState);
+  const std::string level = LevelWarp::currentName(core);
+  if (mode == traceMode_ && level == traceLevel_) {
+    return;
+  }
+  const std::uint32_t player = core.mem_r32(objectLists[2]);
+  lucent::info("load",
+               "mode {} -> {} level {} -> {} at displayed {} undisplayed {} player 0x{:08X} at {} {} {}",
+               traceMode_,
+               mode,
+               traceLevel_,
+               level,
+               displayedFields_,
+               undisplayedFields_,
+               player,
+               player != 0u ? static_cast<std::int32_t>(core.mem_r32(player + objectPosition)) : 0,
+               player != 0u ? static_cast<std::int32_t>(core.mem_r32(player + objectPosition + 4u)) : 0,
+               player != 0u ? static_cast<std::int32_t>(core.mem_r32(player + objectPosition + 8u)) : 0);
+  traceMode_ = mode;
+  traceLevel_ = level;
+}
+
 void FrameDriver::deliverWaitField(Core &core, std::uint32_t continuation) {
+  if (LoadCover::inCapture(continuation)) {
+    deliverLoadField(core, continuation);
+    return;
+  }
   deliverField(core);
   if (core.executionControl().pending()) {
     lucent::error("frame", "Spider-Man 1 field callback exited during a direct field wait");
@@ -152,6 +186,7 @@ void FrameDriver::deliverLoadField(Core &core, std::uint32_t continuation) {
     std::abort();
   }
   game_.presentation.commitUnpresented();
+  ++undisplayedFields_;
   psx::frame::LogicFrame::begin(game_, game_.timing.logicFrame + 1u);
   core.pc = continuation;
 }
@@ -178,7 +213,7 @@ void FrameDriver::serviceFieldWait(Core &core, std::uint32_t continuation) {
 void FrameDriver::holdField(Core &core) {
   --heldFields_;
   // A skipped wait still passes every field it counts, unpresented.
-  skippingHold_ = skippingHold_ || skip_.endsHeldWait(core, core.pc);
+  skippingHold_ = skippingHold_ || LoadCover::inCapture(core.pc) || skip_.endsHeldWait(core, core.pc);
   if (skippingHold_) {
     deliverLoadField(core, core.pc);
   } else {
@@ -225,6 +260,7 @@ void FrameDriver::deliverField(Core &core) {
 }
 
 void FrameDriver::commitFields(Core &core, std::uint32_t fields) {
+  displayedFields_ += fields;
   game_.presentation.commit(&core, static_cast<int>(fields));
   // The next logic frame starts after presenting, so its OT attributes survive the fence.
   psx::frame::LogicFrame::begin(game_, game_.timing.logicFrame + 1u);

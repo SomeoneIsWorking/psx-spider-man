@@ -28,6 +28,8 @@ public:
   // name.
   static int tableCount(Core &core);
   static std::string tableName(Core &core, int row);
+  // The current level's name, from the guest's level name buffer.
+  static std::string currentName(Core &core);
   // Arms a name from the level table; the returned text answers the client.
   std::string arm(std::string name);
   // Raises the armed request when the guest resumes from the gameplay loop's frame wait with no

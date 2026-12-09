@@ -1,5 +1,7 @@
 #include "spiderman1/load_floor.h"
 
+#include "spiderman1/load_cover.h"
+
 #include "core.h"
 #include "execution_control.h"
 #include "native_dispatch.h"
@@ -16,7 +18,7 @@ bool LoadFloor::polled(const Core &core, std::uint32_t guestPc) {
 
 void LoadFloor::readPad(Core *core) {
   const std::uint32_t caller = core->r[31];
-  if (!psx::cpu::callOriginalOrPropagate(*core, padRead) || caller != bootLoadFloorReturn) {
+  if (!psx::cpu::callOriginalOrPropagate(*core, padRead) || caller != bootLoadFloorReturn || !LoadCover::enabled()) {
     return;
   }
   psx::cpu::requestExecutionExit(*core,
