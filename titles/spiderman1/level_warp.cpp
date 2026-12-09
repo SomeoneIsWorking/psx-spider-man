@@ -41,6 +41,10 @@ std::string LevelWarp::tableName(Core &core, int row) {
       core, core.mem_r32(kLevelTable + static_cast<std::uint32_t>(row) * kLevelTableRowBytes + 4u));
 }
 
+std::string LevelWarp::currentName(Core &core) {
+  return readGuestName(core, levelName);
+}
+
 std::string LevelWarp::arm(std::string name) {
   armed_ = std::move(name);
   return lucent::format("ok: warp armed for {}", *armed_);

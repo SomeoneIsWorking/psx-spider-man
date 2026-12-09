@@ -54,7 +54,13 @@ private:
   static void startGpuDmaTimeout(Core *core);
   static void waitFields(Core *core);
   void holdField(Core &core);
+  // Logs each change of the main mode or level name with the fields shown and passed unshown so far.
+  void traceMode(Core &core);
 
+  std::uint64_t displayedFields_ = 0;
+  std::uint64_t undisplayedFields_ = 0;
+  std::uint32_t traceMode_ = 0;
+  std::string traceLevel_;
   Game &game_;
   ExecuteSlice execute_;
   LevelWarp warp_;
