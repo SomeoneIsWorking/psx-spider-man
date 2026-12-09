@@ -52,3 +52,5 @@ asks for the same autosave and Continue as Spider-Man 1 (`spider1::StageAutosave
 Blocked: Enter Electro presents nothing past the Marvel logo (issue 0039) and has no warp (issue 0040), so the prompt
 cannot be reached to trace its save path; nothing is planned from Spider-Man 1's addresses (AGENTS.md: no address or
 behaviour inferred from lineage).
+
+WIP for the open items above is on branch `wip/sm2-autosave` in psx-spider-man (11e02e6: shared `game/runtime/stage_autosave.*`, Enter Electro wired) and psxport (4d6c3366); evidence in `scratch/sm2save/`. Land it from there: Spider-Man 1 route recheck, two identical runs, then split the wip commits.
