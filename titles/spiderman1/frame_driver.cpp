@@ -46,16 +46,13 @@ void FrameDriver::beginGuest(Core &core) {
   core.pc = gameMainEntry;
 }
 
-std::string FrameDriver::armWarp(std::string level) {
-  return warp_.arm(std::move(level));
-}
-
 void FrameDriver::stepFrame(Core &core, std::uint32_t) {
   if (heldFields_ != 0) {
     holdField(core);
     return;
   }
-  warp_.apply(core);
+  // After the draw, so no frame draws with the new name.
+  warp_.apply(core, core.pc == gameLoopFrameWaitReturn);
   traceMode(core);
   if (LoadCover::spinning(core)) {
     deliverLoadField(core, core.pc);
@@ -143,7 +140,7 @@ void FrameDriver::serviceMovieVsync(Core &core) {
 
 void FrameDriver::traceMode(Core &core) {
   const std::uint32_t mode = core.mem_r32(primaryModeState);
-  const std::string level = LevelWarp::currentName(core);
+  const std::string level = warp_.currentName(core);
   if (mode == traceMode_ && level == traceLevel_) {
     return;
   }

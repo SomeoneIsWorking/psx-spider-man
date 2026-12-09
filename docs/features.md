@@ -54,5 +54,5 @@ title's own rows name `titles/<title>/`.
 
 | hop | joins | owner |
 |---|---|---|
-| 1 | psxport F-DEBUG.1 | `titles/spiderman1/debug_menu.cpp:DebugMenu` — `warp <level>`, the catalogue of names from the level table at `0x800974A4` |
-| 2 | psxport F-DEBUG.1 | `titles/spiderman1/level_warp.cpp:LevelWarp::apply` — level name and selector 3, the demo flag cleared, from `FUN_8002C174`'s field wait; retail main's level route loads it |
+| 1 | psxport F-DEBUG.1 | `game/runtime/debug_menu.cpp:DebugMenu` — `warp <level>`, the catalogue of names from the title's level table (`0x800974A4`; Enter Electro `0x800A3638`) |
+| 2 | psxport F-DEBUG.1 | `game/runtime/level_warp.cpp:LevelWarp::apply` — level name and selector 3, the demo flag cleared; Spider-Man 1 from `FUN_8002C174`'s field wait, Enter Electro from `FUN_80031D40`'s frame wait; retail main's level route loads it |

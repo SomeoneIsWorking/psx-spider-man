@@ -3,8 +3,13 @@ id: 39
 title: "Enter Electro presents only black when left with no input"
 status: open
 created: 2026-11-03
-updated: 2026-12-05
+updated: 2026-12-09
 ---
+
+> **2026-12-09 (sm2warp):** re-run on main `7654373`, hidden, unpaced, sink 3840x2160, ires 0, fps60 1, Start pressed:
+> the Marvel logo, PRESS START title, the Spider-Man logo movie, the main menu, New Game and the level movie all
+> present, and New Game reaches `e1m0_t` (`scratch/sm2warp/repro*`, `r1`). Nothing stops after the Marvel logo (still
+> showing at field 300, Start pressed there). The actors-only DEMO below stays open.
 
 > [quote removed]
 

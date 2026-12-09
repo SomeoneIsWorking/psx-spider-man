@@ -15,6 +15,7 @@ A turn ends at a libetc VSync wait or when the field's cycle budget is spent, an
 presentation fence for one display field. The field presents if the guest called
 `submitFrame 0x8006BE98` inside the turn, otherwise it rescans the last frame; the guest's own
 VBlank-counter wait sets the frame rate. The
-Marvel logo presents; the intro STR stream then waits forever for its first sector (`EE-04` in
-`external/spider-man-decomp/docs/re-frontier.md`). No gameplay, native producer, widescreen culling or runtime-module support is claimed.
+front end runs: the Marvel logo, the title, the main menu, New Game and the level movies. `warp <level>` reaches a
+level through the game's own change-level route (`EE-05` in `external/spider-man-decomp/docs/re-frontier.md`). No
+native producer, widescreen culling or runtime-module support is claimed.
 Enter Electro follows only after Spider-Man passes its representative-gameplay migration gate.

@@ -32,6 +32,11 @@ void FrameDriver::submitFrame(Core *core) {
 
 void FrameDriver::stepFrame(Core &core, uint32_t frame) {
   submitted_ = false;
+  // A turn spent in the gameplay loop's frame wait has built and drawn its frame; the loop leaves
+  // on the mode word once the wait returns.
+  warp_.apply(core,
+              entered_ && core.pc >= fieldSpin && core.pc < fieldSpinEnd &&
+                  core.r[31] == gameLoopFrameWaitReturn);
   // The first turn enters crt0 at the executable entry admission left in pc.
   const psx::cpu::ExecutionResult result =
       entered_ ? psx::cpu::dispatchGuestUntilExitNow(core, core.pc) : psx::cpu::dispatchGuestNow(core, core.pc);

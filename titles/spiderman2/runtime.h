@@ -1,7 +1,8 @@
 #pragma once
 
+#include "runtime/debug_menu.h"
 #include "runtime/runtime.h"
-#include "title_debug_menu.h"
+#include "spiderman2/frame_driver.h"
 
 namespace spider::enterelectro {
 
@@ -14,13 +15,12 @@ public:
   void registerOverrides(Game &game) override;
   std::unique_ptr<psx::game::FrameDriver> createFrameDriver(Game &game) override;
   void reportRun(Core &core) const override;
-  // No debug route reaches an Enter Electro screen yet.
   const psx::game::TitleDebugMenu &debugMenu() const override {
     return debugMenu_;
   }
 
 private:
-  psx::game::TitleDebugMenu debugMenu_;
+  DebugMenu debugMenu_{&DebugMenu::runningWarp<FrameDriver>};
 };
 
 } // namespace spider::enterelectro

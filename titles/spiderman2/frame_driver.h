@@ -1,6 +1,8 @@
 #pragma once
 
 #include "game_runtime.h"
+#include "runtime/level_warp.h"
+#include "spiderman2/guest_facts.h"
 
 #include <cstdint>
 
@@ -22,12 +24,16 @@ public:
   [[nodiscard]] uint64_t presentedFrames() const;
   [[nodiscard]] uint64_t waitedFields() const;
   [[nodiscard]] uint64_t fields() const;
-
+  // The level warp, raised from the gameplay loop's frame wait.
+  LevelWarp &levelWarp() {
+    return warp_;
+  }
 
 private:
   static void submitFrame(Core *core);
 
   Game &game_;
+  LevelWarp warp_{levelWarpLayout};
   bool entered_ = false;
   bool submitted_ = false;
   uint64_t presentedFrames_ = 0;
