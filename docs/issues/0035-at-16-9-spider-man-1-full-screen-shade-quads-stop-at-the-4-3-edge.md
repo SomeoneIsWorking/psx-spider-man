@@ -6,8 +6,20 @@ symptom: attract demo at 16:9, frame 14000, a translucent darkening covers x 86.
 state_items: S008
 tags: spiderman1,widescreen,2d,record
 created: 2026-10-15
-updated: 2026-12-05
+updated: 2026-12-10
 ---
+
+> **2026-12-10, traced, not fixed.** The darkening at demo end is most likely the level-transition iris
+> `0x80060CF8` (called from `0x80060C64` in `Render_walk`): while its radius [gp+0xCA0] is below 0x100 it links four
+> black F4 panels round the hole, 0x18 bytes each from the packet cursor: left x 0..256-r, right 512..256+r, top and
+> bottom between them; then the spider emblem's polygons from the shape table 0x800A4C14/0x800A4CF4. The left and right
+> panels stop at x 0 and 512, so the margins stay open while the iris closes. A native wrapper that moved those two
+> outer edges to -margin and 512+margin was tried (lane `smws`; the code is in `scratch/smws/wip/iris_wipe.*`): three runs that
+> passed a demo end or a warp from the demo then stopped on the watchdog inside `RecordRasterizer::readNative`'s
+> download (guest StoreImage at 0x80083264 from 0x80083158), and none without it. That read-back of a record whose
+> drawn margins are full is a psxport defect to find before the panels can widen; it was not landed. The pause screen
+> (`0x8006A6F0` greys every OT polygon, `0x8006A21C` draws the emblem from the same shape table, centred on x 256) is
+> a 4:3-authored design and shows the greyed scene in the margins, as intended for a centred 2D layer.
 
 > [quote removed]
 

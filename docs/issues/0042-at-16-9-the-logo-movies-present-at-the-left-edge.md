@@ -1,15 +1,19 @@
 ---
 id: 42
 title: "At 16:9 Spider-Man 1's logo movies present at the left edge of the screen"
-status: open
+status: resolved
 symptom: the Activision, Neversoft and title-card movies fill sink columns 0..2864 of 3840 with black on the right, while the legal screen and menu sit centred at 483..3356
 state_items: S008
 tags: spiderman1,widescreen,movie,record
 created: 2026-11-17
-updated: 2026-12-05
+updated: 2026-12-10
 ---
 
-> [quote removed]
+> **Resolved 2026-12-10 (not reproduced):** on psx-spider-man `4b6c314` / psxport `54f75f8d`, aspect 3, sink
+> 3840x2160, the Activision movie at frame 500 presents as the 4:3 picture centred with equal black bars, as the legal
+> screen and menu do (`scratch/smws/survey_movie_legal_menu.png`). No session names the change that fixed it.
+
+> **Transcripts 2026-12-05:** nothing after filing on 2026-11-17; no user word and no fix. Stays open.
 
 # 0042 — At 16:9 the logo movies present at the left edge
 
