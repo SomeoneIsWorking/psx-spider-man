@@ -3,11 +3,14 @@ id: 35
 title: "At 16:9 Spider-Man 1's full-screen shade quads cover only the 4:3 picture"
 status: open
 symptom: attract demo at 16:9, frame 14000, a translucent darkening covers x 86..597 and the margins stay bright, with visible edges at both joins
-state_items: S008
+state_items: S008, S016
 tags: spiderman1,widescreen,2d,record
 created: 2026-10-15
 updated: 2026-12-10
 ---
+
+> **2026-12-10, Enter Electro.** The same iris is at `0x8006B888`: the same four panels with x 0..256-r and 512..256+r, and the same
+> radius test against 0x1000. A fix at the panels' owner serves both titles through one `ScreenLayout` entry.
 
 > **2026-12-10, traced, not fixed.** The darkening at demo end is most likely the level-transition iris
 > `0x80060CF8` (called from `0x80060C64` in `Render_walk`): while its radius [gp+0xCA0] is below 0x100 it links four

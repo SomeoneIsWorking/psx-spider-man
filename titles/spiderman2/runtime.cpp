@@ -1,6 +1,7 @@
 #include "spiderman2/runtime.h"
 
 #include "game.h"
+#include "render/screen_widening.h"
 #include "runtime/stage_autosave.h"
 #include "spiderman2/frame_driver.h"
 #include "spiderman2/guest_facts.h"
@@ -49,6 +50,52 @@ constexpr StageAutosave::Layout stageAutosave{
     .levels = levelWarpLayout,
 };
 
+// Spider-Man 1's view and cull routines at Enter Electro's addresses: the same instructions but
+// for their globals, View_publish's object draws (skipped while [0x800C2618] is set) and the seals'
+// early return.
+constexpr render::ScreenLayout screenLayout{
+    .viewPublish = 0x800822F4u,
+    .viewWords = 0x12D8u,
+    .fieldCounter = 0x800C243Cu,
+    .drawBuffer = 0x800C2484u,
+    .packetCursor = 0x800C248Cu,
+    .cameraHeight = 0x800C2040u,
+    .planes = 0x800B83D8u,
+    .setDrawArea = 0x8008EB9Cu,
+    .squareRoot = 0x8008DADCu,
+    .setGeomScreen = 0x80096CD4u,
+    .setGeomOffset = 0x80096CE4u,
+    .transposeRotation = 0x8008DBA0u,
+    .objectDraws = {{{.function = 0x8008721Cu, .list = 0x800C26F8u},
+                     {.function = 0x8008721Cu, .list = 0x800C26FCu},
+                     {.function = 0x8008721Cu, .list = 0x800C2428u, .byte = true},
+                     {.function = 0x8008721Cu, .list = 0x800C236Cu, .byte = true},
+                     {.function = 0x80086DA4u, .list = 0x800C2428u, .byte = true}}},
+    .objectDrawSkip = 0x800C2618u,
+    .screenWindow = 0x800C2A78u,
+    .projectPlain = 0x80087C68u,
+    .projectPacked12 = 0x80087DD8u,
+    .projectPacked16 = 0x8008800Cu,
+    .projectUntranslated = 0x800884D0u,
+    .clipOutcodes = 0x800888ECu,
+    .projectFlaggedOffset = 0x8008B8F0u,
+    .projectFlagged12 = 0x80088214u,
+    .projectFlagged16 = 0x80088344u,
+    .projectedVertices = 0x800C2A50u,
+    .viewVertices = 0x800C2A54u,
+    .reuseCursor = 0x800C2AA0u,
+    .nearFlagPointer = 0x800C2A4Cu,
+    .writeFlaggedFaces = 0x8008BA0Cu,
+    .orderingTable = 0x800C2AA4u,
+    .colourTable = 0x800C2A74u,
+    .packetEnd = 0x800C2034u,
+    .markFaces = 0x800C2A1Cu,
+    .faceMarks = 0x800C2A98u,
+    .sealTriangleGrid = 0x80089BBCu,
+    .sealQuadGrid = 0x80089C1Cu,
+    .sealSkip = 0x1F800084u,
+};
+
 } // namespace
 
 Runtime::Runtime()
@@ -60,6 +107,7 @@ Runtime::Runtime()
 void Runtime::registerOverrides(Game &game) {
   spider::Runtime::registerOverrides(game);
   OverlayLoader::install(game.core);
+  render::ScreenWidening::install<screenLayout>(game.core);
   StageAutosave::registerOverrides<stageAutosave>(game.core);
   game.frameDriverAs<FrameDriver>().installOverrides();
 }

@@ -1,37 +1,27 @@
-#include "spiderman1/screen_cull.h"
+#include "render/screen_cull.h"
 
 #include "core.h"
 #include "cpu_divide.h"
 #include "depth_test.h"
 #include "emit_memory.h"
 #include "guest_call.h"
-#include "native_dispatch.h"
 #include "r3000.h"
-#include "spiderman1/face_writer.h"
-#include "spiderman1/screen_window.h"
+#include "render/screen_window.h"
 
-namespace spider::spider1 {
+namespace spider::render {
 namespace {
 
 using psx::gte::ProjectedVertex;
 
-constexpr std::string_view owner = "Spider-Man 1 screen cull";
+constexpr std::string_view owner = "Spider screen cull";
 
-// Each pass writes (SXY, outcode << 16 | z) per vertex at [0x800B58F0] and (IR1, IR2) at
-// [0x800B58F4].
-constexpr std::uint32_t projectedVertices = 0x800B58F0u;
-constexpr std::uint32_t viewVertices = 0x800B58F4u;
-// The packed passes keep vertices flagged for reuse, growing down from [0x800B5940]; a
+// The packed passes keep vertices flagged for reuse, growing down from [reuseCursor]; a
 // flagged-reused vertex is found at the projected base + 0x1F38 minus its first word.
-constexpr std::uint32_t reuseCursor = 0x800B5940u;
 constexpr std::uint32_t reuseBase = 0x1F38u;
 constexpr std::uint32_t projectedEnd = 0x1F8003D4u;
-// Clip_outcodes ORs "a vertex nearer than 0x8B" into the word [0x800B58EC] points at.
-constexpr std::uint32_t nearFlagPointer = 0x800B58ECu;
 constexpr int nearFlagDepth = 0x8B;
-constexpr std::uint32_t squareRoot = 0x80081438u;
 constexpr std::uint32_t flaggedVertices = 0x1F800000u;
-// The flagged passes cache vertices growing down from [0x800B5940] too; a reused one is found at
+// The flagged passes cache vertices growing down from [reuseCursor] too; a reused one is found at
 // 0x1F8003F8 minus its first word.
 constexpr std::uint32_t flaggedReuseBase = 0x1F8003F8u;
 constexpr std::uint32_t leftBit = 0x2000u;
@@ -89,19 +79,19 @@ float depthScale(Packing packing) {
   return packing == Packing::Fixed16 ? 1.0f / 16.0f : 1.0f;
 }
 
-// 0x8007B798 / 0x8007B9CC: 12.4 vertices (shifted down before RTPS) or 16-bit ones (IR shifted
-// after).
-void projectPacked(Core &core, Packing packing) {
+// Project packed (Spider-Man 1 0x8007B798 / 0x8007B9CC): 12.4 vertices (shifted down before RTPS)
+// or 16-bit ones (IR shifted after).
+void projectPacked(Core &core, const ScreenLayout &layout, Packing packing) {
   std::uint32_t list = core.r[psx::cpu::kA0];
   std::uint32_t count = core.r[psx::cpu::kA1];
   if (count == 0u) {
     finish(core, emptyList);
     return;
   }
-  const ScreenBounds bounds = ScreenBounds::read(core);
-  std::uint32_t out = core.mem_r32(projectedVertices);
-  std::uint32_t view = core.mem_r32(viewVertices);
-  std::uint32_t reuse = core.mem_r32(reuseCursor);
+  const ScreenBounds bounds = ScreenBounds::read(core, layout);
+  std::uint32_t out = core.mem_r32(layout.projectedVertices);
+  std::uint32_t view = core.mem_r32(layout.viewVertices);
+  std::uint32_t reuse = core.mem_r32(layout.reuseCursor);
   const std::uint32_t reused = out + reuseBase;
   std::uint32_t codes = allCodes;
   psx::cpu::Gte &gte = core.gte();
@@ -146,15 +136,16 @@ void projectPacked(Core &core, Packing packing) {
       reuse -= 8u;
     }
   }
-  core.mem_w32(reuseCursor, reuse);
+  core.mem_w32(layout.reuseCursor, reuse);
   core.mem_w32(projectedEnd, out);
   finish(core, codes);
 }
 
-// Clip_outcodes' billboard arm (0x8007C090): each remaining entry names two projected vertices; a
-// unit vector across them, scaled by the entry's second word, is projected under a flat rotation
-// and offset by the first vertex.
+// Clip_outcodes' billboard arm (Spider-Man 1 0x8007C090): each remaining entry names two projected
+// vertices; a unit vector across them, scaled by the entry's second word, is projected under a flat
+// rotation and offset by the first vertex.
 void clipBillboards(Core &core,
+                    const ScreenLayout &layout,
                     const ScreenBounds &bounds,
                     std::uint32_t list,
                     std::uint32_t out,
@@ -170,7 +161,7 @@ void clipBillboards(Core &core,
   gte.writeControl(4u, 0x1000u);
   gte.writeControl(24u, 0u);
   gte.writeControl(25u, 0u);
-  const std::uint32_t base = core.mem_r32(projectedVertices);
+  const std::uint32_t base = core.mem_r32(layout.projectedVertices);
   std::uint32_t root = 0;
   for (; count != 0u; --count, list += 8u, out += 8u) {
     const std::uint32_t pair = core.mem_r32(list);
@@ -189,7 +180,7 @@ void clipBillboards(Core &core,
     gte.writeData(gteIr2, static_cast<std::uint32_t>(down));
     gte.execute(sqr);
     root = psx::cpu::callGuestNowResult(
-        core, owner, squareRoot, gte.readData(gteMac1) + gte.readData(gteMac2));
+        core, owner, layout.squareRoot, gte.readData(gteMac1) + gte.readData(gteMac2));
     // Coincident vertices give a zero length; DIV then leaves its architectural quotient.
     gte.writeData(gteIr1, psx::cpu::quotient({static_cast<std::uint32_t>(down) << 12, root}));
     gte.writeData(gteIr2, psx::cpu::quotient({static_cast<std::uint32_t>(across) << 12, root}));
@@ -210,7 +201,7 @@ void clipBillboards(Core &core,
     memory.storeVertex(out, ProjectedVertex(pack(sx, sy), place));
     core.mem_w32(out + 4u, (code << 16) | (static_cast<std::uint32_t>(z) & 0xFFFFu));
   }
-  const std::uint32_t centre = core.mem_r32(core.mem_r32(screenWindow) + 0x10u);
+  const std::uint32_t centre = core.mem_r32(core.mem_r32(layout.screenWindow) + 0x10u);
   gte.writeControl(24u, centre << 16);
   gte.writeControl(25u, (centre >> 16) << 16);
   core.mem_w32(projectedEnd, root);
@@ -240,17 +231,18 @@ std::uint32_t fixed12Low(std::uint32_t word) {
   return (static_cast<std::uint32_t>(static_cast<std::int32_t>(word << 16) >> 4)) >> 16;
 }
 
-// 0x8007BBD4 / 0x8007BD04: as projectPacked, writing flagged words to the scratchpad.
-void projectFlagged(Core &core, Packing packing) {
+// Project flagged (Spider-Man 1 0x8007BBD4 / 0x8007BD04): as projectPacked, writing flagged words
+// to the scratchpad.
+void projectFlagged(Core &core, const ScreenLayout &layout, Packing packing) {
   std::uint32_t list = core.r[psx::cpu::kA0];
   std::uint32_t count = core.r[psx::cpu::kA1];
   if (count == 0u) {
     finish(core, 0x60000000u);
     return;
   }
-  const ScreenBounds bounds = ScreenBounds::read(core);
+  const ScreenBounds bounds = ScreenBounds::read(core, layout);
   const psx::present::EmitMemory memory(core);
-  std::uint32_t reuse = core.mem_r32(reuseCursor);
+  std::uint32_t reuse = core.mem_r32(layout.reuseCursor);
   std::uint32_t out = flaggedVertices;
   FlaggedCodes codes(0x60006000u);
   const psx::cpu::DepthUnit unit(core.gte(), depthScale(packing));
@@ -286,41 +278,22 @@ void projectFlagged(Core &core, Packing packing) {
     core.mem_w16(out + 6u, static_cast<std::uint16_t>(z));
     codes.add(bounds, word.word());
   }
-  core.mem_w32(reuseCursor, reuse);
+  core.mem_w32(layout.reuseCursor, reuse);
   finish(core, codes.result());
 }
 
 } // namespace
 
-void ScreenCull::install(Core &core) {
-  psx::cpu::installNativeOverride(core, projectPlain, "Spider project plain", plain);
-  psx::cpu::installNativeOverride(core, projectPacked12, "Spider project packed 12.4", packed12);
-  psx::cpu::installNativeOverride(core, projectPacked16, "Spider project packed 16", packed16);
-  psx::cpu::installNativeOverride(
-      core, projectUntranslated, "Spider project untranslated", untranslated);
-  psx::cpu::installNativeOverride(core, clipOutcodes, "Spider Clip_outcodes", clip);
-  psx::cpu::installNativeOverride(
-      core, projectFlaggedOffset, "Spider project flagged offset", flaggedOffset);
-  psx::cpu::installNativeOverride(core, projectFlagged12, "Spider project flagged 12.4", flagged12);
-  psx::cpu::installNativeOverride(core, projectFlagged16, "Spider project flagged 16", flagged16);
-  // Every face of the packed lists is sorted alone by its depth: the world and the articulated
-  // models. Their faces keep these sites through the guest writer 0x8007C4D8.
-  for (const std::uint32_t entry : {projectPacked12, projectPacked16}) {
-    core.depthTest.mark(entry, psx::present::DepthOrder::Polygon, slotViewUnits);
-  }
+void ScreenCull::flagged12(Core &core, const ScreenLayout &layout) {
+  projectFlagged(core, layout, Packing::Fixed12);
 }
 
-void ScreenCull::flagged12(Core *core) {
-  projectFlagged(*core, Packing::Fixed12);
+void ScreenCull::flagged16(Core &core, const ScreenLayout &layout) {
+  projectFlagged(core, layout, Packing::Fixed16);
 }
 
-void ScreenCull::flagged16(Core *core) {
-  projectFlagged(*core, Packing::Fixed16);
-}
-
-// 0x8007F278: an untranslated list moved by the offsets at a2 (x, y, z words).
-void ScreenCull::flaggedOffset(Core *corePtr) {
-  Core &core = *corePtr;
+// Project flagged offset: an untranslated list moved by the offsets at a2 (x, y, z words).
+void ScreenCull::flaggedOffset(Core &core, const ScreenLayout &layout) {
   std::uint32_t list = core.r[psx::cpu::kA0];
   std::uint32_t count = core.r[psx::cpu::kA1];
   const std::uint32_t offsets = core.r[psx::cpu::kA2];
@@ -332,7 +305,7 @@ void ScreenCull::flaggedOffset(Core *corePtr) {
     finish(core, allBits);
     return;
   }
-  const ScreenBounds bounds = ScreenBounds::read(core);
+  const ScreenBounds bounds = ScreenBounds::read(core, layout);
   const psx::present::EmitMemory memory(core);
   std::uint32_t out = flaggedVertices;
   FlaggedCodes codes(allBits);
@@ -349,17 +322,16 @@ void ScreenCull::flaggedOffset(Core *corePtr) {
   finish(core, codes.result());
 }
 
-void ScreenCull::plain(Core *corePtr) {
-  Core &core = *corePtr;
+void ScreenCull::plain(Core &core, const ScreenLayout &layout) {
   std::uint32_t list = core.r[psx::cpu::kA0];
   std::uint32_t count = core.r[psx::cpu::kA1];
   if (count == 0u) {
     finish(core, emptyList);
     return;
   }
-  const ScreenBounds bounds = ScreenBounds::read(core);
-  std::uint32_t out = core.mem_r32(projectedVertices);
-  std::uint32_t view = core.mem_r32(viewVertices);
+  const ScreenBounds bounds = ScreenBounds::read(core, layout);
+  std::uint32_t out = core.mem_r32(layout.projectedVertices);
+  std::uint32_t view = core.mem_r32(layout.viewVertices);
   std::uint32_t codes = allCodes;
   psx::cpu::Gte &gte = core.gte();
   const psx::present::EmitMemory memory(core);
@@ -379,16 +351,15 @@ void ScreenCull::plain(Core *corePtr) {
   finish(core, codes);
 }
 
-void ScreenCull::packed12(Core *core) {
-  projectPacked(*core, Packing::Fixed12);
+void ScreenCull::packed12(Core &core, const ScreenLayout &layout) {
+  projectPacked(core, layout, Packing::Fixed12);
 }
 
-void ScreenCull::packed16(Core *core) {
-  projectPacked(*core, Packing::Fixed16);
+void ScreenCull::packed16(Core &core, const ScreenLayout &layout) {
+  projectPacked(core, layout, Packing::Fixed16);
 }
 
-void ScreenCull::untranslated(Core *corePtr) {
-  Core &core = *corePtr;
+void ScreenCull::untranslated(Core &core, const ScreenLayout &layout) {
   std::uint32_t list = core.r[psx::cpu::kA0];
   std::uint32_t count = core.r[psx::cpu::kA1];
   if (count == 0u) {
@@ -396,8 +367,8 @@ void ScreenCull::untranslated(Core *corePtr) {
     return;
   }
   clearTranslation(core);
-  const ScreenBounds bounds = ScreenBounds::read(core);
-  std::uint32_t out = core.mem_r32(projectedVertices);
+  const ScreenBounds bounds = ScreenBounds::read(core, layout);
+  std::uint32_t out = core.mem_r32(layout.projectedVertices);
   std::uint32_t codes = allCodes;
   const psx::present::EmitMemory memory(core);
   for (; count != 0u; --count, list += 8u, out += 8u) {
@@ -412,8 +383,7 @@ void ScreenCull::untranslated(Core *corePtr) {
   finish(core, codes);
 }
 
-void ScreenCull::clip(Core *corePtr) {
-  Core &core = *corePtr;
+void ScreenCull::clip(Core &core, const ScreenLayout &layout) {
   std::uint32_t list = core.r[psx::cpu::kA0];
   std::uint32_t count = core.r[psx::cpu::kA1];
   if (count == 0u) {
@@ -425,9 +395,9 @@ void ScreenCull::clip(Core *corePtr) {
   const std::uint32_t offsetY = core.mem_r32(offsets + 4u);
   const std::uint32_t offsetZ = core.mem_r32(offsets + 8u);
   clearTranslation(core);
-  const ScreenBounds bounds = ScreenBounds::read(core);
-  std::uint32_t out = core.mem_r32(projectedVertices);
-  std::uint32_t view = core.mem_r32(viewVertices);
+  const ScreenBounds bounds = ScreenBounds::read(core, layout);
+  std::uint32_t out = core.mem_r32(layout.projectedVertices);
+  std::uint32_t view = core.mem_r32(layout.viewVertices);
   std::uint32_t codes = allCodes;
   std::uint32_t nearFlag = 0;
   psx::cpu::Gte &gte = core.gte();
@@ -440,7 +410,7 @@ void ScreenCull::clip(Core *corePtr) {
     const ProjectedVertex vertex = project(core, vxy, second + offsetZ);
     const std::uint32_t sxy = vertex.word();
     if ((high(second) & 0x10) != 0) {
-      clipBillboards(core, bounds, list, out, count, codes);
+      clipBillboards(core, layout, bounds, list, out, count, codes);
       return;
     }
     const auto z = static_cast<std::int32_t>(gte.readData(gteIr3));
@@ -459,8 +429,8 @@ void ScreenCull::clip(Core *corePtr) {
     core.mem_w32(out + 4u, (code << 16) | (static_cast<std::uint32_t>(z) & 0xFFFFu));
   }
   core.mem_w32(projectedEnd, out);
-  core.mem_w32(core.mem_r32(nearFlagPointer), nearFlag);
+  core.mem_w32(core.mem_r32(layout.nearFlagPointer), nearFlag);
   finish(core, codes);
 }
 
-} // namespace spider::spider1
+} // namespace spider::render

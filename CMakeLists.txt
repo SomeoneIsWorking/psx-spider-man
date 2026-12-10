@@ -31,7 +31,13 @@ add_library(spider_shared STATIC
   game/runtime/level_warp.cpp
   game/runtime/shell_overlay.cpp
   game/runtime/stage_autosave.cpp
-  game/runtime/runtime.cpp)
+  game/runtime/runtime.cpp
+  game/render/screen_window.cpp
+  game/render/screen_cull.cpp
+  game/render/face_writer.cpp
+  game/render/split_grid.cpp
+  game/render/view_publish.cpp
+  game/render/screen_widening.cpp)
 spider_configure_runtime_target(spider_shared)
 
 set(SPIDERMAN1_SOURCES
@@ -41,11 +47,6 @@ set(SPIDERMAN1_SOURCES
   titles/spiderman1/load_cover.cpp
   titles/spiderman1/load_floor.cpp
   titles/spiderman1/screen_skip.cpp
-  titles/spiderman1/screen_window.cpp
-  titles/spiderman1/face_writer.cpp
-  titles/spiderman1/split_grid.cpp
-  titles/spiderman1/screen_cull.cpp
-  titles/spiderman1/view_publish.cpp
   titles/spiderman1/draw_section.cpp
   titles/spiderman1/object_motion.cpp
   titles/spiderman1/draw_replay.cpp

@@ -1,10 +1,11 @@
-#include "spiderman1/screen_window.h"
+#include "render/screen_window.h"
 
 #include "core.h"
 #include "game.h"
 #include "guest_widescreen_projection.h"
+#include "render/screen_layout.h"
 
-namespace spider::spider1 {
+namespace spider::render {
 
 std::uint32_t ScreenBounds::outcode(int sx, int sy, int z, bool testsFar) const {
   std::uint32_t code = (right < sx ? 1u : 0u) | (sx < left ? 2u : 0u) | (bottom < sy ? 4u : 0u) |
@@ -60,8 +61,8 @@ int ScreenBounds::margin(Core &core) {
              : 0;
 }
 
-ScreenBounds ScreenBounds::read(Core &core) {
-  const std::uint32_t window = core.mem_r32(screenWindow);
+ScreenBounds ScreenBounds::read(Core &core, const ScreenLayout &layout) {
+  const std::uint32_t window = core.mem_r32(layout.screenWindow);
   const int margin = ScreenBounds::margin(core);
   return {.right = static_cast<int>(core.mem_r16(window)) + margin,
           .bottom = static_cast<int>(core.mem_r16(window + 2u)),
@@ -71,4 +72,4 @@ ScreenBounds ScreenBounds::read(Core &core) {
           .farZ = static_cast<int>(core.mem_r16(window + 10u))};
 }
 
-} // namespace spider::spider1
+} // namespace spider::render
