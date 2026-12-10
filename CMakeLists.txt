@@ -43,6 +43,7 @@ set(SPIDERMAN1_SOURCES
   titles/spiderman1/screen_skip.cpp
   titles/spiderman1/screen_window.cpp
   titles/spiderman1/face_writer.cpp
+  titles/spiderman1/split_grid.cpp
   titles/spiderman1/screen_cull.cpp
   titles/spiderman1/view_publish.cpp
   titles/spiderman1/draw_section.cpp

@@ -15,7 +15,7 @@ configs for both executables, the symbol map and the RE notes; plan 0001 moves t
 | S005 | Render seam owns frame policy and a native frame envelope | partial | the owners in `spider::render` compile as `spider_render_contracts` and no product links them yet — an image-aware title render boundary is required |
 | S006 | Named scenes have complete native display-list producers | missing | no scene has a producer |
 | S007 | Animated mesh input, pose identity, and pre-GTE composition contracts | partial | `mesh_animated_vertex.*`, `mesh_pose_contract.*` decode and are unit-tested; no live corpus run has produced valid pose rows |
-| S008 | Title-correct widescreen projection from active game state | partial | Record path with the stock aspect policy; the 684x240 canvas keeps the retail centre 256. The menu is the 4:3 picture at x 86 with black margins and the attract demo and its "DEMO" caption sit at their 4:3 place, not stretched or slid. Gaps: polygons wholly inside a margin are culled by the outcode pass `FUN_8007C2AC` (issue 0034); full-screen shade quads cover only the 4:3 picture (issue 0035) |
+| S008 | Title-correct widescreen projection from active game state | partial | Record path with the stock aspect policy; the 684x240 canvas keeps the retail centre 256 and the margins draw the scene: `ViewPublish` widens the side planes, `ScreenCull` the five outcode and three flagged-word passes, `FaceWriter` the flagged face writer and `SplitGrid` the subdivision writers' grid flags, all against `ScreenBounds` (issues 0034, 0044). Shown 2026-12-10 from saved states in `l1a2_t` play and the `l2a1_t` intro, two runs per binary, pixel-identical: the near floor and ledges reach both edges (`scratch/smws/`). The other window readers (0x80027868, 0x8002D72C.., 0x800301E4, 0x80030E70, 0x80031F40, 0x80032880, 0x80032F04, 0x80060A48) test only near/far z or read H and OFX. Movies, the legal screen and the menu present as the centred 4:3 picture with black bars (issue 0042 not reproduced); the HUD and the DEMO caption stay at their 4:3 place. Gaps: the transition iris's side panels stop at the 4:3 edge, and widening them stalls a VRAM read-back (issue 0035) |
 | S009 | True per-object interpolated 60 fps | partial | Spider-Man 1 gameplay: the owned loop runs at two fields per logic frame and the replay of `Render_walk` draws each in-between with the camera, objects and poses blended; after `warp l1a2_t` the running player's in-betweens sit between their neighbours, and a paced run shows 0.50 logic tick per 60 Hz vblank on 2033 of 4575 vblanks with 0 refused replays. Front end, movies and Enter Electro are not interpolated |
 | S010 | No whole-frame compatibility fallback on the shipping path | verified | the retired whole-guest-frame owner, its selector and its tests are absent; no tool guards against their return since `tools/source_policy.py` was deleted |
 | S011 | The product builds with Clang on Linux x86-64 | partial | `tools/port/consumer_build.py` configures and builds `spiderman_port`; no release host is qualified |
@@ -37,7 +37,7 @@ Each row is a user-visible delta against the original USA PSX releases run in a 
 
 | delta | state | evidence / gap |
 |---|---|---|
-| Widescreen | partial | Record 684x240 canvas with the retail centre; margins hold only polygons that cross the 4:3 edge — issues 0034, 0035, 0036 |
+| Widescreen | partial | Spider-Man 1: Record 684x240 canvas with the retail centre and every x cull widened (S008); the transition iris stays 4:3 (issue 0035). Enter Electro: not widened (issue 0036) |
 | 60 fps interpolation | partial | Spider-Man 1 gameplay (S009) |
 | Loading removal | partial | level-change cover and boot floor (S020) |
 | Controls | partial | forced pad input walks the front-end; deterministic replay exists but a present index is still not content-stable — issue 0009 |
@@ -54,5 +54,5 @@ Each row is a user-visible delta against the original USA PSX releases run in a 
 | macOS arm64 | missing | AArch64 emitter, executable-memory/ICache boundary, packaging, gameplay |
 | Android arm64-v8a | missing | AArch64 backend, shared Android packaging/runtime, touch layer, device performance |
 
-**Current focus:** S008 — a native outcode pass with a signed left bound and a symmetric frustum (issue 0034), then S019 conformance in levels reached by `warp <level>`.
+**Current focus:** S016 — Enter Electro widescreen: its cull passes are Spider-Man 1's hand-written code at other addresses (issue 0036); then the iris read-back stall (issue 0035) and S019 conformance in levels reached by `warp <level>`.
 

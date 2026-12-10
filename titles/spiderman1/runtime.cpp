@@ -11,6 +11,7 @@
 #include "spiderman1/platform_facts.h"
 #include "spiderman1/screen_cull.h"
 #include "spiderman1/session.h"
+#include "spiderman1/split_grid.h"
 #include "spiderman1/view_publish.h"
 
 namespace spider::spider1 {
@@ -77,6 +78,7 @@ void Runtime::registerOverrides(Game &game) {
   ViewPublish::install(game.core);
   ScreenCull::install(game.core);
   FaceWriter::install(game.core);
+  SplitGrid::install(game.core);
   DrawReplay::registerOverrides(game.core);
   StageAutosave::registerOverrides<stageAutosave>(game.core);
 }
