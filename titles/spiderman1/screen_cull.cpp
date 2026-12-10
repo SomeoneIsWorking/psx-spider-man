@@ -1,6 +1,7 @@
 #include "spiderman1/screen_cull.h"
 
 #include "core.h"
+#include "cpu_divide.h"
 #include "depth_test.h"
 #include "emit_memory.h"
 #include "guest_call.h"
@@ -189,9 +190,9 @@ void clipBillboards(Core &core,
     gte.execute(sqr);
     root = psx::cpu::callGuestNowResult(
         core, owner, squareRoot, gte.readData(gteMac1) + gte.readData(gteMac2));
-    const auto length = static_cast<std::int32_t>(root);
-    gte.writeData(gteIr1, static_cast<std::uint32_t>((down << 12) / length));
-    gte.writeData(gteIr2, static_cast<std::uint32_t>((across << 12) / length));
+    // Coincident vertices give a zero length; DIV then leaves its architectural quotient.
+    gte.writeData(gteIr1, psx::cpu::quotient({static_cast<std::uint32_t>(down) << 12, root}));
+    gte.writeData(gteIr2, psx::cpu::quotient({static_cast<std::uint32_t>(across) << 12, root}));
     gte.writeData(gteIr0, scale);
     gte.execute(gpf);
     const std::uint32_t offset = pack(static_cast<std::int32_t>(gte.readData(gteMac1)),
