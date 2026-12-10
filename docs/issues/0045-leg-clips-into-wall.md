@@ -8,7 +8,7 @@ created: 2026-11-21
 updated: 2026-12-05
 ---
 
-# 0045 — Spider-man's leg inside the brick wall
+# 0045 — Spider-Man's foot is hidden by the rooftop wall face the slot order draws after him
 
 User, 2026-11-21, Fedora (feedback report `20261121-104128`, Spider-Man): this needs depth: Spider-Man's leg is inside the brick wall
 
