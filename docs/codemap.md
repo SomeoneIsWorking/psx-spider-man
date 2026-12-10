@@ -74,7 +74,7 @@ Frame loop: Spider-Man 1 owns its gameplay loop (`GameLoop_run`): the frame wait
 | stock libcd | `StockLibcd` bound in `spider1::Runtime::registerOverrides`; CD reads are synchronous |
 | CD interrupt | the guest's own handler `0x8008DA24` through Lightrec, armed by `CdInitialization` |
 | overlay code | `spider1::Runtime::stockCdReadLanded` → `publishStockReadLanding` over `overlayHeapArena` |
-| widescreen | `spider::Runtime::guestWidescreenProjection` (stock aspect policy); margin culls missing (issues 0034, 0035, 0036) |
+| widescreen | `spider::Runtime::guestWidescreenProjection` (stock aspect policy); Spider-Man 1's culls compare against `spider1::ScreenBounds` (`titles/spiderman1/screen_window.*`): `ViewPublish` planes, `ScreenCull` passes, `FaceWriter`, `SplitGrid` (subdivision grid flags, `split_grid.*`); Enter Electro's are retail (issue 0036) |
 | native depth | `spider1::ScreenCull` (`titles/spiderman1/screen_cull.*`): the packed and flagged passes open the depth unit; the packed passes (whose faces the guest writer 0x8007C4D8 stores under their site) and `spider1::FaceWriter` (the flagged faces' writer) are marked `Polygon` (issue 0045) |
 
 ## Where does it go?

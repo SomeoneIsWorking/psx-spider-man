@@ -29,6 +29,9 @@ struct ScreenBounds {
   [[nodiscard]] std::uint32_t flagged(std::uint32_t sxy, std::uint32_t z) const;
   // Whether a packed word's x lies left of the window, which retail reads as its bit 13.
   [[nodiscard]] bool leftOf(std::uint32_t word) const;
+  // A packed word with its bit 13 / 14 taken as left of / beyond right of these bounds. The GPU
+  // reads only bits 0-10 of x, so the word's place is unchanged.
+  [[nodiscard]] std::uint32_t widenedFlags(std::uint32_t word) const;
 
   static ScreenBounds read(Core &core);
   // Guest columns the canvas adds on each side; 0 at 4:3.

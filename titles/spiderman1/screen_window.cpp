@@ -33,8 +33,25 @@ std::uint32_t ScreenBounds::flagged(std::uint32_t sxy, std::uint32_t z) const {
   return (screen & depthBits) | ~((z - biasedFar) | depthBits);
 }
 
+namespace {
+
+// A packed word's x: bits 0-13, bit 13 its sign.
+int wordX(std::uint32_t word) {
+  return static_cast<std::int32_t>(word << 18) >> 18;
+}
+
+} // namespace
+
 bool ScreenBounds::leftOf(std::uint32_t word) const {
-  return (static_cast<std::int32_t>(word << 18) >> 18) < left;
+  return wordX(word) < left;
+}
+
+std::uint32_t ScreenBounds::widenedFlags(std::uint32_t word) const {
+  constexpr std::uint32_t leftBit = 0x2000u;
+  constexpr std::uint32_t rightBit = 0x4000u;
+  const int x = wordX(word);
+  word &= ~(leftBit | rightBit);
+  return word | (x < left ? leftBit : 0u) | (x > right ? rightBit : 0u);
 }
 
 int ScreenBounds::margin(Core &core) {
