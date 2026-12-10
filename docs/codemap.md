@@ -33,7 +33,7 @@ Frame loop: Spider-Man 1 owns its gameplay loop (`GameLoop_run`): the frame wait
 | `spider::StageAutosave` | `game/runtime/stage_autosave.*` | Over each title's `StageAutosave::Layout` (in its `runtime.cpp`, `PSXPORT_SPIDER{1,2}_AUTOSAVE`, default on): the stage-boundary `Save_prompt` replaced by the shell's own save steps into a fresh file image, kept by psxport `CardAutosave`; the player's save-list writes kept too; the front end's first `Costume_set` loads the newest copy so the menu opens on CONTINUE |
 | `spider::shellBase` | `game/runtime/shell_overlay.*` | The loaded shell's code base from `Overlay_load`'s descriptor list (each title's `OverlayList`) |
 | `spider::Catalog`, `createCatalog` | `game/product/catalog.*` | Both identities and runtimes, provisioned under `scratch/assets` |
-| `spider::render::*` | `game/render/` | Render contracts not linked by the product (`spider_render_contracts` and the `mesh_*` tests): frame envelope, libgpu env records, scene ids, mesh decode |
+| `spider::render::*` | `game/render/` | Both titles' screen widening (`ScreenLayout`, `ScreenWidening` and its owners, linked in `spider_shared`); render contracts not linked by the product (`spider_render_contracts` and the `mesh_*` tests): frame envelope, libgpu env records, scene ids, mesh decode |
 | `spider1::Runtime` | `titles/spiderman1/runtime.*` | `startProgram` (crt0, retail main), `StockLibgte`/`StockLibcd` bindings, the session, overlay landings |
 | `spider1::Session`, `session(core)` | `titles/spiderman1/session.*` | Per-Core state outside guest RAM: the `StreamDriver` |
 | `spider1::FrameDriver` | `titles/spiderman1/frame_driver.*` | Retail main as host turns through an injectable `ExecuteSlice`: the `Field_wait` override (the gameplay frame wait as one present of its owed fields, any other wait one field per step), the other boundaries (`ResetGraph` VSync, the retail STR player's three VSyncs, a dry `StGetNext`, a spent budget) as one field and one fence; the CdInit, DMA-timeout and VSyncCallback overrides |
@@ -74,8 +74,8 @@ Frame loop: Spider-Man 1 owns its gameplay loop (`GameLoop_run`): the frame wait
 | stock libcd | `StockLibcd` bound in `spider1::Runtime::registerOverrides`; CD reads are synchronous |
 | CD interrupt | the guest's own handler `0x8008DA24` through Lightrec, armed by `CdInitialization` |
 | overlay code | `spider1::Runtime::stockCdReadLanded` → `publishStockReadLanding` over `overlayHeapArena` |
-| widescreen | `spider::Runtime::guestWidescreenProjection` (stock aspect policy); Spider-Man 1's culls compare against `spider1::ScreenBounds` (`titles/spiderman1/screen_window.*`): `ViewPublish` planes, `ScreenCull` passes, `FaceWriter`, `SplitGrid` (subdivision grid flags, `split_grid.*`); Enter Electro's are retail (issue 0036) |
-| native depth | `spider1::ScreenCull` (`titles/spiderman1/screen_cull.*`): the packed and flagged passes open the depth unit; the packed passes (whose faces the guest writer 0x8007C4D8 stores under their site) and `spider1::FaceWriter` (the flagged faces' writer) are marked `Polygon` (issue 0045) |
+| widescreen | `spider::Runtime::guestWidescreenProjection` (stock aspect policy). Both titles' culls compare against `render::ScreenBounds` (`game/render/screen_window.*`); each title's `runtime.cpp` names its addresses in a `render::ScreenLayout` and installs `render::ScreenWidening` (`game/render/screen_widening.*`). The owners are `ViewPublish` (planes), `ScreenCull` (passes), `FaceWriter` and `SplitGrid` (subdivision grid flags) |
+| native depth | `render::ScreenCull` (`game/render/screen_cull.*`): the packed and flagged passes open the depth unit; the packed passes (whose faces the guest writer, Spider-Man 1 0x8007C4D8, stores under their site) and `render::FaceWriter` (the flagged faces' writer) are marked `Polygon` (issue 0045) |
 
 ## Where does it go?
 

@@ -4,11 +4,9 @@
 
 class Core;
 
-namespace spider::spider1 {
+namespace spider::render {
 
-// [gp+0x1124]: the screen window View_publish takes, u16 fields right, bottom, left, top, near,
-// far, lens divisor, H, OFX, OFY.
-inline constexpr std::uint32_t screenWindow = 0x800B5918u;
+struct ScreenLayout;
 
 // The window's bounds as the culls compare them, widened on both sides by the record canvas margin.
 struct ScreenBounds {
@@ -33,9 +31,9 @@ struct ScreenBounds {
   // reads only bits 0-10 of x, so the word's place is unchanged.
   [[nodiscard]] std::uint32_t widenedFlags(std::uint32_t word) const;
 
-  static ScreenBounds read(Core &core);
+  static ScreenBounds read(Core &core, const ScreenLayout &layout);
   // Guest columns the canvas adds on each side; 0 at 4:3.
   static int margin(Core &core);
 };
 
-} // namespace spider::spider1
+} // namespace spider::render

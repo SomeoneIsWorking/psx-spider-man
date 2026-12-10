@@ -1,30 +1,21 @@
-#include "spiderman1/face_writer.h"
+#include "render/face_writer.h"
 
 #include "core.h"
-#include "depth_test.h"
 #include "emit_memory.h"
-#include "native_dispatch.h"
 #include "r3000.h"
-#include "spiderman1/screen_window.h"
+#include "render/screen_window.h"
 
 #include <algorithm>
 #include <array>
 
-namespace spider::spider1 {
+namespace spider::render {
 namespace {
 
 using psx::gte::ProjectedVertex;
 
-constexpr std::uint32_t packetCursor = 0x800B54B0u;
-constexpr std::uint32_t orderingTable = 0x800B5944u;
-constexpr std::uint32_t colourTable = 0x800B5914u;
-// The packet buffer's end; a face starts only below it less 0x64.
-constexpr std::uint32_t packetEnd = 0x800B4FE8u;
+// A face starts only below the packet buffer's end less this; marked faces count from the list's
+// end.
 constexpr std::uint32_t packetReserve = 0x64u;
-// While [0x800B58BC] is set, each drawn face sets its bit (faces counted from the list's end) in
-// the 64-bit mask at 0x800B5938.
-constexpr std::uint32_t markFaces = 0x800B58BCu;
-constexpr std::uint32_t faceMarks = 0x800B5938u;
 
 constexpr std::uint32_t flaggedVertices = 0x1F800000u;
 constexpr std::uint32_t mirrored = 0x1F8002D4u;
@@ -73,16 +64,18 @@ struct Body {
 
 class FaceRun {
 public:
-  explicit FaceRun(Core &core)
-      : core_(core), gte_(core.gte()), memory_(core), bounds_(ScreenBounds::read(core)),
-        orderingTable_(core.mem_r32(orderingTable)), colours_(core.mem_r32(colourTable)),
-        limit_(core.mem_r32(packetEnd) - packetReserve),
-        packet_(core.mem_r32(packetCursor) & 0x00FFFFFFu) {}
+  FaceRun(Core &core, const ScreenLayout &layout)
+      : core_(core), layout_(layout), gte_(core.gte()), memory_(core),
+        bounds_(ScreenBounds::read(core, layout)),
+        orderingTable_(core.mem_r32(layout.orderingTable)),
+        colours_(core.mem_r32(layout.colourTable)),
+        limit_(core.mem_r32(layout.packetEnd) - packetReserve),
+        packet_(core.mem_r32(layout.packetCursor) & 0x00FFFFFFu) {}
 
   // False when the packet buffer is full.
   bool face(std::uint32_t face, std::uint32_t index);
   void finish() {
-    core_.mem_w32(packetCursor, packet_);
+    core_.mem_w32(layout_.packetCursor, packet_);
     core_.r[psx::cpu::kV0] = packet_;
   }
 
@@ -95,6 +88,7 @@ private:
   }
 
   Core &core_;
+  const ScreenLayout &layout_;
   psx::cpu::Gte &gte_;
   const psx::present::EmitMemory memory_;
   const ScreenBounds bounds_;
@@ -206,8 +200,8 @@ bool FaceRun::face(std::uint32_t face, std::uint32_t index) {
       static_cast<std::int32_t>(core_.mem_r32(fogColour)) >= 0) {
     fog(slot, flags);
   }
-  if (core_.mem_r32(markFaces) != 0u) {
-    const std::uint32_t word = (index >> 5) == 0u ? faceMarks + 4u : faceMarks;
+  if (core_.mem_r32(layout_.markFaces) != 0u) {
+    const std::uint32_t word = (index >> 5) == 0u ? layout_.faceMarks + 4u : layout_.faceMarks;
     core_.mem_w32(word, core_.mem_r32(word) | (1u << (index & 31u)));
   }
   return true;
@@ -289,8 +283,8 @@ Body FaceRun::gouraudBody(std::uint32_t face, std::uint32_t flags) {
   return {colour, 0x3C000000u, 0x0C000000u};
 }
 
-// 0x8007CD44: the face again in the fog colour, depth-cued by the fog depth and linked ahead of
-// the face; a fog colour with bit 25 set blends it additively.
+// The fog overlay (Spider-Man 1 0x8007CD44): the face again in the fog colour, depth-cued by the
+// fog depth and linked ahead of the face; a fog colour with bit 25 set blends it additively.
 void FaceRun::fog(std::uint32_t slot, std::uint32_t flags) {
   const std::uint32_t fogWord = core_.mem_r32(fogColour);
   auto strength = static_cast<std::uint32_t>(signedHalf(core_, fogDepth));
@@ -323,20 +317,13 @@ void FaceRun::fog(std::uint32_t slot, std::uint32_t flags) {
 
 } // namespace
 
-void FaceWriter::install(Core &core) {
-  psx::cpu::installNativeOverride(core, writeFlaggedFaces, "Spider flagged face writer", write);
-  // Its faces' vertices are stored here, each sorted alone by its depth.
-  core.depthTest.mark(writeFlaggedFaces, psx::present::DepthOrder::Polygon, slotViewUnits);
-}
-
-void FaceWriter::write(Core *corePtr) {
-  Core &core = *corePtr;
+void FaceWriter::write(Core &core, const ScreenLayout &layout) {
   const std::uint32_t count = core.r[psx::cpu::kA2];
   if (count == 0u) {
     return;
   }
   std::uint32_t face = core.r[psx::cpu::kA0];
-  FaceRun run(core);
+  FaceRun run(core, layout);
   for (std::uint32_t index = count; index-- > 0u;) {
     const std::uint32_t size = core.mem_r32(face) >> 16;
     if (!run.face(face, index)) {
@@ -347,4 +334,4 @@ void FaceWriter::write(Core *corePtr) {
   run.finish();
 }
 
-} // namespace spider::spider1
+} // namespace spider::render

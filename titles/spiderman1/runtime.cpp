@@ -3,16 +3,13 @@
 #include "crt0_boot.h"
 #include "game.h"
 #include "guest_code_module.h"
+#include "render/screen_widening.h"
 #include "runtime/stage_autosave.h"
-#include "spiderman1/face_writer.h"
 #include "spiderman1/frame_driver.h"
 #include "spiderman1/guest_layout.h"
 #include "spiderman1/load_floor.h"
 #include "spiderman1/platform_facts.h"
-#include "spiderman1/screen_cull.h"
 #include "spiderman1/session.h"
-#include "spiderman1/split_grid.h"
-#include "spiderman1/view_publish.h"
 
 namespace spider::spider1 {
 namespace {
@@ -54,6 +51,48 @@ constexpr StageAutosave::Layout stageAutosave{
     .levels = levelWarpLayout,
 };
 
+// RE: spider-man-decomp docs/notes (SLUS_008.75), View_publish 0x80075D0C.
+constexpr render::ScreenLayout screenLayout{
+    .viewPublish = 0x80075D0Cu,
+    .viewWords = 0x10E8u,
+    .fieldCounter = 0x800B546Cu,
+    .drawBuffer = 0x800B54A8u,
+    .packetCursor = 0x800B54B0u,
+    .cameraHeight = 0x800B4FF4u,
+    .planes = 0x800AA8DCu,
+    .setDrawArea = 0x800824F8u,
+    .squareRoot = 0x80081438u,
+    .setGeomScreen = 0x8008BF14u,
+    .setGeomOffset = 0x8008BF24u,
+    .transposeRotation = 0x800814FCu,
+    .objectDraws = {{{.function = 0x8007ABDCu, .list = 0x800B5650u},
+                     {.function = 0x8007ABDCu, .list = 0x800B5654u},
+                     {.function = 0x8007ABDCu, .list = 0x800B545Cu, .byte = true},
+                     {.function = 0x8007ABDCu, .list = 0x800B53CCu, .byte = true},
+                     {.function = 0x8007A764u, .list = 0x800B545Cu, .byte = true}}},
+    .screenWindow = 0x800B5918u,
+    .projectPlain = 0x8007B628u,
+    .projectPacked12 = 0x8007B798u,
+    .projectPacked16 = 0x8007B9CCu,
+    .projectUntranslated = 0x8007BE90u,
+    .clipOutcodes = 0x8007C2ACu,
+    .projectFlaggedOffset = 0x8007F278u,
+    .projectFlagged12 = 0x8007BBD4u,
+    .projectFlagged16 = 0x8007BD04u,
+    .projectedVertices = 0x800B58F0u,
+    .viewVertices = 0x800B58F4u,
+    .reuseCursor = 0x800B5940u,
+    .nearFlagPointer = 0x800B58ECu,
+    .writeFlaggedFaces = 0x8007F394u,
+    .orderingTable = 0x800B5944u,
+    .colourTable = 0x800B5914u,
+    .packetEnd = 0x800B4FE8u,
+    .markFaces = 0x800B58BCu,
+    .faceMarks = 0x800B5938u,
+    .sealTriangleGrid = 0x8007D57Cu,
+    .sealQuadGrid = 0x8007D5C0u,
+};
+
 } // namespace
 
 Runtime::Runtime()
@@ -75,10 +114,7 @@ void Runtime::registerOverrides(Game &game) {
   game.frameDriverAs<FrameDriver>().installOverrides();
   session(game.core).stream.install();
   LoadFloor::install(game.core);
-  ViewPublish::install(game.core);
-  ScreenCull::install(game.core);
-  FaceWriter::install(game.core);
-  SplitGrid::install(game.core);
+  render::ScreenWidening::install<screenLayout>(game.core);
   DrawReplay::registerOverrides(game.core);
   StageAutosave::registerOverrides<stageAutosave>(game.core);
 }
