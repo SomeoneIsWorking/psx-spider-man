@@ -8,13 +8,13 @@ created: 2026-11-21
 updated: 2026-12-10
 ---
 
-> **Resolved 2026-12-10** by `spider1::SplitGrid` (`titles/spiderman1/split_grid.*`), after the user's report that Spider-Man's widescreen was broken too (2026-12-10). Shown below under Fix.
+> **Resolved 2026-12-10** by `spider1::SplitGrid` (`titles/spiderman1/split_grid.*`), after the user's Spider-Man's widescreen is broken too (2026-12-10). Shown below under Fix.
 
-> **Transcripts 2026-12-05:** the user's report (2026-11-21, "Culling") was reproduced on HEAD on 2026-12-05 (`7bc0437`); no session has landed native subdivision writers on main and the user has not said it changed. Stays open.
+> **Transcripts 2026-12-05:** the user's report (2026-11-21, culling) was reproduced on HEAD on 2026-12-05 (`7bc0437`); no session has landed native subdivision writers on main and the user has not said it changed. Stays open.
 
 # 0044 — Culling
 
-User, 2026-11-21, Fedora (feedback report `20261121-104100-culling`, Spider-Man): "Culling"
+User, 2026-11-21, Fedora (feedback report `20261121-104100-culling`, Spider-Man): culling
 
 ## Reproduction
 

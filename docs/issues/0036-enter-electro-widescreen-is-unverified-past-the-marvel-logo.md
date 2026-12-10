@@ -9,7 +9,7 @@ created: 2026-10-15
 updated: 2026-12-10
 ---
 
-> **Resolved 2026-12-10** by `render::ScreenWidening` with Enter Electro's `ScreenLayout`, after the user's report that Spider-Man's widescreen was broken too (2026-12-10). Shown below under Fix.
+> **Resolved 2026-12-10** by `render::ScreenWidening` with Enter Electro's `ScreenLayout`, after the user's Spider-Man's widescreen is broken too (2026-12-10). Shown below under Fix.
 
 > **Records check 2026-12-05:** EE-04 is past (issue 0039, `af4ed2b`/`4d45c91`): Enter Electro presents its movie, title and attract DEMO levels, so 3D frames now exist. The 16:9 picture of those frames is still unverified and the projection and cull owners are still not reverse-engineered.
 
