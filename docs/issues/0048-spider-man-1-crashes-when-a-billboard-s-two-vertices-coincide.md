@@ -11,7 +11,7 @@ updated: 2026-12-10
 
 # 0048 — A zero-length billboard divides by zero
 
-Found 2026-12-10 while reproducing the user's "[quote removed]" (2026-12-10): `warp l2a1_t` from
+Found 2026-12-10 while reproducing the user's Spider-Man's widescreen is broken too (2026-12-10): `warp l2a1_t` from
 the attract demo, then X and Start through the level's intro, kills `spiderman_port` with SIGFPE
 (`coredumpctl`: `clipBillboards` under `DrawReplay`'s replay of `Render_walk`). Same on psx-spider-man `4b6c314`
 with and without the widescreen change of issue 0044, in three runs.

@@ -14,7 +14,7 @@ updated: 2026-12-10
 
 # 0044 — Culling
 
-User, 2026-11-21, Fedora (feedback report `20261121-104100-culling`, Spider-Man): "Culling"
+User, 2026-11-21, Fedora (feedback report `20261121-104100-culling`, Spider-Man): culling
 
 ## Reproduction
 

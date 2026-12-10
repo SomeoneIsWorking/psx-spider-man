@@ -10,7 +10,7 @@ updated: 2026-12-05
 
 # 0045 — Spider-man's leg inside the brick wall
 
-User, 2026-11-21, Fedora (feedback report `20261121-104128-this-also-needs-some-sort-of-depth-because-spide`, Spider-Man): "[quote removed]"
+User, 2026-11-21, Fedora (feedback report `20261121-104128-this-also-needs-some-sort-of-depth-because-spide`, Spider-Man): this needs depth: Spider-Man's leg is inside the brick wall
 
 ## Reproduction
 
