@@ -10,13 +10,13 @@ updated: 2026-12-05
 
 # 0043 — Seams
 
-User, 2026-11-21, Fedora (feedback report `20261121-104045-seams`, Spider-Man): "Seams"
+User, 2026-11-21, Fedora (feedback report `20261121-104045`, Spider-Man): "Seams"
 
 ## Reproduction
 
 The report's `state.bin` is state format 1 and no longer loads. Reproduced on HEAD `077cfdb` (psxport `d92e3168`)
 from boot: `warp l1a2_t`, gameplay, `ires=0`, `PSXPORT_PRESENT_SINK=3840x2160`; and on the report's own scene by
-replaying its `repro.pad` to pad frame 1634 (the "[quote removed]" rooftop of `l1a1_t`). Every crack
+replaying its `repro.pad` to pad frame 1634 (the "FOLLOW THE SPIDEY COMPASS" rooftop of `l1a1_t`). Every crack
 shows the background behind the model.
 
 ## Cause
