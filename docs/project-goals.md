@@ -142,3 +142,15 @@ gets the same.
 Non-goals: writing card bytes the game's own routines did not produce; touching a save the player made by hand.
 
 Contributing state: S022.
+
+## G007 — Web zip while wall crawling
+
+User, 2026-12-15, Fedora: climbing is very slow; a web zip mode should let Spider-Man zip up a wall while crawling it.
+
+Success: while crawling a wall, one button fires a web line up the wall and pulls Spider-Man along it far faster
+than crawling, through the game's own movement and collision, so he stops at a ledge, a ceiling or the wall's top
+as crawling would and climbs over the top the way the game already does. Both titles where the crawl exists.
+
+Non-goals: moving Spider-Man by writing positions past the game's collision; changing crawl speed itself.
+
+Contributing state: S023.
