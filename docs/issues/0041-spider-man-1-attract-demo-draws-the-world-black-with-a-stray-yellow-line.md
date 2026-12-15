@@ -29,3 +29,10 @@ The demo's level geometry (rooftops, walls, floor) drawn behind the characters, 
 attract demo. Capture with the debug server's `pshot` about 60 s in. Not yet checked on
 this PC's build, at 4:3, or with `fps60 = false`, so the cause may be the widescreen culling of 0034, the
 60 fps replay, or neither.
+
+## Findings 2026-12-15
+Reproduced at 4:3 with `fps60 = false` and at 16:9 with `fps60 = true` (scratch/fix2026/e_b/x2.png, a2/s30.png): the characters and the
+red marker draw, the world does not, so the cause is not the 60 fps replay or the widening. The Beetle reference run from the earlier
+pass (scratch/smdemo/beetle_sm1_attract.png) shows the same black demo, so the demo drawing no world is not something this port
+introduces; its cause is not found. The demo used to start at once (issue 0049), which is how the player met it so early; with the title
+screen fixed it now appears only after the title's idle time. Gameplay levels (warp `l1a2_t`, scratch/fix2026/k1/c.png) draw their world.
