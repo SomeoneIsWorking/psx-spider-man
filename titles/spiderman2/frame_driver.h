@@ -11,9 +11,11 @@ class Game;
 
 namespace spider::enterelectro {
 
-// One host step is one budgeted guest turn and one presentation fence. The turn ends at a libetc VSync wait or
-// when a field's worth of cycles is spent; it delivers the fields the wait asked for or the guest clock reached,
-// each clocking the SPU, and presents if the guest called submitFrame inside it.
+// One host step is one budgeted guest turn and one presentation fence. The turn ends at a libetc
+// VSync wait, at a Field_spin (the gameplay loop's frame wait a two-field wait, its idle wait
+// dropped), or when a field's worth of cycles is spent; it delivers the fields the wait
+// asked for or the guest clock reached, each clocking the SPU, and presents if the guest called
+// submitFrame inside it.
 class FrameDriver final : public psx::game::FrameDriver {
 public:
   explicit FrameDriver(Game &game);
@@ -31,6 +33,7 @@ public:
 
 private:
   static void submitFrame(Core *core);
+  static void spinFields(Core *core);
 
   Game &game_;
   LevelWarp warp_{levelWarpLayout};

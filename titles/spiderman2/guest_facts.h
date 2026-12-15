@@ -39,11 +39,16 @@ inline constexpr psx::input::StockPadBuffers::Layout padBuffers{
 
 // The gameplay loop FUN_80031D40 runs while the main mode word (gp+0x82C) is zero; main 0x80031F54
 // then switches on it, 3 being the level route that loads the name at 0x800B3184 (+4 of the game
-// record 0x800B3180). Its frame wait is the leaf field spin FUN_80069154(1) called at 0x80031E8C,
-// before DrawSync(1) and submitFrame.
+// record 0x800B3180). Field_spin FUN_80069154(n) spins until the field counter 0x800C2434
+// (gp+0xCD0, the VBlank callback's) is n past its value at the call. The loop's idle wait
+// Field_spin(1) at 0x80031E6C runs only when the counter did not move during the update and draw;
+// its frame wait Field_spin(1) at 0x80031E8C, before DrawSync(1) and submitFrame, always does. A
+// frame lasts max(2, K + 1) fields when its work crossed K field edges: Spider-Man 1's
+// GameLoop_run, at 30 fps.
 inline constexpr std::uint32_t fieldSpin = 0x80069154u;
-inline constexpr std::uint32_t fieldSpinEnd = 0x80069188u;
+inline constexpr std::uint32_t gameLoopIdleWaitReturn = 0x80031E74u;
 inline constexpr std::uint32_t gameLoopFrameWaitReturn = 0x80031E94u;
+inline constexpr std::uint32_t gameLoopFieldsPerFrame = 2u;
 
 // The level table 0x800A3638 (title, name, three words; FUN_8001A700 walks at most 24 rows) and
 // the level script's change-level command (0xB5 in FUN_80066D84): FUN_80069E28 copies at most 9

@@ -19,8 +19,8 @@
 #include "native_dispatch.h"
 
 #include <cstdlib>
-#include <string>
 #include <lucent/log.h>
+#include <string>
 #include <utility>
 
 namespace spider::spider1 {
@@ -145,18 +145,19 @@ void FrameDriver::traceMode(Core &core) {
     return;
   }
   const std::uint32_t player = core.mem_r32(objectLists[2]);
-  lucent::info("load",
-               "mode {} -> {} level {} -> {} at displayed {} undisplayed {} player 0x{:08X} at {} {} {}",
-               traceMode_,
-               mode,
-               traceLevel_,
-               level,
-               displayedFields_,
-               undisplayedFields_,
-               player,
-               player != 0u ? static_cast<std::int32_t>(core.mem_r32(player + objectPosition)) : 0,
-               player != 0u ? static_cast<std::int32_t>(core.mem_r32(player + objectPosition + 4u)) : 0,
-               player != 0u ? static_cast<std::int32_t>(core.mem_r32(player + objectPosition + 8u)) : 0);
+  lucent::info(
+      "load",
+      "mode {} -> {} level {} -> {} at displayed {} undisplayed {} player 0x{:08X} at {} {} {}",
+      traceMode_,
+      mode,
+      traceLevel_,
+      level,
+      displayedFields_,
+      undisplayedFields_,
+      player,
+      player != 0u ? static_cast<std::int32_t>(core.mem_r32(player + objectPosition)) : 0,
+      player != 0u ? static_cast<std::int32_t>(core.mem_r32(player + objectPosition + 4u)) : 0,
+      player != 0u ? static_cast<std::int32_t>(core.mem_r32(player + objectPosition + 8u)) : 0);
   traceMode_ = mode;
   traceLevel_ = level;
 }
@@ -210,7 +211,8 @@ void FrameDriver::serviceFieldWait(Core &core, std::uint32_t continuation) {
 void FrameDriver::holdField(Core &core) {
   --heldFields_;
   // A skipped wait still passes every field it counts, unpresented.
-  skippingHold_ = skippingHold_ || LoadCover::inCapture(core.pc) || skip_.endsHeldWait(core, core.pc);
+  skippingHold_ =
+      skippingHold_ || LoadCover::inCapture(core.pc) || skip_.endsHeldWait(core, core.pc);
   if (skippingHold_) {
     deliverLoadField(core, core.pc);
   } else {
@@ -237,8 +239,7 @@ void FrameDriver::waitFields(Core *core) {
                                    : 1u;
     driver.waitFields_ = timing.vsyncFields(owed);
   } else {
-    // n edges from the call: the edges the clock already crossed, then n more.
-    driver.waitFields_ = timing.vsyncFields(1u) + requested - 1u;
+    driver.waitFields_ = timing.fieldSpinFields(requested);
   }
   psx::cpu::requestExecutionExit(*core, psx::cpu::ExecutionExitReason::FrameBoundary);
 }

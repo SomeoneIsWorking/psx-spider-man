@@ -2,6 +2,7 @@
 
 #include "core.h"
 #include "execution/guest_execution.h"
+#include "execution_control.h"
 #include "execution_exit.h"
 #include "game.h"
 #include "guest_call.h"
@@ -19,6 +20,23 @@ FrameDriver::FrameDriver(Game &game) : game_(game) {}
 void FrameDriver::installOverrides() {
   psx::cpu::installNativeOverride(
       game_.core, submitFrameAddress, "Spider-Man 2 submitFrame", submitFrame);
+  psx::cpu::installNativeOverride(game_.core, fieldSpin, "Spider-Man 2 Field_spin", spinFields);
+}
+
+void FrameDriver::spinFields(Core *core) {
+  // The idle wait runs only when no field passed during the work; the frame wait counts it.
+  if (core->r[4] == 0 || core->r[31] == gameLoopIdleWaitReturn) {
+    return;
+  }
+  psx::frame::Timing &timing = core->game->timing;
+  if (core->r[31] == gameLoopFrameWaitReturn) {
+    // The gameplay frame as one wait of two fields from the last frame's, or the edges its work
+    // crossed and one more.
+    timing.noteVSyncWait(gameLoopFieldsPerFrame);
+  } else {
+    timing.noteFieldSpin(core->r[4]);
+  }
+  psx::cpu::requestExecutionExit(*core, psx::cpu::ExecutionExitReason::FrameBoundary);
 }
 
 void FrameDriver::submitFrame(Core *core) {
@@ -32,14 +50,13 @@ void FrameDriver::submitFrame(Core *core) {
 
 void FrameDriver::stepFrame(Core &core, uint32_t frame) {
   submitted_ = false;
-  // A turn spent in the gameplay loop's frame wait has built and drawn its frame; the loop leaves
-  // on the mode word once the wait returns.
-  warp_.apply(core,
-              entered_ && core.pc >= fieldSpin && core.pc < fieldSpinEnd &&
-                  core.r[31] == gameLoopFrameWaitReturn);
+  // A turn that ended in the gameplay loop's frame wait has built and drawn its frame; the loop
+  // leaves on the mode word once the wait returns.
+  warp_.apply(core, entered_ && core.pc == gameLoopFrameWaitReturn);
   // The first turn enters crt0 at the executable entry admission left in pc.
-  const psx::cpu::ExecutionResult result =
-      entered_ ? psx::cpu::dispatchGuestUntilExitNow(core, core.pc) : psx::cpu::dispatchGuestNow(core, core.pc);
+  const psx::cpu::ExecutionResult result = entered_
+                                               ? psx::cpu::dispatchGuestUntilExitNow(core, core.pc)
+                                               : psx::cpu::dispatchGuestNow(core, core.pc);
   entered_ = true;
   const bool fieldPassed =
       result.reason == psx::cpu::ExecutionExitReason::FrameBoundary ||

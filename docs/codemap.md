@@ -9,7 +9,7 @@ Product path: `run.sh` → the framework main (`psxport_add_product`, target `sp
 `psx::host::ProductHost` over `spider::Catalog` (in-window picker; `pick spiderman1|spiderman2`) →
 `TitleSession` → the title's `Runtime` → its `FrameDriver::stepFrame` on psxport's Lightrec executor.
 
-Frame loop: Spider-Man 1 owns its gameplay loop (`GameLoop_run`): the frame wait delivers the two fields a logic frame owes, or the edges the guest clock reached, as one present, and replay interpolation draws the in-between. Enter Electro is not owned: each step runs main `0x80031F54` to a libetc VSync and delivers the fields the wait asked for or the guest clock reached (issue 0038).
+Frame loop: Spider-Man 1 owns its gameplay loop (`GameLoop_run`): the frame wait delivers the two fields a logic frame owes, or the edges the guest clock reached, as one present, and replay interpolation draws the in-between. Enter Electro (`titles/spiderman2/frame_driver.cpp`) replaces `Field_spin` `0x80069154`: the gameplay loop's frame wait is the same two-field wait, its idle wait is dropped, and every other spin waits its n edges from the call; libetc VSync waits stay replaced as before.
 
 ## Placement rules
 
