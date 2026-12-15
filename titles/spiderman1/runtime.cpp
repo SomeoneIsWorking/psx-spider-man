@@ -114,6 +114,7 @@ void Runtime::registerOverrides(Game &game) {
   game.frameDriverAs<FrameDriver>().installOverrides();
   session(game.core).stream.install();
   LoadFloor::install(game.core);
+  WebZip::install(game.core);
   render::ScreenWidening::install<screenLayout>(game.core);
   DrawReplay::registerOverrides(game.core);
   StageAutosave::registerOverrides<stageAutosave>(game.core);
@@ -129,6 +130,10 @@ std::unique_ptr<psx::game::FrameDriver> Runtime::createFrameDriver(Game &game) {
 
 psx::present::ReplayFrame *Runtime::replayFrame(Core &core) {
   return &session(core).drawReplay.frame();
+}
+
+std::span<const psx::game::TitleIntSetting> Runtime::titleIntSettings() const {
+  return WebZip::settings();
 }
 
 void Runtime::reportRun(Core &core) const {

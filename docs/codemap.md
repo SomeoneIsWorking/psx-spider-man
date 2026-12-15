@@ -45,6 +45,7 @@ Frame loop: Spider-Man 1 owns its gameplay loop (`GameLoop_run`): the frame wait
 | `spider1::StreamDriver` | `titles/spiderman1/stream_driver.*` | The `StGetNext` override: super-call, controller pump on a dry poll, the field that poll waited through |
 | `spider1::CdInitialization` | `titles/spiderman1/cd_initialization.*` | The retail `CdInit` body: four callback slots and the CD interrupt arm |
 | `spider1::LoadFloor` | `titles/spiderman1/load_floor.*` | The boot load floor: `Boot_init`'s 300-field `Pad_read` poll, one unpresented field per poll |
+| `spider1::WebZip` | `titles/spiderman1/web_zip.*` | The web zip mod: R1 while crawling a wall fires the zip line up it and carries the crawl through `Player_readStick` and `Body_move` (decomp `docs/notes/web-zip.md`) |
 | `spider1::LoadCover` | `titles/spiderman1/load_cover.*` | Loading removal (`PSXPORT_SPIDER1_LOAD_REMOVAL`): the level-change cover's `Cover_hold` spin passes its fields with no guest work, and the freeze capture's fields, all unpresented; the boot floor is gated by it too |
 | `spider1::ScreenSkip` | `titles/spiderman1/screen_skip.*` | Start on a screen the player does not control: a movie ends through `Movie_play`'s last-frame flag |
 | `spider1::FieldClock` | `titles/spiderman1/field_clock.*` | The field count and the `VSync(0)` answer from the guest's own words |

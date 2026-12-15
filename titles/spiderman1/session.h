@@ -3,6 +3,7 @@
 #include "game_runtime.h"
 #include "spiderman1/draw_replay.h"
 #include "spiderman1/stream_driver.h"
+#include "spiderman1/web_zip.h"
 
 class Core;
 
@@ -15,6 +16,7 @@ public:
 
   StreamDriver stream;
   DrawReplay drawReplay;
+  WebZip webZip;
 };
 
 // The session of the Game `core` belongs to; aborts when it has none or another title's.

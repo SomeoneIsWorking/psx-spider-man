@@ -54,7 +54,8 @@ set(SPIDERMAN1_SOURCES
   titles/spiderman1/pose_parts.cpp
   titles/spiderman1/stream_driver.cpp
   titles/spiderman1/cd_initialization.cpp
-  titles/spiderman1/field_clock.cpp)
+  titles/spiderman1/field_clock.cpp
+  titles/spiderman1/web_zip.cpp)
 
 set(SPIDERMAN2_SOURCES
   titles/spiderman2/frame_driver.cpp
