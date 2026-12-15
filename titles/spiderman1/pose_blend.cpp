@@ -27,7 +27,8 @@ void PoseBlend::restore(Core &core) {
 
 void PoseBlend::report() const {
   lucent::info("replay",
-               "Spider-Man 1 poses: {} drawn blended, {} drawn as the later tick",
+               "Spider-Man 1 fetched poses (records without a precomputed pose): {} drawn blended, "
+               "{} drawn as the later tick",
                blended_,
                unpaired_);
 }
