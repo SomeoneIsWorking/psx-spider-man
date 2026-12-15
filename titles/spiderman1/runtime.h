@@ -34,10 +34,6 @@ public:
   bool autosaves() const override {
     return true;
   }
-  // The pad decoder 0x8006B514 reads ID 0x73 and its stick bytes at 0x800A5134.
-  bool analogPad() const override {
-    return true;
-  }
   psx::present::ReplayFrame *replayFrame(Core &core) override;
   std::span<const psx::game::TitleIntSetting> titleIntSettings() const override;
   void reportRun(Core &core) const override;

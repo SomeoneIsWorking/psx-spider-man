@@ -13,7 +13,9 @@ public:
   Runtime();
 
   void registerOverrides(Game &game) override;
+  std::unique_ptr<psx::game::TitleSessionState> createSession(Game &game) override;
   std::unique_ptr<psx::game::FrameDriver> createFrameDriver(Game &game) override;
+  std::span<const psx::game::TitleIntSetting> titleIntSettings() const override;
   void reportRun(Core &core) const override;
   // The stage-boundary autosave (StageAutosave) keeps CardAutosave copies.
   bool autosaves() const override {

@@ -6,14 +6,22 @@
 #include "spiderman2/frame_driver.h"
 #include "spiderman2/guest_facts.h"
 #include "spiderman2/overlay_loader.h"
+#include "spiderman2/session.h"
+
+#include <array>
 
 #include <lucent/log.h>
 
 namespace spider::enterelectro {
+
+psx::config::Var<long> webZipSetting("PSXPORT_SPIDER2_WEB_ZIP", 1, psx::config::kSaved);
+
 namespace {
 
 psx::config::Var<bool> cvAutosave("PSXPORT_SPIDER2_AUTOSAVE", true, psx::config::kSaved);
 const psx::config::Registration kAutosaveRegistration{cvAutosave};
+const psx::config::Registration kWebZipRegistration{webZipSetting};
+const std::array<psx::game::TitleIntSetting, 1> kSettings{WebZip::setting(webZipSetting)};
 
 // RE: spider-man-decomp docs/notes/saving.md (SLUS_013.78). Save_prompt's YES names the level with
 // the lowest completion count, runs shell entry 1 (the save list) and puts the name back.
@@ -110,7 +118,17 @@ void Runtime::registerOverrides(Game &game) {
   OverlayLoader::install(game.core);
   render::ScreenWidening::install<screenLayout>(game.core);
   StageAutosave::registerOverrides<stageAutosave>(game.core);
+  WebZip::install(game.core, webZipLayout);
   game.frameDriverAs<FrameDriver>().installOverrides();
+}
+
+std::unique_ptr<psx::game::TitleSessionState> Runtime::createSession(Game &game) {
+  (void)game;
+  return std::make_unique<Session>();
+}
+
+std::span<const psx::game::TitleIntSetting> Runtime::titleIntSettings() const {
+  return kSettings;
 }
 
 std::unique_ptr<psx::game::FrameDriver> Runtime::createFrameDriver(Game &game) {

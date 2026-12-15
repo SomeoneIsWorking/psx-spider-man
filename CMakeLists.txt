@@ -31,6 +31,7 @@ add_library(spider_shared STATIC
   game/runtime/level_warp.cpp
   game/runtime/shell_overlay.cpp
   game/runtime/stage_autosave.cpp
+  game/runtime/web_zip.cpp
   game/runtime/runtime.cpp
   game/render/screen_window.cpp
   game/render/screen_cull.cpp
@@ -55,13 +56,13 @@ set(SPIDERMAN1_SOURCES
   titles/spiderman1/pose_parts.cpp
   titles/spiderman1/stream_driver.cpp
   titles/spiderman1/cd_initialization.cpp
-  titles/spiderman1/field_clock.cpp
-  titles/spiderman1/web_zip.cpp)
+  titles/spiderman1/field_clock.cpp)
 
 set(SPIDERMAN2_SOURCES
   titles/spiderman2/frame_driver.cpp
   titles/spiderman2/overlay_loader.cpp
-  titles/spiderman2/runtime.cpp)
+  titles/spiderman2/runtime.cpp
+  titles/spiderman2/session.cpp)
 
 # Both titles' manifest facts, as SPIDER1_TITLE_* and SPIDER2_TITLE_*; only the catalog reads them.
 function(spider_add_catalog_manifests TARGET)

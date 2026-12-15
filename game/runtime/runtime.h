@@ -11,13 +11,18 @@
 namespace spider {
 
 // What both Spider-Man titles share at the framework seam: libetc VSync as the field boundary,
-// libpad's receive buffers, libapi's DMA callback table, and the Record picture whose 16:9 canvas carries the
-// margins.
+// libpad's receive buffers, libapi's DMA callback table, and the Record picture whose 16:9 canvas
+// carries the margins.
 class Runtime : public psx::game::GameRuntime {
 public:
   void registerOverrides(Game &game) override;
   void deliverPad(Core &core, const psx::input::PadDelivery &delivery) override;
   const psx::present::GuestWidescreenProjection *guestWidescreenProjection() const override;
+  // Both pad decoders (Spider-Man 1 0x8006B514, Enter Electro 0x80076730) read ID 0x73 and its
+  // stick bytes.
+  bool analogPad() const override {
+    return true;
+  }
 
 protected:
   Runtime(const psx::hle::StockVSync &vsync,

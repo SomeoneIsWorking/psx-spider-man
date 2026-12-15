@@ -12,10 +12,15 @@
 #include "spiderman1/session.h"
 
 namespace spider::spider1 {
+
+psx::config::Var<long> webZipSetting("PSXPORT_SPIDER1_WEB_ZIP", 1, psx::config::kSaved);
+
 namespace {
 
 psx::config::Var<bool> cvAutosave("PSXPORT_SPIDER1_AUTOSAVE", true, psx::config::kSaved);
 const psx::config::Registration kAutosaveRegistration{cvAutosave};
+const psx::config::Registration kWebZipRegistration{webZipSetting};
+const std::array<psx::game::TitleIntSetting, 1> kSettings{WebZip::setting(webZipSetting)};
 
 // RE: spider-man-decomp docs/notes/saving.md (SLUS_008.75).
 constexpr StageAutosave::Layout stageAutosave{
@@ -115,7 +120,7 @@ void Runtime::registerOverrides(Game &game) {
   game.frameDriverAs<FrameDriver>().installOverrides();
   session(game.core).stream.install();
   LoadFloor::install(game.core);
-  WebZip::install(game.core);
+  WebZip::install(game.core, webZipLayout);
   render::ScreenWidening::install<screenLayout>(game.core);
   DrawReplay::registerOverrides(game.core);
   StageAutosave::registerOverrides<stageAutosave>(game.core);
@@ -134,7 +139,7 @@ psx::present::ReplayFrame *Runtime::replayFrame(Core &core) {
 }
 
 std::span<const psx::game::TitleIntSetting> Runtime::titleIntSettings() const {
-  return WebZip::settings();
+  return kSettings;
 }
 
 void Runtime::reportRun(Core &core) const {

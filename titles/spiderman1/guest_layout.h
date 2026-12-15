@@ -3,6 +3,7 @@
 
 #include "runtime/level_warp.h"
 #include "runtime/shell_overlay.h"
+#include "runtime/web_zip.h"
 
 #include <array>
 #include <cstdint>
@@ -98,6 +99,45 @@ inline constexpr LevelWarp::Layout levelWarpLayout{
     .modeState = primaryModeState,
     .levelSelector = 3u,
     .demoPlayback = demoPlayback,
+};
+
+// The web zip mod's setting (runtime.cpp) and its layout; RE: spider-man-decomp
+// docs/notes/web-zip.md.
+extern psx::config::Var<long> webZipSetting;
+inline constexpr WebZip::Layout webZipLayout{
+    .title = "Spider-Man 1",
+    .setting = &webZipSetting,
+    .demoPlayback = demoPlayback,
+    .playerList = 0x800B5268u,
+    .playerUpdate = 0x8003EC34u,
+    .playerReadStick = 0x8004AB30u,
+    .bodyMove = 0x800368D4u,
+    .rayBegin = 0x80072CF4u,
+    .rayCast = 0x80075310u,
+    .heapAllocZeroed = 0x80058CE4u,
+    .webLineInit = 0x800217A8u,
+    .webFire = 0x80052B20u,
+    .webLineAim = 0x800218E0u,
+    .webLineRelease = 0x80021B88u,
+    .objectPartPosition = 0x80073E18u,
+    .position = 0x4u,
+    .velocity = 0x60u,
+    .surfaceNormal = 0xA4u,
+    .wallFrame = 0x8F8u,
+    .onWall = 0xBC4u,
+    .webKind = 0x918u,
+    .padRecord = 0xF28u,
+    .webFiring = 0xF2Cu,
+    .state = 0xF3Cu,
+    .controlLock = 0xF38u,
+    .webLine = 0xF8Cu,
+    .zipBlockers = {0x900u, 0xF68u, 0x548u},
+    .zipClear = 0u,
+    .lineBytes = 0x138u,
+    .lineTintFrom = 0x5ECu,
+    .lineTintTo = 0xF4u,
+    .lineClears = {0xFEu, 0u},
+    .rayBytes = 0x90u,
 };
 
 // Overlay_load 0x8001B990 links its descriptors at [gp+0x5C8], the next at +0x2C.

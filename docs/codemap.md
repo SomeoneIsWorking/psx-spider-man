@@ -26,11 +26,12 @@ Frame loop: Spider-Man 1 owns its gameplay loop (`GameLoop_run`): the frame wait
 
 | Owner | Path | What it owns |
 |---|---|---|
-| `spider::Runtime` | `game/runtime/runtime.*` | The shared `GameRuntime`: `StockVSync`, `StockPadBuffers`, `StockDmaCallbacks` over each title's libapi table, Record, the stock aspect policy |
+| `spider::Runtime` | `game/runtime/runtime.*` | The shared `GameRuntime`: `StockVSync`, `StockPadBuffers`, `StockDmaCallbacks` over each title's libapi table, the analog pad (both decoders read ID 0x73), Record, the stock aspect policy |
 | `spider::reportExecutionResult` | `game/execution/guest_execution.*` | The report of a guest turn that stopped without returning; turns run through psxport's `dispatchGuestNow`/`dispatchGuestUntilExitNow` |
 | `spider::DebugMenu` | `game/runtime/debug_menu.*` | Each title's debug menu (psxport `TitleDebugMenu`): the warp catalogue of the guest level table's names, reached through `DebugMenu::runningWarp<FrameDriver>` (each frame driver's `levelWarp()`) |
 | `spider::LevelWarp` | `game/runtime/level_warp.*` | The level arrival over a title's `LevelWarp::Layout`: the level script's change-level exit (name, selector 3, demo flag cleared), raised at the frame boundary its frame driver names |
 | `spider::StageAutosave` | `game/runtime/stage_autosave.*` | Over each title's `StageAutosave::Layout` (in its `runtime.cpp`, `PSXPORT_SPIDER{1,2}_AUTOSAVE`, default on): the stage-boundary `Save_prompt` replaced by the shell's own save steps into a fresh file image, kept by psxport `CardAutosave`; the player's save-list writes kept too; the front end's first `Costume_set` loads the newest copy so the menu opens on CONTINUE |
+| `spider::WebZip` | `game/runtime/web_zip.*` | The web zip mod for both titles over each title's `WebZip::Layout` (`guest_layout.h`, `guest_facts.h`; `PSXPORT_SPIDER{1,2}_WEB_ZIP`): R1 while crawling a wall fires the zip line up it and carries the crawl through `Player_readStick` and `Body_move`; each title session is its `WebZip::Owner` (decomp `docs/notes/web-zip.md`) |
 | `spider::shellBase` | `game/runtime/shell_overlay.*` | The loaded shell's code base from `Overlay_load`'s descriptor list (each title's `OverlayList`) |
 | `spider::Catalog`, `createCatalog` | `game/product/catalog.*` | Both identities and runtimes, provisioned under `scratch/assets` |
 | `spider::render::*` | `game/render/` | Both titles' screen widening (`ScreenLayout`, `ScreenWidening` and its owners, linked in `spider_shared`); render contracts not linked by the product (`spider_render_contracts` and the `mesh_*` tests): frame envelope, libgpu env records, scene ids, mesh decode |
@@ -46,12 +47,12 @@ Frame loop: Spider-Man 1 owns its gameplay loop (`GameLoop_run`): the frame wait
 | `spider1::StreamDriver` | `titles/spiderman1/stream_driver.*` | The `StGetNext` override: super-call, controller pump on a dry poll, the field that poll waited through |
 | `spider1::CdInitialization` | `titles/spiderman1/cd_initialization.*` | The retail `CdInit` body: four callback slots and the CD interrupt arm |
 | `spider1::LoadFloor` | `titles/spiderman1/load_floor.*` | The boot load floor: `Boot_init`'s 300-field `Pad_read` poll, one unpresented field per poll |
-| `spider1::WebZip` | `titles/spiderman1/web_zip.*` | The web zip mod: R1 while crawling a wall fires the zip line up it and carries the crawl through `Player_readStick` and `Body_move` (decomp `docs/notes/web-zip.md`) |
 | `spider1::LoadCover` | `titles/spiderman1/load_cover.*` | Loading removal (`PSXPORT_SPIDER1_LOAD_REMOVAL`): the level-change cover's `Cover_hold` spin passes its fields with no guest work, and the freeze capture's fields, all unpresented; the boot floor is gated by it too |
 | `spider1::ScreenSkip` | `titles/spiderman1/screen_skip.*` | Start on a screen the player does not control: a movie ends through `Movie_play`'s last-frame flag |
 | `spider1::FieldClock` | `titles/spiderman1/field_clock.*` | The field count and the `VSync(0)` answer from the guest's own words |
 | facts | `titles/spiderman1/platform_facts.h`, `guest_layout.h` | Every named `SLUS_008.75` address, word and threshold, the level warp layout, the overlay list |
-| `enterelectro::Runtime` | `titles/spiderman2/runtime.*` | The `submitFrame` override, the frame driver, the overlay loader, the stage autosave layout, the run report |
+| `enterelectro::Runtime` | `titles/spiderman2/runtime.*` | The `submitFrame` override, the frame driver, the overlay loader, the stage autosave layout, the web zip setting, the run report |
+| `enterelectro::Session` | `titles/spiderman2/session.*` | Per-Core state outside guest RAM: the web zip |
 | `enterelectro::OverlayLoader` | `titles/spiderman2/overlay_loader.*` | The overlay relocator `FUN_8001EEF0` override: each relocated `NAME.bin` heap block becomes one code image |
 | `enterelectro::FrameDriver` | `titles/spiderman2/frame_driver.*` | Enters crt0 at the admitted entry; one budgeted turn and one fence per host step delivering `Timing::takeStepFields` fields, each clocking the SPU, presented if `submitFrame` ran; the level warp, applied when a turn stopped in the gameplay loop's frame wait (`Field_spin` returning to `0x80031E94`) |
 | facts | `titles/spiderman2/guest_facts.h` | `submitFrame`, VSync and its counter, the libapi DMA callback table, the overlay relocator and heap block header, pad buffers, the overlay list, the gameplay loop's frame wait and the level warp layout |

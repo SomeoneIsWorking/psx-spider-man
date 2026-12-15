@@ -1,5 +1,7 @@
 #include "spiderman1/session.h"
 
+#include "spiderman1/guest_layout.h"
+
 #include "core.h"
 #include "game.h"
 
@@ -8,7 +10,7 @@
 
 namespace spider::spider1 {
 
-Session::Session(Core &core) : stream(core) {}
+Session::Session(Core &core) : stream(core), webZip_(webZipLayout) {}
 
 Session &session(Core &core) {
   auto *found =

@@ -1,11 +1,9 @@
-#include "spiderman1/web_zip.h"
-
-#include "spiderman1/guest_layout.h"
-#include "spiderman1/session.h"
+#include "runtime/web_zip.h"
 
 #include "config_var.h"
 #include "core.h"
 #include "enhancement_gate.h"
+#include "game.h"
 #include "guest_abi.h"
 #include "guest_call.h"
 #include "native_dispatch.h"
@@ -13,26 +11,16 @@
 
 #include <lucent/log.h>
 
-#include <algorithm>
 #include <array>
 #include <cstdint>
+#include <cstdlib>
 
-namespace spider::spider1 {
+namespace spider {
 namespace {
 
 using namespace web_zip;
 
-psx::config::Var<long> cvWebZip("PSXPORT_SPIDER1_WEB_ZIP", 1, psx::config::kSaved);
-const psx::config::Registration kRegistration{cvWebZip};
 const std::array<const char *, 2> kOffOn{"Off", "On"};
-const std::array<psx::game::TitleIntSetting, 1> kSettings{{
-    {.id = "web_zip",
-     .label = "Web zip up walls (R1)",
-     .unit = "",
-     .var = &cvWebZip,
-     .range = {.min = 0, .max = 1, .step = 1},
-     .labels = kOffOn},
-}};
 
 // Six times the crawl, under the mover's 96-unit edge probe per field.
 constexpr std::int32_t zipSpeed = crawlSpeed * 6;
@@ -48,23 +36,24 @@ constexpr std::int32_t shortestZip = 128;
 constexpr std::uint32_t turnGrace = 12;
 constexpr std::int32_t stallProgress = 4;
 constexpr std::uint32_t stallFrames = 2;
-constexpr std::uint32_t handPart = 2;
 
-// The guest frame below the caller's: stack arguments, the ray and three vectors.
-constexpr int frameBytes = 0xE8;
+// The guest frame below the caller's: stack arguments, a ray slot for either title's ray, and
+// three vectors.
+constexpr int frameBytes = 0xF8;
 constexpr std::uint32_t frameArgument4 = 0x10u;
 constexpr std::uint32_t frameArgument5 = 0x14u;
 constexpr std::uint32_t frameRay = 0x20u;
-constexpr std::uint32_t frameAnchor = frameRay + rayBytes;
+constexpr std::uint32_t raySlot = 0xA0u;
+constexpr std::uint32_t frameAnchor = frameRay + raySlot;
 constexpr std::uint32_t frameHand = frameAnchor + 0x10u;
 constexpr std::uint32_t frameNormal = frameHand + 0x10u;
-static_assert(frameNormal + 8u <= 0xD8u);
+static_assert(frameNormal + 8u <= 0xE8u);
 // ra and the caller's v0/v1 above the scratch.
 constexpr GuestFrameSpill kSpills[] = {
-    {psx::cpu::kRa, 0xD8}, {psx::cpu::kV0, 0xDC}, {psx::cpu::kV1, 0xE0}};
+    {psx::cpu::kRa, 0xE8}, {psx::cpu::kV0, 0xEC}, {psx::cpu::kV1, 0xF0}};
 using ZipFrame = GuestFrame<frameBytes, 3>;
 
-constexpr std::string_view owner = "Spider-Man 1 web zip";
+constexpr std::string_view owner = "Spider web zip";
 
 std::int32_t s32(std::uint32_t word) {
   return static_cast<std::int32_t>(word);
@@ -98,37 +87,62 @@ bool crawling(std::uint32_t state) {
 
 } // namespace
 
-void WebZip::install(Core &core) {
-  psx::cpu::installNativeOverride(core, playerUpdate, "Spider-Man 1 Player_update", updateOverride);
+void WebZip::install(Core &core, const Layout &layout) {
+  if (layout.rayBytes > raySlot) {
+    lucent::error("webzip",
+                  "{}: a {}-byte ray does not fit the web zip's frame",
+                  layout.title,
+                  layout.rayBytes);
+    std::abort();
+  }
   psx::cpu::installNativeOverride(
-      core, playerReadStick, "Spider-Man 1 Player_readStick", readStickOverride);
-  psx::cpu::installNativeOverride(core, bodyMove, "Spider-Man 1 Body_move", moveOverride);
+      core, layout.playerUpdate, "Spider Player_update", updateOverride);
+  psx::cpu::installNativeOverride(
+      core, layout.playerReadStick, "Spider Player_readStick", readStickOverride);
+  psx::cpu::installNativeOverride(core, layout.bodyMove, "Spider Body_move", moveOverride);
 }
 
-std::span<const psx::game::TitleIntSetting> WebZip::settings() {
-  return kSettings;
+psx::game::TitleIntSetting WebZip::setting(psx::config::Var<long> &var) {
+  return {.id = "web_zip",
+          .label = "Web zip up walls (R1)",
+          .unit = "",
+          .var = &var,
+          .range = {.min = 0, .max = 1, .step = 1},
+          .labels = kOffOn};
+}
+
+WebZip &WebZip::of(Core &core) {
+  auto *found =
+      core.game != nullptr ? dynamic_cast<Owner *>(core.game->sessionState.get()) : nullptr;
+  if (found == nullptr) {
+    lucent::error("webzip", "the web zip ran on a Core whose session has none");
+    std::abort();
+  }
+  return found->webZip();
 }
 
 void WebZip::updateOverride(Core *core) {
+  WebZip &zip = of(*core);
   const std::uint32_t record = core->r[psx::cpu::kA0];
-  if (!psx::cpu::callOriginalOrPropagate(*core, playerUpdate)) {
+  if (!psx::cpu::callOriginalOrPropagate(*core, zip.layout_.playerUpdate)) {
     return;
   }
-  const std::uint32_t player = core->mem_r32(playerRecord);
+  const std::uint32_t player = core->mem_r32(zip.layout_.playerList);
   if (record == player && player != 0u) {
-    session(*core).webZip.afterUpdate(*core, player);
+    zip.afterUpdate(*core, player);
   }
 }
 
 void WebZip::readStickOverride(Core *core) {
-  WebZip &zip = session(*core).webZip;
+  WebZip &zip = of(*core);
+  const Layout &layout = zip.layout_;
   const std::uint32_t player = core->r[psx::cpu::kA0];
   if (!zip.active_ || player != zip.player_) {
-    (void)psx::cpu::callOriginalOrPropagate(*core, playerReadStick);
+    (void)psx::cpu::callOriginalOrPropagate(*core, layout.playerReadStick);
     return;
   }
   // Stick up through the decode, so the crawl's own turn, walk and climb rules see a held up.
-  const std::uint32_t pad = core->mem_r32(player + padRecord);
+  const std::uint32_t pad = core->mem_r32(player + layout.padRecord);
   const std::array<std::uint32_t, 4> buttons{padUp, padDown, padLeft, padRight};
   std::array<std::uint8_t, 4> held{};
   for (std::size_t i = 0; i < buttons.size(); ++i) {
@@ -137,7 +151,7 @@ void WebZip::readStickOverride(Core *core) {
   }
   const std::uint16_t stick = core->mem_r16(pad + padStickY);
   core->mem_w16(pad + padStickY, 0u);
-  const bool returned = psx::cpu::callOriginalOrPropagate(*core, playerReadStick);
+  const bool returned = psx::cpu::callOriginalOrPropagate(*core, layout.playerReadStick);
   core->mem_w16(pad + padStickY, stick);
   for (std::size_t i = 0; i < buttons.size(); ++i) {
     core->mem_w8(pad + buttons[i], held[i]);
@@ -146,18 +160,19 @@ void WebZip::readStickOverride(Core *core) {
 }
 
 void WebZip::moveOverride(Core *core) {
-  const WebZip &zip = session(*core).webZip;
+  const WebZip &zip = of(*core);
+  const Layout &layout = zip.layout_;
   const std::uint32_t body = core->r[psx::cpu::kA0];
-  if (zip.active_ && body == zip.player_ && core->mem_r32(body + state) == stateWalk) {
+  if (zip.active_ && body == zip.player_ && core->mem_r32(body + layout.state) == stateWalk) {
     writeVec(*core,
-             body + velocity,
+             body + layout.velocity,
              {zip.tangent_.x * zipSpeed, zip.tangent_.y * zipSpeed, zip.tangent_.z * zipSpeed});
   }
-  (void)psx::cpu::callOriginalOrPropagate(*core, bodyMove);
+  (void)psx::cpu::callOriginalOrPropagate(*core, layout.bodyMove);
 }
 
 void WebZip::afterUpdate(Core &core, std::uint32_t player) {
-  const std::uint32_t pad = core.mem_r32(player + padRecord);
+  const std::uint32_t pad = core.mem_r32(player + layout_.padRecord);
   const bool r1 = pad != 0u && core.mem_r8(pad + padR1) != 0u;
   const bool pressed = r1 && !r1Before_;
   r1Before_ = r1;
@@ -166,25 +181,27 @@ void WebZip::afterUpdate(Core &core, std::uint32_t player) {
     return;
   }
   // An attract demo's pad is a recording.
-  if (pressed && psx::config::enh_int(cvWebZip) != 0 && core.mem_r32(demoPlayback) == 0u) {
+  if (pressed && psx::config::enh_int(*layout_.setting) != 0 &&
+      core.mem_r32(layout_.demoPlayback) == 0u) {
     (void)start(core, player);
   }
 }
 
 bool WebZip::start(Core &core, std::uint32_t player) {
-  if (!crawling(core.mem_r32(player + state)) || core.mem_r32(player + onWall) == 0u ||
-      core.mem_r32(player + wallFrame) == 0u || core.mem_r32(player + webLine) != 0u ||
-      core.mem_r32(player + controlLock) != 0u) {
+  const Layout &l = layout_;
+  if (!crawling(core.mem_r32(player + l.state)) || core.mem_r32(player + l.onWall) == 0u ||
+      core.mem_r32(player + l.wallFrame) == 0u || core.mem_r32(player + l.webLine) != 0u ||
+      core.mem_r32(player + l.controlLock) != 0u) {
     return false;
   }
-  for (const std::uint32_t blocker : zipBlockers) {
+  for (const std::uint32_t blocker : l.zipBlockers) {
     if (core.mem_r32(player + blocker) != 0u) {
       return false;
     }
   }
-  const Vec n{core.mem_r16s(player + surfaceNormal),
-              core.mem_r16s(player + surfaceNormal + 2u),
-              core.mem_r16s(player + surfaceNormal + 4u)};
+  const Vec n{core.mem_r16s(player + l.surfaceNormal),
+              core.mem_r16s(player + l.surfaceNormal + 2u),
+              core.mem_r16s(player + l.surfaceNormal + 4u)};
   if (n.y < wallNormalYMin || n.y > wallNormalYMax) {
     return false;
   }
@@ -200,7 +217,7 @@ bool WebZip::start(Core &core, std::uint32_t player) {
 
   const ZipFrame frame(&core, kSpills);
   const std::uint32_t scratch = core.r[psx::cpu::kSp];
-  const Vec from = readVec(core, player + position);
+  const Vec from = readVec(core, player + l.position);
   const auto along = [&](std::int32_t units) {
     return Vec{from.x + t.x * units, from.y + t.y * units, from.z + t.z * units};
   };
@@ -245,26 +262,7 @@ bool WebZip::start(Core &core, std::uint32_t player) {
   anchor_ = over.hit ? over.point : lastWall.point;
   const Vec anchorNormal = over.hit ? over.normal : lastWall.normal;
 
-  // The line Player_zipLine fires: Heap_allocZeroed, WebLine_init, Web_fire.
-  const std::uint32_t allocation =
-      psx::cpu::callGuestNowResult(core, owner, heapAllocZeroed, 0x138u);
-  if (allocation != 0u) {
-    const std::uint32_t line = psx::cpu::callGuestNowResult(core, owner, webLineInit, allocation);
-    core.mem_w32(player + webLine, line);
-    core.mem_w32(line + 0xF4u, core.mem_r32(player + webTint));
-    core.mem_w16(line + 0xFEu, 0u);
-    core.mem_w8(player + webKind, webKindZip);
-    core.mem_w32(player + webFiring, 1u);
-    writeVec(core, scratch + frameAnchor, anchor_);
-    core.mem_w16(scratch + frameNormal, static_cast<std::uint16_t>(anchorNormal.x));
-    core.mem_w16(scratch + frameNormal + 2u, static_cast<std::uint16_t>(anchorNormal.y));
-    core.mem_w16(scratch + frameNormal + 4u, static_cast<std::uint16_t>(anchorNormal.z));
-    core.mem_w32(scratch + frameArgument4, 1u);
-    core.mem_w32(scratch + frameArgument5, scratch + frameNormal);
-    psx::cpu::callGuestNow(core, owner, webFire, player, 0u, zipWebCost, scratch + frameAnchor);
-    core.mem_w32(player + webFiring, 0u);
-    line_ = core.mem_r32(player + webLine);
-  }
+  fireLine(core, player, scratch, anchorNormal);
 
   active_ = true;
   player_ = player;
@@ -274,7 +272,8 @@ bool WebZip::start(Core &core, std::uint32_t player) {
   frames_ = 0;
   stalled_ = 0;
   lucent::info("webzip",
-               "Spider-Man 1 web zip from ({}, {}, {}) up {} units ({})",
+               "{} web zip from ({}, {}, {}) up {} units ({})",
+               l.title,
                whole(from.x),
                whole(from.y),
                whole(from.z),
@@ -285,29 +284,64 @@ bool WebZip::start(Core &core, std::uint32_t player) {
   return true;
 }
 
+// The line Player_zipLine fires: Heap_allocZeroed, WebLine_init, the title's line setup, Web_fire.
+void WebZip::fireLine(Core &core, std::uint32_t player, std::uint32_t frame, const Vec &normal) {
+  const Layout &l = layout_;
+  if (l.zipClear != 0u) {
+    core.mem_w32(player + l.zipClear, 0u);
+  }
+  const std::uint32_t allocation =
+      psx::cpu::callGuestNowResult(core, owner, l.heapAllocZeroed, l.lineBytes);
+  if (allocation == 0u) {
+    return;
+  }
+  const std::uint32_t line = psx::cpu::callGuestNowResult(core, owner, l.webLineInit, allocation);
+  core.mem_w32(player + l.webLine, line);
+  if (l.lineTintFrom != 0u) {
+    core.mem_w32(line + l.lineTintTo, core.mem_r32(player + l.lineTintFrom));
+  }
+  for (const std::uint32_t clear : l.lineClears) {
+    if (clear != 0u) {
+      core.mem_w16(line + clear, 0u);
+    }
+  }
+  core.mem_w8(player + l.webKind, webKindZip);
+  core.mem_w32(player + l.webFiring, 1u);
+  writeVec(core, frame + frameAnchor, anchor_);
+  core.mem_w16(frame + frameNormal, static_cast<std::uint16_t>(normal.x));
+  core.mem_w16(frame + frameNormal + 2u, static_cast<std::uint16_t>(normal.y));
+  core.mem_w16(frame + frameNormal + 4u, static_cast<std::uint16_t>(normal.z));
+  core.mem_w32(frame + frameArgument4, 1u);
+  core.mem_w32(frame + frameArgument5, frame + frameNormal);
+  psx::cpu::callGuestNow(core, owner, l.webFire, player, 0u, zipWebCost, frame + frameAnchor);
+  core.mem_w32(player + l.webFiring, 0u);
+  line_ = core.mem_r32(player + l.webLine);
+}
+
 void WebZip::carry(Core &core, std::uint32_t player) {
+  const Layout &l = layout_;
   if (player != player_) {
     finish(core, player_, "player changed");
     return;
   }
-  const std::uint32_t now = core.mem_r32(player + state);
+  const std::uint32_t now = core.mem_r32(player + l.state);
   if (!crawling(now)) {
-    finish(core, player, now == 0x2000u ? "climbed over" : "left the crawl");
+    finish(core, player, now == stateClimbOver ? "climbed over" : "left the crawl");
     return;
   }
-  if (psx::config::enh_int(cvWebZip) == 0) {
+  if (psx::config::enh_int(*l.setting) == 0) {
     finish(core, player, "setting off");
     return;
   }
-  if (core.mem_r32(player + onWall) == 0u || core.mem_r32(player + wallFrame) == 0u) {
+  if (core.mem_r32(player + l.onWall) == 0u || core.mem_r32(player + l.wallFrame) == 0u) {
     finish(core, player, "left the wall");
     return;
   }
-  if (core.mem_r32(player + controlLock) != 0u) {
+  if (core.mem_r32(player + l.controlLock) != 0u) {
     finish(core, player, "control locked");
     return;
   }
-  const Vec at = readVec(core, player + position);
+  const Vec at = readVec(core, player + l.position);
   // Position (20.12) along the unit tangent (0x1000): whole units up the wall.
   const auto travelled = whole(whole(std::int64_t{at.x - start_.x} * tangent_.x +
                                      std::int64_t{at.y - start_.y} * tangent_.y +
@@ -332,41 +366,44 @@ void WebZip::carry(Core &core, std::uint32_t player) {
 }
 
 void WebZip::aimLine(Core &core, std::uint32_t player, std::uint32_t frame) {
-  if (line_ == 0u || core.mem_r32(player + webLine) != line_) {
+  const Layout &l = layout_;
+  if (line_ == 0u || core.mem_r32(player + l.webLine) != line_) {
     line_ = 0u;
     return;
   }
-  psx::cpu::callGuestNow(core, owner, objectPartPosition, frame + frameHand, player, handPart);
+  psx::cpu::callGuestNow(core, owner, l.objectPartPosition, frame + frameHand, player, handPart);
   writeVec(core, frame + frameAnchor, anchor_);
   core.mem_w32(frame + frameArgument4, 0u);
   core.mem_w32(frame + frameArgument5, 0u);
   psx::cpu::callGuestNow(
-      core, owner, webLineAim, line_, frame + frameHand, frame + frameAnchor, 0u);
+      core, owner, l.webLineAim, line_, frame + frameHand, frame + frameAnchor, 0u);
 }
 
 void WebZip::finish(Core &core, std::uint32_t player, const char *reason) {
-  if (line_ != 0u && player != 0u && core.mem_r32(player + webLine) == line_) {
+  const Layout &l = layout_;
+  if (line_ != 0u && player != 0u && core.mem_r32(player + l.webLine) == line_) {
     const ZipFrame frame(&core, kSpills);
-    psx::cpu::callGuestNow(core, owner, webLineRelease, line_);
-    core.mem_w32(player + webLine, 0u);
+    psx::cpu::callGuestNow(core, owner, l.webLineRelease, line_);
+    core.mem_w32(player + l.webLine, 0u);
   }
   lucent::info("webzip",
-               "Spider-Man 1 web zip ended: {} after {} units in {} frames (state {:#x})",
+               "{} web zip ended: {} after {} units in {} frames (state {:#x})",
+               l.title,
                reason,
                travelled_,
                frames_,
-               player != 0u ? core.mem_r32(player + state) : 0u);
+               player != 0u ? core.mem_r32(player + l.state) : 0u);
   active_ = false;
   line_ = 0u;
   player_ = 0u;
 }
 
-WebZip::RayHit WebZip::cast(Core &core, std::uint32_t frame, const Vec &from, const Vec &to) {
+WebZip::RayHit WebZip::cast(Core &core, std::uint32_t frame, const Vec &from, const Vec &to) const {
   const std::uint32_t ray = frame + frameRay;
   writeVec(core, ray, from);
   writeVec(core, ray + rayEnd, to);
-  psx::cpu::callGuestNow(core, owner, rayBegin, ray);
-  psx::cpu::callGuestNow(core, owner, rayCast, ray, 1u);
+  psx::cpu::callGuestNow(core, owner, layout_.rayBegin, ray);
+  psx::cpu::callGuestNow(core, owner, layout_.rayCast, ray, 1u);
   RayHit hit;
   const std::uint32_t surface = core.mem_r32(ray + raySurface);
   hit.hit = core.mem_r32(ray + rayHit) != 0u &&
@@ -390,4 +427,4 @@ void WebZip::writeVec(Core &core, std::uint32_t address, const Vec &v) {
   core.mem_w32(address + 8u, static_cast<std::uint32_t>(v.z));
 }
 
-} // namespace spider::spider1
+} // namespace spider
