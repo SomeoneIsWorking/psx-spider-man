@@ -1,9 +1,9 @@
 ---
 id: 39
 title: "Enter Electro presents only black when left with no input"
-status: open
+status: resolved
 created: 2026-11-03
-updated: 2026-12-09
+updated: 2026-12-15
 ---
 
 > **2026-12-09 (smdemo):** Spider-Man 1's actors-only DEMO is retail behaviour, not a port defect. The port
@@ -98,3 +98,10 @@ the actors-only DEMO (`sheet_b.png` b31..b38) runs under the overlay relocated a
 caption. Not traced to a function this pass: next is decompiling the image-3 overlay (dumped from RAM
 at `0x80151528` during that DEMO) and reading why its level draw submits no city geometry.
 Spider-Man 1 shows the same picture: its first attract DEMO draws Spider-Man and a henchman on black (`scratch/picker4/w1/b_sm1.png`, `ram1/sheet_a.png` a09..a15), so the cause may be shared by both titles' level draw.
+
+## Resolution 2026-12-15
+The actors-only DEMO is Enter Electro's `dem1`, and like Spider-Man 1's it has no world on the disc: its script
+`dem1_t.trg` loads only `Dem1_L` (9,028 bytes in CD.WAD; `Dem2_L` is 189,340, `e2m1_l` 204,352), `Dem1_O`, `Dem1_G`
+(7,848 bytes) and the actors `thug`, `henchman`, `hgoon`, `expgrnd`. The other DEMO levels load their own geometry
+and draw their city. Retail behaviour, not a port defect (Spider-Man 1: issue 0041, spider-man-decomp
+`docs/notes/attract.md`).
