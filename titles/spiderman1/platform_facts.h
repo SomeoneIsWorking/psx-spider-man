@@ -23,6 +23,8 @@ inline constexpr uint32_t cdInitAddress = 0x8008A16Cu;
 inline constexpr uint32_t cdCommandAddress = 0x8008CE8Cu;
 inline constexpr uint32_t cdLastPositionAddress = 0x800B3B2Cu;
 inline constexpr uint32_t cdLastModeAddress = 0x800B3B30u;
+// CD_cw stores each command here; CdLastCom reads it (the title music's end poll tests it for GetlocP).
+inline constexpr uint32_t cdLastCommandAddress = 0x800B3B31u;
 
 // PSX I_MASK register and its CD-ROM bit (IRQ2). The CdInit callbacks are DeliverEvent
 // (0xF0000003, 0x20|0x40) and need the guest's source registration, which the runtime cannot arm.
@@ -83,6 +85,7 @@ inline constexpr psx::cd::StockLibcd::Entries libcdEntries{
 inline constexpr psx::cd::StockCommandWorkArea libcdWorkArea{
     .lastPositionAddress = cdLastPositionAddress,
     .lastModeAddress = cdLastModeAddress,
+    .lastCommandAddress = cdLastCommandAddress,
 };
 
 // PadInitDirect 0x8006AE34 supplies these bases; the consumer at 0x8006B27C walks 0x22-byte
