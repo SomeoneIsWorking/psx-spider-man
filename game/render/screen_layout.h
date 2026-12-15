@@ -75,6 +75,10 @@ struct ScreenLayout {
   // A scratchpad word whose bit 0x40 makes a seal return before stepping the edges; 0 where the
   // title has none.
   std::uint32_t sealSkip = 0;
+
+  // The level-transition iris and the gp offset of its radius word.
+  std::uint32_t irisDraw = 0;
+  std::uint32_t irisRadius = 0;
 };
 
 using LayoutHandler = void (*)(Core &, const ScreenLayout &);

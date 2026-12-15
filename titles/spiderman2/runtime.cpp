@@ -103,6 +103,8 @@ constexpr render::ScreenLayout screenLayout{
     .sealTriangleGrid = 0x80089BBCu,
     .sealQuadGrid = 0x80089C1Cu,
     .sealSkip = 0x1F800084u,
+    .irisDraw = 0x8006B888u,
+    .irisRadius = 0xD08u,
 };
 
 } // namespace

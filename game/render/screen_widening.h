@@ -2,6 +2,7 @@
 
 #include "native_function.h"
 #include "render/face_writer.h"
+#include "render/iris_wipe.h"
 #include "render/screen_cull.h"
 #include "render/screen_layout.h"
 #include "render/split_grid.h"
@@ -12,7 +13,8 @@ class Core;
 namespace spider::render {
 
 // The one entry both titles take to widen their view and culls at 16:9: View_publish's side
-// planes, the cull passes, the flagged face writer and the subdivision grid seals, all against
+// planes, the cull passes, the flagged face writer, the subdivision grid seals and the transition
+// iris, all against
 // ScreenBounds, at the addresses the title's layout names.
 class ScreenWidening {
 public:
@@ -32,6 +34,7 @@ public:
                 .writeFlaggedFaces = &bound<layout, &FaceWriter::write>,
                 .sealTriangleGrid = &bound<layout, &SplitGrid::triangle>,
                 .sealQuadGrid = &bound<layout, &SplitGrid::quad>,
+                .irisDraw = &bound<layout, &IrisWipe::draw>,
             });
   }
 
@@ -49,6 +52,7 @@ private:
     psx::cpu::NativeFunction writeFlaggedFaces;
     psx::cpu::NativeFunction sealTriangleGrid;
     psx::cpu::NativeFunction sealQuadGrid;
+    psx::cpu::NativeFunction irisDraw;
   };
   static void install(Core &core, const ScreenLayout &layout, const Handlers &handlers);
 };

@@ -1,13 +1,28 @@
 ---
 id: 35
-title: "At 16:9 Spider-Man 1's full-screen shade quads cover only the 4:3 picture"
+title: "At 16:9 the level-exit tint covers only the 4:3 picture"
 status: open
 symptom: attract demo at 16:9, frame 14000, a translucent darkening covers x 86..597 and the margins stay bright, with visible edges at both joins
 state_items: S008, S016
 tags: spiderman1,widescreen,2d,record
 created: 2026-10-15
-updated: 2026-12-10
+updated: 2026-12-16
 ---
+
+> **2026-12-16, the iris is fixed; the darkening is the exit tint.** `render::IrisWipe` (`game/render/iris_wipe.cpp`,
+> installed by `ScreenWidening` from each title's `ScreenLayout.irisDraw`/`irisRadius`) moves the iris's left and right
+> panels' outer edges to -margin and 512+margin after `Iris_draw` links them. Shown in Spider-Man 1's attract at 16:9: the
+> demo's opening iris is black to both canvas edges (`scratch/iris/iris_open.png`). No read-back stall in four runs (two
+> warps from `l1a2_start.state` to `l2a1_t` through the exit tint, two attract runs over 5,000 frames); the stall the
+> `smws` lane saw does not reproduce on HEAD.
+> The darkening this issue reports is not the iris. It is `Screen_exitTint` (SM1 0x800604CC, EE 0x8006B058;
+> spider-man-decomp `docs/notes/frame-loop.md`): 240 `StoreImage` rows of the drawn buffer, each pixel rewritten on the
+> CPU as blue-grey, `LoadImage`d back. The uploads replace the centre with the native-resolution tinted picture and
+> the margins, which exist only in the record canvas, keep the untinted scene at full detail
+> (`scratch/iris/a/i4_crop.png`). Widening it needs psxport to recolour a displayed canvas in place at scale, margins
+> included (the per-pixel map is linear: red and green `sum * 0x155 >> 11`, blue `sum * 0x555 >> 12`), with
+> `Screen_exitTint` owned natively to request it; `present::ReadBackTexture` covers a read-back loaded as a texture
+> page, not one written back over the displayed buffer.
 
 > **2026-12-10, Enter Electro.** The same iris is at `0x8006B888`: the same four panels with x 0..256-r and 512..256+r, and the same
 > radius test against 0x1000. A fix at the panels' owner serves both titles through one `ScreenLayout` entry.

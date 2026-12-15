@@ -77,7 +77,7 @@ Frame loop: Spider-Man 1 owns its gameplay loop (`GameLoop_run`): the frame wait
 | stock libcd | `StockLibcd` bound in `spider1::Runtime::registerOverrides`; CD reads are synchronous |
 | CD interrupt | the guest's own handler `0x8008DA24` through Lightrec, armed by `CdInitialization` |
 | overlay code | `spider1::Runtime::stockCdReadLanded` → `publishStockReadLanding` over `overlayHeapArena` |
-| widescreen | `spider::Runtime::guestWidescreenProjection` (stock aspect policy). Both titles' culls compare against `render::ScreenBounds` (`game/render/screen_window.*`); each title's `runtime.cpp` names its addresses in a `render::ScreenLayout` and installs `render::ScreenWidening` (`game/render/screen_widening.*`). The owners are `ViewPublish` (planes), `ScreenCull` (passes), `FaceWriter` and `SplitGrid` (subdivision grid flags) |
+| widescreen | `spider::Runtime::guestWidescreenProjection` (stock aspect policy). Both titles' culls compare against `render::ScreenBounds` (`game/render/screen_window.*`); each title's `runtime.cpp` names its addresses in a `render::ScreenLayout` and installs `render::ScreenWidening` (`game/render/screen_widening.*`). The owners are `ViewPublish` (planes), `ScreenCull` (passes), `FaceWriter`, `SplitGrid` (subdivision grid flags) and `IrisWipe` (the transition iris's side panels, `game/render/iris_wipe.*`) |
 | native depth | `render::ScreenCull` (`game/render/screen_cull.*`): the packed and flagged passes open the depth unit; the packed passes (whose faces the guest writer, Spider-Man 1 0x8007C4D8, stores under their site) and `render::FaceWriter` (the flagged faces' writer) are marked `Polygon` (issue 0045) |
 
 ## Where does it go?
