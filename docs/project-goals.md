@@ -145,7 +145,7 @@ Contributing state: S022.
 
 ## G007 — Web zip while wall crawling
 
-User, 2026-12-15, Fedora: climbing is very slow; a web zip mode should let Spider-Man zip up a wall while crawling it.
+User, 2026-12-15, Fedora: climbing is very slow; a web zip mod should let Spider-Man zip up a wall while crawling it.
 
 Success: while crawling a wall, one button fires a web line up the wall and pulls Spider-Man along it far faster
 than crawling, through the game's own movement and collision, so he stops at a ledge, a ceiling or the wall's top
