@@ -33,11 +33,18 @@ inline constexpr uint32_t drawBuffer = 0x800B54A8u;
 inline constexpr uint32_t drawBufferOrderingTable = 0x70u;
 inline constexpr uint32_t orderingTableHeadOffset = 0x3FFCu;
 
-// [gp+0x1128], the camera the object draw FUN_80076480 projects through: its rotation MATRIX's
-// five words at +0x74 and its position at +0x4 (world units).
-inline constexpr uint32_t currentCamera = 0x800B591Cu;
-inline constexpr uint32_t cameraRotation = 0x74u;
-inline constexpr uint32_t cameraPosition = 0x4u;
+// The game camera (FUN_80071378, its update, runs inside Render_walk): Camera_buildView 0x800701F0
+// derives the view the draw projects through from the eye (+0x4, 20.12) and the orientation
+// quaternion +0x214 (x, y, z, w; 0x1000 = 1), which is the unshaken orientation +0x1E4 with the
+// tick's shake composed onto it. Camera_create 0x8006F948 counts each new camera at 0x800B5830.
+inline constexpr uint32_t cameraBuildView = 0x800701F0u;
+inline constexpr uint32_t cameraEye = 0x4u;
+inline constexpr uint32_t cameraOrientation = 0x1E4u;
+inline constexpr uint32_t cameraShakenOrientation = 0x214u;
+inline constexpr uint32_t camerasCreated = 0x800B5830u;
+// Quat_slerp(from, to, t 0..0x1000, out) along the shorter arc, and Quat_multiply(out, a, b).
+inline constexpr uint32_t quaternionSlerp = 0x8006CB24u;
+inline constexpr uint32_t quaternionMultiply = 0x8006C3CCu;
 
 // The object lists FUN_8002BD5C draws through FUN_80076480, in its order; the player's record
 // (0x800B5268) heads its own. A record links the next at +0x1C, holds its position (20.12) at

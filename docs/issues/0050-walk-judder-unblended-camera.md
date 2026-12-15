@@ -1,7 +1,7 @@
 ---
 id: 50
 title: Spider-Man 1 in-betweens draw through an unblended camera
-status: open
+status: resolved
 symptom: the player reports that the walking motion judders
 state_items: S008
 tags: interpolation,walk
@@ -42,5 +42,17 @@ before it draws: `FUN_8005A54C(&0x800B5834, 0)` and `FUN_8007136C(0x800B5834)` (
 then `View_publish(window, 0x80098B00, [0x800B54A8]+0x70)`, which re-derives +0x74 from +0x34. The blended
 words are overwritten before any draw reads them.
 
-Next: reverse `FUN_8005A54C`/`FUN_8007136C` and blend the camera object's own source fields instead of the
-derived `Camera_current` words.
+## Fixed 2026-12-15
+The camera's update (`Camera_update` 0x80071378) runs inside `Render_walk` through `ObjectList_update`
+0x8005A54C, and its last call, `Camera_buildView` 0x800701F0, builds the view from the eye (+0x4) and the
+orientation quaternion +0x214 (decomp `docs/notes/camera.md`). `spider1::CameraBlend` overrides
+`Camera_buildView`: a real draw records the eye and the unshaken orientation +0x1E4; an in-between writes the
+eye t of the way and the orientation by the game's own `Quat_slerp` (shorter arc), then composes the replayed
+tick's shake (+0x214 against +0x1E4) on top with `Quat_multiply`. A new camera (`Camera_created` 0x800B5830
+moved) is built as the later tick. The old `Camera_current` track is gone; the view words it wrote were
+rebuilt before any draw read them.
+
+Walking right from the `l1a2_t` start (same settings, scratch/webzip/j4): the background moves 17-22 px
+(quarter scale) into every present, real and in-between alike, and Spider-Man's centroid creeps 752 -> 773
+instead of alternating; `j4/fence.png` shows the building edge stepping evenly. Run end: 64 views built blended,
+0 as the later tick. Interpolation on and off reach the same player and camera words after 40 ticks.

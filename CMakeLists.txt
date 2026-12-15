@@ -51,6 +51,7 @@ set(SPIDERMAN1_SOURCES
   titles/spiderman1/object_motion.cpp
   titles/spiderman1/draw_replay.cpp
   titles/spiderman1/pose_blend.cpp
+  titles/spiderman1/camera_blend.cpp
   titles/spiderman1/pose_parts.cpp
   titles/spiderman1/stream_driver.cpp
   titles/spiderman1/cd_initialization.cpp

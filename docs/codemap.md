@@ -37,10 +37,11 @@ Frame loop: Spider-Man 1 owns its gameplay loop (`GameLoop_run`): the frame wait
 | `spider1::Runtime` | `titles/spiderman1/runtime.*` | `startProgram` (crt0, retail main), `StockLibgte`/`StockLibcd` bindings, the session, overlay landings |
 | `spider1::Session`, `session(core)` | `titles/spiderman1/session.*` | Per-Core state outside guest RAM: the `StreamDriver` |
 | `spider1::FrameDriver` | `titles/spiderman1/frame_driver.*` | Retail main as host turns through an injectable `ExecuteSlice`: the `Field_wait` override (the gameplay frame wait as one present of its owed fields, any other wait one field per step), the other boundaries (`ResetGraph` VSync, the retail STR player's three VSyncs, a dry `StGetNext`, a spent budget) as one field and one fence; the CdInit, DMA-timeout and VSyncCallback overrides |
-| `spider1::DrawReplay` | `titles/spiderman1/draw_replay.*` | Replay interpolation: the `Render_walk` override that samples the motion before each real draw, the camera track, the psxport `ReplayFrame` |
+| `spider1::DrawReplay` | `titles/spiderman1/draw_replay.*` | Replay interpolation: the `Render_walk` override that samples the motion before each real draw, the psxport `ReplayFrame` |
 | `spider1::DrawSection` | `titles/spiderman1/draw_section.*` | The replayed section: `Render_walk` then `OT_compact` into the current draw buffer's OT, and the chain head it links |
 | `spider1::ObjectMotion` | `titles/spiderman1/object_motion.*` | The object lists' track: position, angles and a precomputed pose (flag bit 4, pointer +0x180), paired by record, model and bank |
 | `spider1::PoseBlend` | `titles/spiderman1/pose_blend.*` | The `Pose_fetch` override: records each real draw's fetched poses and blends a replay's fetch toward them |
+| `spider1::CameraBlend` | `titles/spiderman1/camera_blend.*` | The `Camera_buildView` override: an in-between builds its view from the eye and unshaken orientation blended from the last real draw's, plus the tick's shake |
 | pose parts | `titles/spiderman1/pose_parts.*` | An articulated pose's part count, read and part-by-part blend |
 | `spider1::StreamDriver` | `titles/spiderman1/stream_driver.*` | The `StGetNext` override: super-call, controller pump on a dry poll, the field that poll waited through |
 | `spider1::CdInitialization` | `titles/spiderman1/cd_initialization.*` | The retail `CdInit` body: four callback slots and the CD interrupt arm |

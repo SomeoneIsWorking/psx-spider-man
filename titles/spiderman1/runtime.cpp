@@ -138,6 +138,7 @@ std::span<const psx::game::TitleIntSetting> Runtime::titleIntSettings() const {
 
 void Runtime::reportRun(Core &core) const {
   session(core).drawReplay.poses().report();
+  session(core).drawReplay.camera().report();
 }
 
 void Runtime::stockCdReadLanded(Core &core, const psx::cd::StockReadLanding &landing) {
