@@ -7,10 +7,13 @@ class Core;
 
 namespace spider::render {
 
-// One draw View_publish ends with: `function` called with the word or byte at `list`.
+// One draw View_publish ends with: `function` called with the word or byte at `list`, returning to
+// `returnPc` after its jal. The colour cycle catches up every field since its last run, so after a
+// screen that skipped it (the title idling) one call can outlast a field.
 struct ObjectDraw {
   std::uint32_t function = 0;
   std::uint32_t list = 0;
+  std::uint32_t returnPc = 0;
   bool byte = false;
 };
 

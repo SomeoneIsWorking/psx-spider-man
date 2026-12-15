@@ -4,6 +4,7 @@
 #include "guest_call.h"
 #include "r3000.h"
 #include "render/screen_window.h"
+#include "resumable_guest_call.h"
 
 #include <array>
 
@@ -186,8 +187,10 @@ void ViewPublish::publish(Core &core, const ScreenLayout &layout) {
   }
   if (layout.objectDrawSkip == 0u || core.mem_r32(layout.objectDrawSkip) == 0u) {
     for (const ObjectDraw &draw : layout.objectDraws) {
-      psx::cpu::callGuestNow(
-          core, owner, draw.function, draw.byte ? core.mem_r8(draw.list) : core.mem_r32(draw.list));
+      core.r[psx::cpu::kA0] = draw.byte ? core.mem_r8(draw.list) : core.mem_r32(draw.list);
+      // Bounded by the fields the cycle has to catch up, not by a turn count.
+      psx::cpu::callGuestToReturnResuming(
+          core, owner, draw.function, draw.returnPc, std::nullopt, psx::cpu::kUnboundedCallTurns);
     }
   }
   const std::uint32_t published = core.mem_r32(words + word::camera);
