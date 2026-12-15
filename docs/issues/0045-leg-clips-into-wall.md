@@ -1,16 +1,18 @@
 ---
 id: 45
 title: Spider-Man's foot is hidden by the rooftop wall face the slot order draws after him
-status: open
+status: wontfix
 symptom: standing at the l1a1_t parapet, Spider-Man's lower leg disappears behind the wall's inner face; the native device render shows the same
 tags: spiderman1,render,depth
 created: 2026-11-21
-updated: 2026-12-05
+updated: 2026-12-15
 ---
 
 # 0045 — Spider-Man's foot is hidden by the rooftop wall face the slot order draws after him
 
 User, 2026-11-21, Fedora (feedback report `20261121-104128`, Spider-Man): this needs depth: Spider-Man's leg is inside the brick wall
+
+User, 2026-12-15, Fedora: the leg is drawn over the wall rather than inside it, and only real depth would fix it; dropped.
 
 ## Reproduction
 
@@ -38,3 +40,5 @@ edges of the fence and the far buildings); nothing in the frame breaks.
 Open: show it on the wall frame. `l1a1_t` arrives in its intro flyby, and a title warp to a spot needs the player
 object's position, which is not reversed yet. Not expressed: the additive fog overlay of a face that loses the
 depth test still draws in slot order (`FaceRun::fog`).
+
+Dropped 2026-12-15 at the user's word; the native depth above stays.
