@@ -79,6 +79,13 @@ struct ScreenLayout {
   // The level-transition iris and the gp offset of its radius word.
   std::uint32_t irisDraw = 0;
   std::uint32_t irisRadius = 0;
+
+  // libgpu StoreImage and LoadImage, and the return addresses of the exit tint's row read and
+  // write.
+  std::uint32_t storeImage = 0;
+  std::uint32_t loadImage = 0;
+  std::uint32_t exitTintRead = 0;
+  std::uint32_t exitTintWrite = 0;
 };
 
 using LayoutHandler = void (*)(Core &, const ScreenLayout &);

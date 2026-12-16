@@ -99,6 +99,10 @@ constexpr render::ScreenLayout screenLayout{
     .sealQuadGrid = 0x8007D5C0u,
     .irisDraw = 0x80060CF8u,
     .irisRadius = 0xCA0u,
+    .storeImage = 0x80081CB0u,
+    .loadImage = 0x80081C50u,
+    .exitTintRead = 0x800605C8u,
+    .exitTintWrite = 0x800606D4u,
 };
 
 } // namespace

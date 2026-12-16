@@ -1,6 +1,7 @@
 #pragma once
 
 #include "native_function.h"
+#include "render/exit_tint.h"
 #include "render/face_writer.h"
 #include "render/iris_wipe.h"
 #include "render/screen_cull.h"
@@ -14,8 +15,8 @@ namespace spider::render {
 
 // The one entry both titles take to widen their view and culls at 16:9: View_publish's side
 // planes, the cull passes, the flagged face writer, the subdivision grid seals and the transition
-// iris, all against
-// ScreenBounds, at the addresses the title's layout names.
+// iris, all against ScreenBounds, and the level-exit tint over the whole canvas, at the addresses
+// the title's layout names.
 class ScreenWidening {
 public:
   template <const ScreenLayout &layout> static void install(Core &core) {
@@ -35,6 +36,8 @@ public:
                 .sealTriangleGrid = &bound<layout, &SplitGrid::triangle>,
                 .sealQuadGrid = &bound<layout, &SplitGrid::quad>,
                 .irisDraw = &bound<layout, &IrisWipe::draw>,
+                .storeImage = &bound<layout, &ExitTint::storeImage>,
+                .loadImage = &bound<layout, &ExitTint::loadImage>,
             });
   }
 
@@ -53,6 +56,8 @@ private:
     psx::cpu::NativeFunction sealTriangleGrid;
     psx::cpu::NativeFunction sealQuadGrid;
     psx::cpu::NativeFunction irisDraw;
+    psx::cpu::NativeFunction storeImage;
+    psx::cpu::NativeFunction loadImage;
   };
   static void install(Core &core, const ScreenLayout &layout, const Handlers &handlers);
 };

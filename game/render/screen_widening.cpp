@@ -33,6 +33,8 @@ void ScreenWidening::install(Core &core, const ScreenLayout &layout, const Handl
       core, layout.sealTriangleGrid, "Spider split triangle grid", handlers.sealTriangleGrid);
   installNativeOverride(core, layout.sealQuadGrid, "Spider split quad grid", handlers.sealQuadGrid);
   installNativeOverride(core, layout.irisDraw, "Spider transition iris", handlers.irisDraw);
+  installNativeOverride(core, layout.storeImage, "Spider exit tint row read", handlers.storeImage);
+  installNativeOverride(core, layout.loadImage, "Spider exit tint row write", handlers.loadImage);
   // Every face of the packed lists is sorted alone by its depth: the world and the articulated
   // models, whose faces keep these sites through the guest face writer. The flagged face writer
   // stores its faces' vertices itself.

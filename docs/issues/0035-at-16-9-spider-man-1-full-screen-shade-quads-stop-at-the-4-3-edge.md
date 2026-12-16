@@ -1,13 +1,26 @@
 ---
 id: 35
 title: "At 16:9 the level-exit tint covers only the 4:3 picture"
-status: open
+status: fixed
 symptom: attract demo at 16:9, frame 14000, a translucent darkening covers x 86..597 and the margins stay bright, with visible edges at both joins
 state_items: S008, S016
 tags: spiderman1,widescreen,2d,record
 created: 2026-10-15
 updated: 2026-12-16
 ---
+
+> **2026-12-16, fixed: the exit tint covers the whole canvas.** `render::ExitTint` (`game/render/exit_tint.*`, installed
+> by `ScreenWidening` from each title's `ScreenLayout`) takes `StoreImage` and `LoadImage` (SM1 0x80081CB0/0x80081C50,
+> EE 0x8008E354/0x8008E2F4) only when they return into `Screen_exitTint`'s row loop: each row read becomes a
+> `present::Recolour` of that row with the game's map (red and green weights 0x2AA, blue 0x555, shift 12, the same
+> values as `* 0x155 >> 11` and `* 0x555 >> 12`), and the row write is dropped. psxport's record draws the recolour in
+> place on the GPU at scale, over the margins too (psxport `docs/presentation.md` Recolour). Shown in hidden runs
+> (ires 0, fps60, 3840x2160 sink), paused and stepped from a state: Spider-Man 1 `l1a2_start.state` + `warp l2a1_t`,
+> Enter Electro `e2m1.state` + `warp e3m1_t`. At 16:9 every lit sample of both margins and the centre lies on the
+> tint's colour line (r = g, b about 2r), the centre's mean equals the 4:3 run's (SM1 [48, 48, 100], EE [19, 19, 43]),
+> the centre keeps full detail, and two 16:9 runs per title are pixel-identical
+> (`scratch/exittint/sheet_sm1b.png`, `sheet_eea.png`, `sm1_join_crop.png`). The guest's CPU loop still recolours its
+> unread row buffer; it is never written anywhere.
 
 > **2026-12-16, the iris is fixed; the darkening is the exit tint.** `render::IrisWipe` (`game/render/iris_wipe.cpp`,
 > installed by `ScreenWidening` from each title's `ScreenLayout.irisDraw`/`irisRadius`) moves the iris's left and right

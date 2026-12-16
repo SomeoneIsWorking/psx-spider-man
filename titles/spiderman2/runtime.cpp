@@ -105,6 +105,10 @@ constexpr render::ScreenLayout screenLayout{
     .sealSkip = 0x1F800084u,
     .irisDraw = 0x8006B888u,
     .irisRadius = 0xD08u,
+    .storeImage = 0x8008E354u,
+    .loadImage = 0x8008E2F4u,
+    .exitTintRead = 0x8006B154u,
+    .exitTintWrite = 0x8006B260u,
 };
 
 } // namespace
