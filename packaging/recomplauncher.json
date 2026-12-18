@@ -1,0 +1,60 @@
+{
+  "$schema": "https://recomplauncher.com/schema/recomplauncher.json",
+  "format": 1,
+  "name": "Spider-Man Revamped Collection",
+  "repo": "SomeoneIsWorking/psx-spider-man",
+  "inputs": [
+    {
+      "id": "spiderman1",
+      "label": "Your Spider-Man disc (.chd)",
+      "help": "A .chd image of the original PlayStation disc of Spider-Man.",
+      "formats": [
+        {
+          "type": "file",
+          "extensions": [
+            "chd"
+          ]
+        }
+      ],
+      "optional": true
+    },
+    {
+      "id": "spiderman2",
+      "label": "Your Spider-Man 2: Enter Electro disc (.chd)",
+      "help": "A .chd image of the original PlayStation disc of Spider-Man 2: Enter Electro.",
+      "formats": [
+        {
+          "type": "file",
+          "extensions": [
+            "chd"
+          ]
+        }
+      ],
+      "optional": true
+    }
+  ],
+  "start": {
+    "program": [
+      "Spider-Man_Revamped_Collection.exe",
+      "Spider-Man_Revamped_Collection.app",
+      "AppRun"
+    ],
+    "env": {
+      "APPDIR": "{install}",
+      "PSXPORT_SPIDERMAN_DISC": "{input:spiderman1}",
+      "PSXPORT_SPIDERMAN2_DISC": "{input:spiderman2}",
+      "PSXPORT_USER_DATA": "{data}"
+    }
+  },
+  "saves": [
+    "{data}/spiderman1/card.mcr",
+    "{data}/spiderman1/*.sav",
+    "{data}/spiderman2/card.mcr",
+    "{data}/spiderman2/*.sav",
+    "{data}/spiderman_port/settings.ini",
+    "{data}/Spider-Man_Revamped_Collection/settings.ini"
+  ],
+  "exit_codes": {
+    "0": "ok"
+  }
+}
