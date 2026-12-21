@@ -11,15 +11,23 @@ Asked for 2026-12-22: an aiming mode in which the player targets a surface, then
 the user passed on a claim that the original zips on forward and L2.
 
 ## What the game already has
-Read from Spider-Man 1's code (decomp `docs/notes/web-zip.md`), not yet tried in play:
+Read from Spider-Man 1's code (decomp `docs/notes/web-zip.md`):
 - Holding L1 opens the targeting mode, whose marker changes colour over a surface in reach. R2 there swings from the
   surface if it can, else zips to it. He has to be standing or clinging still.
 - Forward zip: R2 where no swing anchor is found zips to a wall ahead.
 - L2 does not zip in this version.
 
+Tried in play by the user 2026-12-22: aiming works, but R2 only ever swung from the aimed surface, never zipped to it,
+and a swing does not help to get up a wall faster. The code agrees: from 0x200 to 0x1000 units a wall counts as a swing
+anchor, and the zip is left with surfaces closer than that or steeply above.
+
 ## Design
-- Play the game's own aimed zip first (R2 while holding L1), in both titles.
-- R1 in the targeting mode always zips, where R2 prefers a swing, through the game's own zip state, so its stop,
-  animation and landing come with it.
-- No second aiming mode is built. Tap and hold of R1 outside it are issue 0054.
-- The setting's text and the control help name what each button does, as the original moves are easy to miss.
+- R1 in the targeting mode always zips to the aimed surface, never swings, through the game's own zip state, so its
+  stop, animation and landing come with it. R2 there stays the game's.
+- It must serve climbing. From the ground or another wall, aiming high on a wall lands Spider-Man there, clinging. While
+  clinging, aiming at a point further along the same wall zips along it, which `Zip_validate` refuses today: that case
+  goes through the wall zip of issue 0054.
+- The marker shows what R1 will do, a zip in reach or none; its colour today answers for the swing too.
+- Built on the game's targeting mode, not a second one. Tap and hold of R1 outside it are issue 0054.
+- In both titles. Done when the player can aim at a high point of a wall from the street and from the wall itself, press
+  R1 and end clinging there.
