@@ -154,3 +154,6 @@ as crawling would and climbs over the top the way the game already does. Both ti
 Non-goals: moving Spider-Man by writing positions past the game's collision; changing crawl speed itself.
 
 Contributing state: S023.
+
+Added 2026-12-22: tap R1 for the game's ceiling zip, hold it to zip up a wall (0054), and an aiming mode that zips to a chosen
+surface (0055).
