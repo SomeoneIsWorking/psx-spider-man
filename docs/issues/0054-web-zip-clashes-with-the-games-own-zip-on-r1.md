@@ -19,8 +19,11 @@ pad recording), the control design added 2026-12-22.
   Today the crawl is only carried faster (`spider::WebZip`).
 
 ## Wanted
-- Tap R1: the game's zip up to the ceiling.
-- Hold R1 on a wall: zip up the wall.
+Settled 2026-12-22 in talk with the user, who offered R1 held or R2 for the wall zip:
+- On a wall, R2 zips up the wall. It is free there: crawling reads neither shoulder button, and clinging still R2 finds
+  nothing along a bare wall (decomp `docs/notes/web-zip.md`). Where the game's own R2 does find a surface ahead, such as
+  a ceiling over the wall, the game's zip runs.
+- On a wall, R1 is the game's again: the zip off the wall to the wall or ceiling facing it. The mod no longer reads R1.
+- R2 off walls stays the game's swing. The aimed zip is L1 and R1 (0055).
 
-A tap can only be told from a hold after a short wait, so on a wall the ceiling zip fires on release. Away from a wall
-R1 stays as the game has it, with no delay.
+This replaces the first idea of a tap and a hold on R1, which would have delayed the game's own zip on every press.

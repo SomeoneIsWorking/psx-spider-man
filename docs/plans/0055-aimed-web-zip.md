@@ -28,6 +28,6 @@ anchor, and the zip is left with surfaces closer than that or steeply above.
   clinging, aiming at a point further along the same wall zips along it, which `Zip_validate` refuses today: that case
   goes through the wall zip of issue 0054.
 - The marker shows what R1 will do, a zip in reach or none; its colour today answers for the swing too.
-- Built on the game's targeting mode, not a second one. Tap and hold of R1 outside it are issue 0054.
+- Built on the game's targeting mode, not a second one. The wall zip outside it is R2 on a wall (0054).
 - In both titles. Done when the player can aim at a high point of a wall from the street and from the wall itself, press
   R1 and end clinging there.

@@ -155,5 +155,5 @@ Non-goals: moving Spider-Man by writing positions past the game's collision; cha
 
 Contributing state: S023.
 
-Added 2026-12-22: tap R1 for the game's ceiling zip, hold it to zip up a wall (0054), and an aiming mode that zips to a chosen
+Added 2026-12-22: on a wall R2 zips up it and R1 stays the game's own zip (0054); while aiming with L1, R1 zips to the aimed
 surface (0055).
