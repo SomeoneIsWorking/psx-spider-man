@@ -33,6 +33,7 @@ add_library(spider_shared STATIC
   game/runtime/stage_autosave.cpp
   game/runtime/web_zip.cpp
   game/runtime/runtime.cpp
+  game/runtime/title_painting.cpp
   game/render/exit_tint.cpp
   game/render/iris_wipe.cpp
   game/render/screen_window.cpp

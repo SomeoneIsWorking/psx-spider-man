@@ -1,6 +1,7 @@
 #include "runtime/runtime.h"
 
 #include "game.h"
+#include "runtime/title_painting.h"
 
 namespace spider {
 
@@ -20,6 +21,10 @@ void Runtime::deliverPad(Core &core, const psx::input::PadDelivery &delivery) {
 
 const psx::present::GuestWidescreenProjection *Runtime::guestWidescreenProjection() const {
   return &aspectPolicy_;
+}
+
+std::optional<psx::present::ArtScene> Runtime::panelArt(psx::cd::Disc &disc) const {
+  return titlePainting(disc);
 }
 
 } // namespace spider

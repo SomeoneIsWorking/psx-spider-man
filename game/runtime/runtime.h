@@ -7,6 +7,7 @@
 #include "stock_vsync.h"
 
 #include <cstdint>
+#include <optional>
 
 namespace spider {
 
@@ -23,6 +24,8 @@ public:
   bool analogPad() const override {
     return true;
   }
+  // The title screen's painting.
+  std::optional<psx::present::ArtScene> panelArt(psx::cd::Disc &disc) const override;
 
 protected:
   Runtime(const psx::hle::StockVSync &vsync,
