@@ -30,12 +30,15 @@ add_library(spider_shared STATIC
   game/runtime/debug_menu.cpp
   game/runtime/level_warp.cpp
   game/runtime/shell_overlay.cpp
+  game/runtime/save_wording.cpp
   game/runtime/stage_autosave.cpp
   game/runtime/web_zip.cpp
   game/runtime/runtime.cpp
   game/runtime/title_painting.cpp
   game/render/exit_tint.cpp
+  game/render/hud_edges.cpp
   game/render/iris_wipe.cpp
+  game/render/pause_screen.cpp
   game/render/screen_window.cpp
   game/render/screen_cull.cpp
   game/render/face_writer.cpp

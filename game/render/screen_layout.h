@@ -17,6 +17,10 @@ struct ObjectDraw {
   bool byte = false;
 };
 
+// The draw buffer's ordering table pointer, and where in that table DrawOTag starts.
+constexpr std::uint32_t drawBufferOrderingTable = 0x70u;
+constexpr std::uint32_t orderingTableHead = 0x3FFCu;
+
 // Where a title keeps the hand-written view and cull code both Spider-Man engines share. The
 // routines are the same instructions at other addresses; RE: spider-man-decomp docs/notes.
 struct ScreenLayout {
@@ -86,6 +90,13 @@ struct ScreenLayout {
   std::uint32_t loadImage = 0;
   std::uint32_t exitTintRead = 0;
   std::uint32_t exitTintWrite = 0;
+
+  // Hud_draw and the level timer it calls.
+  std::uint32_t hudDraw = 0;
+  std::uint32_t hudTimer = 0;
+  // The pause screen's grey pass with its backing, and its menu.
+  std::uint32_t pauseBacking = 0;
+  std::uint32_t pauseMenu = 0;
 };
 
 using LayoutHandler = void (*)(Core &, const ScreenLayout &);

@@ -62,3 +62,7 @@ Not yet traced: which guest function emits the quad and whether it is the transi
 (the deleted `Spider1TransitionWipe` named one retail wipe). Next: watch
 the GP0 record at frame 14000 for a 512-wide semi-transparent primitive, decompile its emitter, and widen the
 quad there (x -86, w 684) under the title's aspect policy.
+
+> **2026-12-22.** While the iris opened from radius 0x100 on, the margins were open round its ring: the game links no
+> panels then. `IrisWipe` adds two from the ring's outer edge until it has passed the canvas edges. Shown in Spider-Man at
+> a level start.

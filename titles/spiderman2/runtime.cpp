@@ -2,6 +2,7 @@
 
 #include "game.h"
 #include "render/screen_widening.h"
+#include "runtime/save_wording.h"
 #include "runtime/stage_autosave.h"
 #include "spiderman2/frame_driver.h"
 #include "spiderman2/guest_facts.h"
@@ -23,6 +24,9 @@ const psx::config::Registration kAutosaveRegistration{cvAutosave};
 const psx::config::Registration kWebZipRegistration{webZipSetting};
 const std::array<psx::game::TitleIntSetting, 1> kSettings{WebZip::setting(webZipSetting)};
 
+// RE: spider-man-decomp docs/notes/saving.md: "game over", then every text the title shows.
+constexpr TextTable textTable{.entries = 0x800A382Cu, .count = 209u};
+
 // RE: spider-man-decomp docs/notes/saving.md (SLUS_013.78). Save_prompt's YES names the level with
 // the lowest completion count, runs shell entry 1 (the save list) and puts the name back.
 constexpr StageAutosave::Layout stageAutosave{
@@ -42,6 +46,7 @@ constexpr StageAutosave::Layout stageAutosave{
     .shellMerge = 0xE7C8u,
     .frontEndCostumeReturn = 0x11F80u,
     .shellAfterCostume = 0xC124u,
+    .shellCardItem = 0x147F4u,
     .record = 0x800B3180u,
     .recordBytes = 0xB4u,
     .inProgress = 0x800B31EEu,
@@ -109,6 +114,10 @@ constexpr render::ScreenLayout screenLayout{
     .loadImage = 0x8008E2F4u,
     .exitTintRead = 0x8006B154u,
     .exitTintWrite = 0x8006B260u,
+    .hudDraw = 0x80072B88u,
+    .hudTimer = 0x80071364u,
+    .pauseBacking = 0x8007590Cu,
+    .pauseMenu = 0x8001935Cu,
 };
 
 } // namespace
@@ -118,6 +127,10 @@ Runtime::Runtime()
           psx::hle::StockVSync({.entry = vsyncAddress, .queryCounter = libetcVblankCountAddress}),
           padBuffers,
           guestDmaCallbackTable) {}
+
+void Runtime::startProgram(Core &core) {
+  rewordSaves(core, textTable);
+}
 
 void Runtime::registerOverrides(Game &game) {
   spider::Runtime::registerOverrides(game);

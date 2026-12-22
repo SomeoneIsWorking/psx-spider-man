@@ -12,6 +12,7 @@ class Runtime final : public spider::Runtime {
 public:
   Runtime();
 
+  void startProgram(Core &core) override;
   void registerOverrides(Game &game) override;
   std::unique_ptr<psx::game::TitleSessionState> createSession(Game &game) override;
   std::unique_ptr<psx::game::FrameDriver> createFrameDriver(Game &game) override;

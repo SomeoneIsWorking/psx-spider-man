@@ -11,6 +11,7 @@
 
 #include <lucent/log.h>
 
+#include <algorithm>
 #include <array>
 #include <cstdint>
 #include <cstdlib>
@@ -22,35 +23,29 @@ using namespace web_zip;
 
 const std::array<const char *, 2> kOffOn{"Off", "On"};
 
-// Six times the crawl, under the mover's 96-unit edge probe per field.
-constexpr std::int32_t zipSpeed = crawlSpeed * 6;
 // The wall search: coarse then fine steps along the wall, each a ray 256 units into it.
 constexpr std::int32_t coarseStep = 128;
 constexpr std::int32_t fineStep = 16;
 constexpr std::int32_t wallProbeDepth = 0x100;
-// Player_update's radius +0xFCC: the crawl rides this far off the surface, so an open top is this
-// much past the last wall hit.
-constexpr std::int32_t bodyRadius = 0x60;
 constexpr std::int32_t shortestZip = 128;
-// A crawl that turns first spends frames in place; a stop after motion is collision.
-constexpr std::uint32_t turnGrace = 12;
+// The flight steers for a point this much nearer the wall than he is, so the game's arrival test
+// (past the target's plane) stays false until he is there.
+constexpr std::int32_t planeMargin = 8;
+// The game lands him on the target once he is within 0x80 of it, so in flight the target is this
+// far past the end.
+constexpr std::int32_t steerPast = 0x200;
+// A flight that gains less than this for this many frames is blocked, and lands where it is.
 constexpr std::int32_t stallProgress = 4;
-constexpr std::uint32_t stallFrames = 2;
+constexpr std::uint32_t stallFrames = 4;
 
-// The guest frame below the caller's: stack arguments, a ray slot for either title's ray, and
-// three vectors.
-constexpr int frameBytes = 0xF8;
-constexpr std::uint32_t frameArgument4 = 0x10u;
-constexpr std::uint32_t frameArgument5 = 0x14u;
-constexpr std::uint32_t frameRay = 0x20u;
+// The guest frame below the caller's: stack arguments and a ray slot for either title's ray.
+constexpr int frameBytes = 0xC8;
+constexpr std::uint32_t frameRay = 0x18u;
 constexpr std::uint32_t raySlot = 0xA0u;
-constexpr std::uint32_t frameAnchor = frameRay + raySlot;
-constexpr std::uint32_t frameHand = frameAnchor + 0x10u;
-constexpr std::uint32_t frameNormal = frameHand + 0x10u;
-static_assert(frameNormal + 8u <= 0xE8u);
+static_assert(frameRay + raySlot <= 0xB8u);
 // ra and the caller's v0/v1 above the scratch.
 constexpr GuestFrameSpill kSpills[] = {
-    {psx::cpu::kRa, 0xE8}, {psx::cpu::kV0, 0xEC}, {psx::cpu::kV1, 0xF0}};
+    {psx::cpu::kRa, 0xB8}, {psx::cpu::kV0, 0xBC}, {psx::cpu::kV1, 0xC0}};
 using ZipFrame = GuestFrame<frameBytes, 3>;
 
 constexpr std::string_view owner = "Spider web zip";
@@ -81,10 +76,6 @@ std::int32_t magnitude(std::int64_t x, std::int64_t y, std::int64_t z) {
   return isqrt(static_cast<std::uint64_t>(x * x + y * y + z * z));
 }
 
-bool crawling(std::uint32_t state) {
-  return state == stateIdle || state == stateWalk;
-}
-
 } // namespace
 
 void WebZip::install(Core &core, const Layout &layout) {
@@ -98,13 +89,14 @@ void WebZip::install(Core &core, const Layout &layout) {
   psx::cpu::installNativeOverride(
       core, layout.playerUpdate, "Spider Player_update", updateOverride);
   psx::cpu::installNativeOverride(
-      core, layout.playerReadStick, "Spider Player_readStick", readStickOverride);
-  psx::cpu::installNativeOverride(core, layout.bodyMove, "Spider Body_move", moveOverride);
+      core, layout.zipValidate, "Spider Zip_validate", zipValidateOverride);
+  psx::cpu::installNativeOverride(
+      core, layout.swingValidate, "Spider Swing_validate", swingValidateOverride);
 }
 
 psx::game::TitleIntSetting WebZip::setting(psx::config::Var<long> &var) {
   return {.id = "web_zip",
-          .label = "Web zip up walls (R1)",
+          .label = "Web zip up walls (R2) and aimed (L1 + R1)",
           .unit = "",
           .var = &var,
           .range = {.min = 0, .max = 1, .step = 1},
@@ -124,86 +116,193 @@ WebZip &WebZip::of(Core &core) {
 void WebZip::updateOverride(Core *core) {
   WebZip &zip = of(*core);
   const std::uint32_t record = core->r[psx::cpu::kA0];
+  const bool player = record != 0u && record == core->mem_r32(zip.layout_.playerList);
+  if (player) {
+    zip.beforeUpdate(*core, record);
+    core->r[psx::cpu::kA0] = record; // its ray calls take the argument registers
+  }
   if (!psx::cpu::callOriginalOrPropagate(*core, zip.layout_.playerUpdate)) {
     return;
   }
-  const std::uint32_t player = core->mem_r32(zip.layout_.playerList);
-  if (record == player && player != 0u) {
-    zip.afterUpdate(*core, player);
+  if (player) {
+    zip.afterUpdate(*core, record);
   }
 }
 
-void WebZip::readStickOverride(Core *core) {
+// The targeting mode asks this of every surface its ray meets, then Swing_validate; with R1's
+// request in, only a zip may answer.
+void WebZip::zipValidateOverride(Core *core) {
   WebZip &zip = of(*core);
-  const Layout &layout = zip.layout_;
   const std::uint32_t player = core->r[psx::cpu::kA0];
-  if (!zip.active_ || player != zip.player_) {
-    (void)psx::cpu::callOriginalOrPropagate(*core, layout.playerReadStick);
+  const std::uint32_t ray = core->r[psx::cpu::kA1];
+  if (!psx::cpu::callOriginalOrPropagate(*core, zip.layout_.zipValidate)) {
     return;
   }
-  // Stick up through the decode, so the crawl's own turn, walk and climb rules see a held up.
-  const std::uint32_t pad = core->mem_r32(player + layout.padRecord);
-  const std::array<std::uint32_t, 4> buttons{padUp, padDown, padLeft, padRight};
-  std::array<std::uint8_t, 4> held{};
-  for (std::size_t i = 0; i < buttons.size(); ++i) {
-    held[i] = core->mem_r8(pad + buttons[i]);
-    core->mem_w8(pad + buttons[i], i == 0 ? 1u : 0u);
+  if (player != core->mem_r32(zip.layout_.playerList) ||
+      core->mem_r32(player + zip.layout_.zipBlockers[0]) == 0u || !zip.enabled(*core)) {
+    return;
   }
-  const std::uint16_t stick = core->mem_r16(pad + padStickY);
-  core->mem_w16(pad + padStickY, 0u);
-  const bool returned = psx::cpu::callOriginalOrPropagate(*core, layout.playerReadStick);
-  core->mem_w16(pad + padStickY, stick);
-  for (std::size_t i = 0; i < buttons.size(); ++i) {
-    core->mem_w8(pad + buttons[i], held[i]);
+  zip.aimInReach_ = zip.aimedInReach(*core, player, readHit(*core, ray));
+  if (zip.aimedZip_) {
+    core->r[psx::cpu::kV0] = zip.aimInReach_ ? 1u : 0u;
   }
-  (void)returned;
 }
 
-void WebZip::moveOverride(Core *core) {
+void WebZip::swingValidateOverride(Core *core) {
   const WebZip &zip = of(*core);
-  const Layout &layout = zip.layout_;
-  const std::uint32_t body = core->r[psx::cpu::kA0];
-  if (zip.active_ && body == zip.player_ && core->mem_r32(body + layout.state) == stateWalk) {
-    writeVec(*core,
-             body + layout.velocity,
-             {zip.tangent_.x * zipSpeed, zip.tangent_.y * zipSpeed, zip.tangent_.z * zipSpeed});
+  if (zip.aimedZip_) {
+    core->r[psx::cpu::kV0] = 0u;
+    return;
   }
-  (void)psx::cpu::callOriginalOrPropagate(*core, layout.bodyMove);
+  (void)psx::cpu::callOriginalOrPropagate(*core, zip.layout_.swingValidate);
+}
+
+// An attract demo's pad is a recording.
+bool WebZip::enabled(Core &core) const {
+  return psx::config::enh_int(*layout_.setting) != 0 && core.mem_r32(layout_.demoPlayback) == 0u;
+}
+
+void WebZip::beforeUpdate(Core &core, std::uint32_t player) {
+  const Layout &l = layout_;
+  aimedZip_ = false;
+  aimInReach_ = false;
+  steer(core, player);
+  // The pad record's own edge stays set until something takes it, so an old press would count.
+  const std::uint32_t pad = core.mem_r32(player + l.padRecord);
+  const auto held = [&](std::uint32_t button) {
+    return pad != 0u && core.mem_r8(pad + button) != 0u;
+  };
+  const bool r1 = held(padR1);
+  const bool r2 = held(padR2);
+  const bool r1Pressed = r1 && !r1Before_;
+  r2Pressed_ = r2 && !r2Before_;
+  r1Before_ = r1;
+  r2Before_ = r2;
+  if (!r1Pressed || !enabled(core) || core.mem_r32(player + l.zipBlockers[0]) == 0u ||
+      core.mem_r32(player + l.state) != stateIdle ||
+      std::ranges::any_of(l.aimBlockers, [&](std::uint32_t word) {
+        return core.mem_r32(player + word) != 0u;
+      })) {
+    return;
+  }
+  aimedZip_ = true;
+  core.mem_w32(player + l.aimRequest, 1u);
 }
 
 void WebZip::afterUpdate(Core &core, std::uint32_t player) {
-  const std::uint32_t pad = core.mem_r32(player + layout_.padRecord);
-  const bool r1 = pad != 0u && core.mem_r8(pad + padR1) != 0u;
-  const bool pressed = r1 && !r1Before_;
-  r1Before_ = r1;
-  if (active_) {
-    carry(core, player);
+  const Layout &l = layout_;
+  if (aimedZip_) {
+    aimedZip_ = false;
+    if (core.mem_r32(player + l.state) != stateZip) {
+      return;
+    }
+    const Vec target = readVec(core, player + l.zipTarget);
+    along_ = planAlong(core, player, target, readVec(core, player + l.zipNormal));
+    lucent::info("webzip",
+                 "{} aimed zip to ({}, {}, {}){}",
+                 l.title,
+                 whole(target.x),
+                 whole(target.y),
+                 whole(target.z),
+                 along_ ? " along his wall" : "");
     return;
   }
-  // An attract demo's pad is a recording.
-  if (pressed && psx::config::enh_int(*layout_.setting) != 0 &&
-      core.mem_r32(layout_.demoPlayback) == 0u) {
-    (void)start(core, player);
+  if (core.mem_r32(player + l.zipBlockers[0]) != 0u) {
+    if (aimInReach_ && core.mem_r32(player + l.aimMarker) == markerNone) {
+      core.mem_w32(player + l.aimMarker, markerInReach);
+    }
+    return;
+  }
+  if (r2Pressed_ && enabled(core)) {
+    startUp(core, player);
   }
 }
 
-bool WebZip::start(Core &core, std::uint32_t player) {
+// A surface that takes a web, as far as the targeting mode's ray goes; one on the wall he is on
+// needs room for a zip and nothing standing out of the wall between.
+bool WebZip::aimedInReach(Core &core, std::uint32_t player, const RayHit &hit) const {
+  if (!hit.hit || hit.distance <= shortestHit || hit.distance >= aimReach) {
+    return false;
+  }
+  if (core.mem_r32(player + layout_.onWall) == 0u) {
+    return true;
+  }
+  const std::optional<AlongWall> along = planAlong(core, player, hit.point, hit.normal);
+  if (!along) {
+    return true;
+  }
+  if (along->remaining < shortestZip) {
+    return false;
+  }
+  const ZipFrame frame(&core, kSpills);
+  return !cast(core, core.r[psx::cpu::kSp], readVec(core, player + layout_.position), along->steer)
+              .hit;
+}
+
+// The flight to a point on the surface he is on; nothing when the point is off it, where the
+// game's own flight serves.
+std::optional<WebZip::AlongWall>
+WebZip::planAlong(Core &core, std::uint32_t player, const Vec &land, const Vec &landNormal) const {
   const Layout &l = layout_;
-  if (!crawling(core.mem_r32(player + l.state)) || core.mem_r32(player + l.onWall) == 0u ||
+  if (core.mem_r32(player + l.onWall) == 0u) {
+    return std::nullopt;
+  }
+  const Vec at = readVec(core, player + l.position);
+  const Vec n = readNormal(core, player + l.surfaceNormal);
+  // How far he is off the target's plane, in whole units.
+  const std::int32_t off =
+      whole(std::int64_t{whole(at.x - land.x)} * n.x + std::int64_t{whole(at.y - land.y)} * n.y +
+            std::int64_t{whole(at.z - land.z)} * n.z);
+  const std::int32_t radius = core.mem_r16(player + l.bodyRadius);
+  if (off < radius - ownSurfaceDepth || off > radius + ownSurfaceDepth) {
+    return std::nullopt;
+  }
+  const std::int32_t lift = off - planeMargin;
+  AlongWall along{.land = land, .landNormal = landNormal, .normal = n};
+  along.steer = {land.x + n.x * lift, land.y + n.y * lift, land.z + n.z * lift};
+  along.remaining = magnitude(
+      whole(along.steer.x - at.x), whole(along.steer.y - at.y), whole(along.steer.z - at.z));
+  return along;
+}
+
+// R2 on a wall. Clinging still, the game has tried its own swing and zip ahead in this update;
+// crawling it tries neither, so they are tried here first, as if he had stopped.
+bool WebZip::gameTakesR2(Core &core, std::uint32_t player) const {
+  const Layout &l = layout_;
+  if (core.mem_r32(player + l.state) != stateWalk) {
+    return false;
+  }
+  const Vec velocity = readVec(core, player + l.velocity);
+  core.mem_w32(player + l.state, stateIdle);
+  writeVec(core, player + l.velocity, {});
+  if (psx::cpu::callGuestNowResult(core, owner, l.swingTry, player) != 0u ||
+      psx::cpu::callGuestNowResult(core, owner, l.zipAheadTry, player) != 0u) {
+    return true;
+  }
+  core.mem_w32(player + l.state, stateWalk);
+  writeVec(core, player + l.velocity, velocity);
+  return false;
+}
+
+void WebZip::startUp(Core &core, std::uint32_t player) {
+  const Layout &l = layout_;
+  const auto refuse = [&](const char *reason) {
+    lucent::debug("webzip", "{} no zip up the wall: {}", l.title, reason);
+  };
+  const std::uint32_t state = core.mem_r32(player + l.state);
+  if ((state != stateIdle && state != stateWalk) || core.mem_r32(player + l.onWall) == 0u ||
       core.mem_r32(player + l.wallFrame) == 0u || core.mem_r32(player + l.webLine) != 0u ||
-      core.mem_r32(player + l.controlLock) != 0u) {
-    return false;
+      core.mem_r32(player + l.controlLock) != 0u ||
+      std::ranges::any_of(l.zipBlockers, [&](std::uint32_t word) {
+        return core.mem_r32(player + word) != 0u;
+      })) {
+    refuse("he is not still or crawling on a wall, or something holds him");
+    return;
   }
-  for (const std::uint32_t blocker : l.zipBlockers) {
-    if (core.mem_r32(player + blocker) != 0u) {
-      return false;
-    }
-  }
-  const Vec n{core.mem_r16s(player + l.surfaceNormal),
-              core.mem_r16s(player + l.surfaceNormal + 2u),
-              core.mem_r16s(player + l.surfaceNormal + 4u)};
+  const Vec n = readNormal(core, player + l.surfaceNormal);
   if (n.y < wallNormalYMin || n.y > wallNormalYMax) {
-    return false;
+    refuse("the surface is no wall");
+    return;
   }
   // World up (-y) with the wall normal's part removed: straight up the wall.
   Vec t{whole(std::int64_t{n.y} * n.x),
@@ -211,23 +310,25 @@ bool WebZip::start(Core &core, std::uint32_t player) {
         whole(std::int64_t{n.y} * n.z)};
   const std::int32_t length = magnitude(t.x, t.y, t.z);
   if (length < 0x100) {
-    return false;
+    refuse("the wall has no way up");
+    return;
   }
   t = {t.x * 0x1000 / length, t.y * 0x1000 / length, t.z * 0x1000 / length};
 
   const ZipFrame frame(&core, kSpills);
   const std::uint32_t scratch = core.r[psx::cpu::kSp];
+  if (gameTakesR2(core, player)) {
+    return;
+  }
   const Vec from = readVec(core, player + l.position);
   const auto along = [&](std::int32_t units) {
     return Vec{from.x + t.x * units, from.y + t.y * units, from.z + t.z * units};
   };
-  // A ledge or ceiling over the wall, as far as Player_zipLine reaches.
+  // A ledge or ceiling over the wall: he stops a body short of it.
   const RayHit over = cast(core, scratch, from, along(zipReach));
   std::int32_t limit = zipReach;
   if (over.hit) {
-    const Vec d{
-        whole(over.point.x - from.x), whole(over.point.y - from.y), whole(over.point.z - from.z)};
-    limit = magnitude(d.x, d.y, d.z);
+    limit = over.distance - 2 * core.mem_r16(player + l.bodyRadius);
   }
   // The wall's top: the first height whose probe into the wall finds no crawlable surface.
   const auto wallAt = [&](std::int32_t units) {
@@ -239,163 +340,124 @@ bool WebZip::start(Core &core, std::uint32_t player) {
         {at.x - n.x * wallProbeDepth, at.y - n.y * wallProbeDepth, at.z - n.z * wallProbeDepth});
   };
   std::int32_t last = 0;
-  RayHit lastWall = wallAt(0);
-  if (!lastWall.hit) {
-    return false;
+  RayHit wall = wallAt(0);
+  if (!wall.hit) {
+    refuse("there is no wall under him");
+    return;
   }
-  bool top = false;
-  for (std::int32_t step : {coarseStep, fineStep}) {
+  for (const std::int32_t step : {coarseStep, fineStep}) {
     while (last + step <= limit) {
-      const RayHit wall = wallAt(last + step);
-      if (!wall.hit) {
-        top = true;
+      const RayHit next = wallAt(last + step);
+      if (!next.hit) {
         break;
       }
       last += step;
-      lastWall = wall;
+      wall = next;
     }
   }
-  reach_ = top ? last + bodyRadius : limit;
-  if (reach_ < shortestZip) {
-    return false;
+  if (last < shortestZip) {
+    refuse("the way up is too short");
+    return;
   }
-  anchor_ = over.hit ? over.point : lastWall.point;
-  const Vec anchorNormal = over.hit ? over.normal : lastWall.normal;
+  std::optional<AlongWall> plan = planAlong(core, player, wall.point, wall.normal);
+  if (!plan) {
+    refuse("the wall bends away");
+    return;
+  }
 
-  fireLine(core, player, scratch, anchorNormal);
-
-  active_ = true;
-  player_ = player;
-  start_ = from;
-  tangent_ = t;
-  travelled_ = 0;
-  frames_ = 0;
-  stalled_ = 0;
+  writeTarget(core, player, wall.point, wall.normal);
+  writeVec(core, player + l.zipFrom, from);
+  core.mem_w32(player + l.zipAimed, 0u);
+  core.mem_w32(player + l.zipTurn, 0u);
+  writeVec(core, player + l.velocity, {});
+  psx::cpu::callGuestNow(core, owner, l.animSet, player, animWallZip, 0u, 0xFFFFFFFFu);
+  core.mem_w32(player + l.state, stateZip);
+  along_ = plan;
   lucent::info("webzip",
-               "{} web zip from ({}, {}, {}) up {} units ({})",
+               "{} web zip from ({}, {}, {}) up {} units{}",
                l.title,
                whole(from.x),
                whole(from.y),
                whole(from.z),
-               reach_,
-               top        ? "wall top"
-               : over.hit ? "ledge"
-                          : "reach");
-  return true;
+               last,
+               over.hit ? " to a ledge" : "");
 }
 
-// The line Player_zipLine fires: Heap_allocZeroed, WebLine_init, the title's line setup, Web_fire.
-void WebZip::fireLine(Core &core, std::uint32_t player, std::uint32_t frame, const Vec &normal) {
+// Before each update of a zip along his own wall. The line is fired at the wall; once he is off,
+// the state steers for a point clear of it, and at the end he is put there with the landing point
+// back in place, so the game's arrival test lands him on it.
+void WebZip::steer(Core &core, std::uint32_t player) {
   const Layout &l = layout_;
-  if (l.zipClear != 0u) {
-    core.mem_w32(player + l.zipClear, 0u);
-  }
-  const std::uint32_t allocation =
-      psx::cpu::callGuestNowResult(core, owner, l.heapAllocZeroed, l.lineBytes);
-  if (allocation == 0u) {
+  if (!along_) {
     return;
   }
-  const std::uint32_t line = psx::cpu::callGuestNowResult(core, owner, l.webLineInit, allocation);
-  core.mem_w32(player + l.webLine, line);
-  if (l.lineTintFrom != 0u) {
-    core.mem_w32(line + l.lineTintTo, core.mem_r32(player + l.lineTintFrom));
-  }
-  for (const std::uint32_t clear : l.lineClears) {
-    if (clear != 0u) {
-      core.mem_w16(line + clear, 0u);
-    }
-  }
-  core.mem_w8(player + l.webKind, webKindZip);
-  core.mem_w32(player + l.webFiring, 1u);
-  writeVec(core, frame + frameAnchor, anchor_);
-  core.mem_w16(frame + frameNormal, static_cast<std::uint16_t>(normal.x));
-  core.mem_w16(frame + frameNormal + 2u, static_cast<std::uint16_t>(normal.y));
-  core.mem_w16(frame + frameNormal + 4u, static_cast<std::uint16_t>(normal.z));
-  core.mem_w32(frame + frameArgument4, 1u);
-  core.mem_w32(frame + frameArgument5, frame + frameNormal);
-  psx::cpu::callGuestNow(core, owner, l.webFire, player, 0u, zipWebCost, frame + frameAnchor);
-  core.mem_w32(player + l.webFiring, 0u);
-  line_ = core.mem_r32(player + l.webLine);
-}
-
-void WebZip::carry(Core &core, std::uint32_t player) {
-  const Layout &l = layout_;
-  if (player != player_) {
-    finish(core, player_, "player changed");
+  AlongWall &along = *along_;
+  const auto done = [&](const char *reason) {
+    lucent::info("webzip",
+                 "{} zip along the wall: {} with {} units left after {} frames",
+                 l.title,
+                 reason,
+                 along.remaining,
+                 along.frames);
+    along_.reset();
+  };
+  if (core.mem_r32(player + l.state) != stateZip) {
+    done("left the zip");
     return;
   }
-  const std::uint32_t now = core.mem_r32(player + l.state);
-  if (!crawling(now)) {
-    finish(core, player, now == stateClimbOver ? "climbed over" : "left the crawl");
-    return;
-  }
-  if (psx::config::enh_int(*l.setting) == 0) {
-    finish(core, player, "setting off");
-    return;
-  }
-  if (core.mem_r32(player + l.onWall) == 0u || core.mem_r32(player + l.wallFrame) == 0u) {
-    finish(core, player, "left the wall");
-    return;
-  }
-  if (core.mem_r32(player + l.controlLock) != 0u) {
-    finish(core, player, "control locked");
+  const std::uint16_t animation = core.mem_r16(player + l.animation);
+  if (animation != animZipFlightLoop &&
+      (animation != animZipFlight || core.mem_r16s(player + l.animationFrame) <= zipLaunchFrame)) {
     return;
   }
   const Vec at = readVec(core, player + l.position);
-  // Position (20.12) along the unit tangent (0x1000): whole units up the wall.
-  const auto travelled = whole(whole(std::int64_t{at.x - start_.x} * tangent_.x +
-                                     std::int64_t{at.y - start_.y} * tangent_.y +
-                                     std::int64_t{at.z - start_.z} * tangent_.z));
-  const std::int32_t progress = travelled - travelled_;
-  travelled_ = travelled;
-  ++frames_;
-  if (travelled_ >= reach_) {
-    finish(core, player, "reached");
+  const Vec &to = along.steer;
+  const std::int32_t remaining =
+      magnitude(whole(to.x - at.x), whole(to.y - at.y), whole(to.z - at.z));
+  const bool gained = along.remaining - remaining >= stallProgress;
+  // The launch frame itself has not moved him yet.
+  along.stalled = gained || along.frames == 0u ? 0u : along.stalled + 1u;
+  along.remaining = remaining;
+  const Vec moved = along.frames == 0u
+                        ? Vec{}
+                        : Vec{at.x - along.before.x, at.y - along.before.y, at.z - along.before.z};
+  along.before = at;
+  ++along.frames;
+  // The game moves him before its arrival test, so the last frame starts one frame's flight short.
+  const std::int32_t step = magnitude(whole(moved.x), whole(moved.y), whole(moved.z));
+  if (along.frames > 1u && remaining <= std::max(step, planeMargin)) {
+    writeVec(core, player + l.position, {to.x - moved.x, to.y - moved.y, to.z - moved.z});
+    writeTarget(core, player, along.land, along.landNormal);
+    done("landed");
     return;
   }
-  if (travelled_ > 0 || frames_ > turnGrace) {
-    stalled_ = progress < stallProgress ? stalled_ + 1u : 0u;
-    if (stalled_ >= stallFrames) {
-      finish(core, player, "stopped");
-      return;
-    }
-  }
-  const ZipFrame frame(&core, kSpills);
-  const std::uint32_t scratch = core.r[psx::cpu::kSp];
-  aimLine(core, player, scratch);
-}
-
-void WebZip::aimLine(Core &core, std::uint32_t player, std::uint32_t frame) {
-  const Layout &l = layout_;
-  if (line_ == 0u || core.mem_r32(player + l.webLine) != line_) {
-    line_ = 0u;
-    return;
-  }
-  psx::cpu::callGuestNow(core, owner, l.objectPartPosition, frame + frameHand, player, handPart);
-  writeVec(core, frame + frameAnchor, anchor_);
-  core.mem_w32(frame + frameArgument4, 0u);
-  core.mem_w32(frame + frameArgument5, 0u);
-  psx::cpu::callGuestNow(
-      core, owner, l.webLineAim, line_, frame + frameHand, frame + frameAnchor, 0u);
-}
-
-void WebZip::finish(Core &core, std::uint32_t player, const char *reason) {
-  const Layout &l = layout_;
-  if (line_ != 0u && player != 0u && core.mem_r32(player + l.webLine) == line_) {
+  if (along.stalled >= stallFrames) {
     const ZipFrame frame(&core, kSpills);
-    psx::cpu::callGuestNow(core, owner, l.webLineRelease, line_);
-    core.mem_w32(player + l.webLine, 0u);
+    const Vec &n = along.normal;
+    const RayHit under = cast(
+        core,
+        core.r[psx::cpu::kSp],
+        at,
+        {at.x - n.x * wallProbeDepth, at.y - n.y * wallProbeDepth, at.z - n.z * wallProbeDepth});
+    if (under.hit) {
+      writeTarget(core, player, under.point, under.normal);
+    }
+    done(under.hit ? "blocked, landed there" : "blocked off the wall");
+    return;
   }
-  lucent::info("webzip",
-               "{} web zip ended: {} after {} units in {} frames (state {:#x})",
-               l.title,
-               reason,
-               travelled_,
-               frames_,
-               player != 0u ? core.mem_r32(player + l.state) : 0u);
-  active_ = false;
-  line_ = 0u;
-  player_ = 0u;
+  const auto past = [remaining](std::int32_t end, std::int32_t now) {
+    return static_cast<std::int32_t>(
+        end + ((std::int64_t{end} - now) * steerPast / std::max(remaining, 1)));
+  };
+  writeTarget(core, player, {past(to.x, at.x), past(to.y, at.y), past(to.z, at.z)}, along.normal);
+}
+
+void WebZip::writeTarget(Core &core,
+                         std::uint32_t player,
+                         const Vec &point,
+                         const Vec &normal) const {
+  writeVec(core, player + layout_.zipTarget, point);
+  writeVec(core, player + layout_.zipNormal, normal);
 }
 
 WebZip::RayHit WebZip::cast(Core &core, std::uint32_t frame, const Vec &from, const Vec &to) const {
@@ -404,21 +466,28 @@ WebZip::RayHit WebZip::cast(Core &core, std::uint32_t frame, const Vec &from, co
   writeVec(core, ray + rayEnd, to);
   psx::cpu::callGuestNow(core, owner, layout_.rayBegin, ray);
   psx::cpu::callGuestNow(core, owner, layout_.rayCast, ray, 1u);
+  return readHit(core, ray);
+}
+
+// A surface that refuses a web is no hit.
+WebZip::RayHit WebZip::readHit(Core &core, std::uint32_t ray) {
   RayHit hit;
   const std::uint32_t surface = core.mem_r32(ray + raySurface);
   hit.hit = core.mem_r32(ray + rayHit) != 0u &&
             (surface == 0u || (core.mem_r16(surface + surfaceFlags) & surfaceNoZip) == 0u);
   hit.distance = s32(core.mem_r32(ray + rayDistance));
   hit.point = readVec(core, ray + rayPoint);
-  hit.normal = {core.mem_r16s(ray + rayNormal),
-                core.mem_r16s(ray + rayNormal + 2u),
-                core.mem_r16s(ray + rayNormal + 4u)};
+  hit.normal = readNormal(core, ray + rayNormal);
   return hit;
 }
 
 WebZip::Vec WebZip::readVec(Core &core, std::uint32_t address) {
   return {
       s32(core.mem_r32(address)), s32(core.mem_r32(address + 4u)), s32(core.mem_r32(address + 8u))};
+}
+
+WebZip::Vec WebZip::readNormal(Core &core, std::uint32_t address) {
+  return {core.mem_r16s(address), core.mem_r16s(address + 2u), core.mem_r16s(address + 4u)};
 }
 
 void WebZip::writeVec(Core &core, std::uint32_t address, const Vec &v) {

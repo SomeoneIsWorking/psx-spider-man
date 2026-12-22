@@ -1,5 +1,7 @@
 #include "runtime/stage_autosave.h"
 
+#include "runtime/save_wording.h"
+
 #include "core.h"
 #include "game.h"
 #include "guest_call.h"
@@ -199,9 +201,12 @@ void StageAutosave::costume(Core &core, const Layout &layout) {
   // The load's guest calls take a0..a3; Costume_set still needs the front end's table in a0.
   const std::array<std::uint32_t, 4> arguments{core.r[4], core.r[5], core.r[6], core.r[7]};
   const std::uint32_t shell = shellBase(core, layout.overlays);
-  const bool continued =
-      enabled(layout) && shell != 0u && link == shell + layout.frontEndCostumeReturn &&
-      core.mem_r8(layout.inProgress) == 0u && continueNewest(core, layout, shell);
+  const bool frontEnd = shell != 0u && link == shell + layout.frontEndCostumeReturn;
+  if (frontEnd) {
+    rewordMenuItem(core, shell + layout.shellCardItem);
+  }
+  const bool continued = enabled(layout) && frontEnd && core.mem_r8(layout.inProgress) == 0u &&
+                         continueNewest(core, layout, shell);
   std::copy(arguments.begin(), arguments.end(), &core.r[4]);
   if (continued) {
     core.r[5] = core.mem_r8(layout.recordCostume) + 1u;

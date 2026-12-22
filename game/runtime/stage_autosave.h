@@ -52,6 +52,8 @@ public:
     std::uint32_t shellMerge;
     std::uint32_t frontEndCostumeReturn;
     std::uint32_t shellAfterCostume;
+    // The main menu's "memory", the first line of its memory card item.
+    std::uint32_t shellCardItem;
 
     // The game record: checksum word first; a game in progress and the costume are bytes in it.
     std::uint32_t record;

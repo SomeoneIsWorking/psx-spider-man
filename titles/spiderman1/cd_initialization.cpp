@@ -4,6 +4,7 @@
 
 #include "core.h"
 #include "execution_control.h"
+#include "game.h"
 #include "native_dispatch.h"
 
 #include <cstdlib>
@@ -74,6 +75,7 @@ void CdInitialization::installCallbackSlots(Core &core) {
 }
 
 void CdInitialization::install(Core &core) {
+  core.game->cdc.setMuted(false); // the drive's Init demutes
   installCallbackSlots(core);
   registerGuestCdRomHandler(core);
 }

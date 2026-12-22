@@ -1,7 +1,7 @@
 ---
 id: 55
 title: Aimed web zip on R1, over the game's own targeting mode
-status: planned
+status: in-progress
 created: 2026-12-22
 ---
 
@@ -31,3 +31,11 @@ anchor, and the zip is left with surfaces closer than that or steeply above.
 - Built on the game's targeting mode, not a second one. The wall zip outside it is R2 on a wall (0054).
 - In both titles. Done when the player can aim at a high point of a wall from the street and from the wall itself, press
   R1 and end clinging there.
+
+## State
+Built in `spider::WebZip`, both titles. Seen 2026-12-22:
+- along his own wall, both titles: L1, aim up, the marker turns green, R1, and he ends clinging at the aimed point;
+- from the ground to a point on the floor, both titles: he lands standing there;
+- with nothing in reach the marker is red and R1 does nothing.
+
+Still to be seen: from the ground, or from another wall, onto a wall.

@@ -17,3 +17,9 @@ player has not confirmed it. Dropping the disc onto the program was not supporte
 release on (psxport 0251).
 
 The next release also shows a message whenever a start fails (psxport 0260), so a different cause would name itself.
+
+A second cause is known: the frame watchdog ended a run that showed no new picture for 3 seconds. The released v0.2.1
+Windows file stopped that way under Wine on a loaded PC, and with `PSXPORT_WATCHDOG=30` the same file ran on into the
+first level. psxport 0263 makes it 30 seconds in a shown window, from the next release on.
+
+Neither is shown to be this player's cause: his program closed after one second, on v0.2.0. Open until he confirms.

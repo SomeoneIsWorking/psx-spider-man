@@ -66,9 +66,7 @@ inline constexpr spider::LevelWarp::Layout levelWarpLayout{
 };
 
 // The web zip mod's setting (runtime.cpp) and its layout. The engine is Spider-Man 1's with the
-// player record grown (spider-man-decomp docs/notes/web-zip.md): Player_zipLine 0x80055F40 also
-// clears +0x1084 first, allocates a 0x120-byte line and clears its kind +0xDC and +0xE6 where
-// Spider-Man 1 copies the tint; Ray_begin writes up to +0x90.
+// player record grown (spider-man-decomp docs/notes/web-zip.md); Ray_begin writes up to +0x90.
 extern psx::config::Var<long> webZipSetting;
 inline constexpr WebZip::Layout webZipLayout{
     .title = "Enter Electro",
@@ -76,33 +74,34 @@ inline constexpr WebZip::Layout webZipLayout{
     .demoPlayback = levelWarpLayout.demoPlayback,
     .playerList = 0x800C21F4u,
     .playerUpdate = 0x80045C30u,
-    .playerReadStick = 0x800528CCu,
-    .bodyMove = 0x8003CAB4u,
     .rayBegin = 0x8007F2D4u,
     .rayCast = 0x800818F4u,
-    .heapAllocZeroed = 0x80062B64u,
-    .webLineInit = 0x80024EC4u,
-    .webFire = 0x8005B8D8u,
-    .webLineAim = 0x80024FFCu,
-    .webLineRelease = 0x80025448u,
-    .objectPartPosition = 0x800803FCu,
+    .zipValidate = 0x80058148u,
+    .swingValidate = 0x8005827Cu,
+    .swingTry = 0x80056554u,
+    .zipAheadTry = 0x80056208u,
+    .animSet = 0x8005F820u,
     .position = 0x4u,
     .velocity = 0x48u,
     .surfaceNormal = 0x8Cu,
+    .animationFrame = 0x10Cu,
+    .animation = 0x10Eu,
     .wallFrame = 0x93Cu,
     .onWall = 0xC08u,
-    .webKind = 0x95Cu,
+    .bodyRadius = 0x1044u,
     .padRecord = 0xF90u,
-    .webFiring = 0xF94u,
     .state = 0xFACu,
     .controlLock = 0xFA8u,
     .webLine = 0x1000u,
     .zipBlockers = {0x944u, 0xFD8u, 0x560u},
-    .zipClear = 0x1084u,
-    .lineBytes = 0x120u,
-    .lineTintFrom = 0u,
-    .lineTintTo = 0u,
-    .lineClears = {0xDCu, 0xE6u},
+    .zipTarget = 0xF40u,
+    .zipNormal = 0xF20u,
+    .zipFrom = 0x578u,
+    .zipAimed = 0x950u,
+    .zipTurn = 0xF78u,
+    .aimRequest = 0x55Cu,
+    .aimBlockers = {0xE1Cu, 0xE4Cu, 0xFF8u},
+    .aimMarker = 0xF68u,
     .rayBytes = 0x94u,
 };
 

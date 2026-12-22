@@ -4,6 +4,7 @@
 #include "game.h"
 #include "guest_code_module.h"
 #include "render/screen_widening.h"
+#include "runtime/save_wording.h"
 #include "runtime/stage_autosave.h"
 #include "spiderman1/frame_driver.h"
 #include "spiderman1/guest_layout.h"
@@ -21,6 +22,9 @@ psx::config::Var<bool> cvAutosave("PSXPORT_SPIDER1_AUTOSAVE", true, psx::config:
 const psx::config::Registration kAutosaveRegistration{cvAutosave};
 const psx::config::Registration kWebZipRegistration{webZipSetting};
 const std::array<psx::game::TitleIntSetting, 1> kSettings{WebZip::setting(webZipSetting)};
+
+// RE: spider-man-decomp docs/notes/saving.md: "game over", then every text the title shows.
+constexpr TextTable textTable{.entries = 0x80097760u, .count = 279u};
 
 // RE: spider-man-decomp docs/notes/saving.md (SLUS_008.75).
 constexpr StageAutosave::Layout stageAutosave{
@@ -40,6 +44,7 @@ constexpr StageAutosave::Layout stageAutosave{
     .shellMerge = 0x1531Cu,
     .frontEndCostumeReturn = 0x18090u,
     .shellAfterCostume = 0u,
+    .shellCardItem = 0x1B63Cu,
     .record = 0x800A5688u,
     .recordBytes = 0xB4u,
     .inProgress = 0x800A5700u,
@@ -103,6 +108,10 @@ constexpr render::ScreenLayout screenLayout{
     .loadImage = 0x80081C50u,
     .exitTintRead = 0x800605C8u,
     .exitTintWrite = 0x800606D4u,
+    .hudDraw = 0x80067D88u,
+    .hudTimer = 0x800662E8u,
+    .pauseBacking = 0x8006A6F0u,
+    .pauseMenu = 0x80017AF4u,
 };
 
 } // namespace
@@ -116,6 +125,7 @@ Runtime::Runtime()
 
 void Runtime::startProgram(Core &core) {
   psx::game::Crt0Boot{crt0Image}.run(core);
+  rewordSaves(core, textTable);
   core.game->frameDriverAs<FrameDriver>().beginGuest(core);
 }
 

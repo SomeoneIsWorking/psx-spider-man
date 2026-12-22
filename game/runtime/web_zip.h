@@ -4,6 +4,7 @@
 
 #include <array>
 #include <cstdint>
+#include <optional>
 
 #include <config_var.h>
 
@@ -14,20 +15,23 @@ namespace spider {
 // RE: spider-man-decomp docs/notes/web-zip.md (both titles).
 namespace web_zip {
 // What both engines share: the player state machine's one-hot states, the pad record's 16-byte
-// button records and analog pair, the collision ray's result words, Player_zipLine's reach, its
-// line kind and fluid cost, and the zip arrival test's wall band of the normal's y.
+// button records (+0 held), the collision ray's result words, the zip's
+// animations and the aim marker's colours.
 inline constexpr std::uint32_t stateIdle = 0x1u;
 inline constexpr std::uint32_t stateWalk = 0x10u;
-inline constexpr std::uint32_t stateClimbOver = 0x2000u;
-inline constexpr std::uint8_t webKindZip = 8u;
-inline constexpr std::uint32_t zipWebCost = 0x80u;
+inline constexpr std::uint32_t stateZip = 0x40000u;
 
 inline constexpr std::uint32_t padR1 = 0x60u;
-inline constexpr std::uint32_t padLeft = 0x80u;
-inline constexpr std::uint32_t padRight = 0x90u;
-inline constexpr std::uint32_t padUp = 0xA0u;
-inline constexpr std::uint32_t padDown = 0xB0u;
-inline constexpr std::uint32_t padStickY = 0x168u;
+inline constexpr std::uint32_t padR2 = 0x70u;
+
+// Zip start on a wall, then the flight, which leaves the wall past its frame 0xC, and its loop.
+inline constexpr std::uint16_t animWallZip = 0x104u;
+inline constexpr std::uint16_t animZipFlight = 0x10Eu;
+inline constexpr std::uint16_t animZipFlightLoop = 0x10Fu;
+inline constexpr std::int16_t zipLaunchFrame = 0xC;
+
+inline constexpr std::uint32_t markerNone = 0x202080u;
+inline constexpr std::uint32_t markerInReach = 0x208020u;
 
 // The collision ray: start +0, end +0xC, hit distance +0x40 (world units), hit record +0x68,
 // point +0x6C, normal halfwords +0x78, surface +0x80 whose flag halfword +0xE bit 2 refuses a zip.
@@ -40,21 +44,25 @@ inline constexpr std::uint32_t raySurface = 0x80u;
 inline constexpr std::uint32_t surfaceFlags = 0xEu;
 inline constexpr std::uint16_t surfaceNoZip = 0x4u;
 
+// Player_zipLine's reach, and the length of the targeting mode's ray.
 inline constexpr std::int32_t zipReach = 0xC00;
+inline constexpr std::int32_t aimReach = 0x1000;
+// Zip_validate: nearer than this is no zip, and a point this near the player's own surface is on
+// it.
+inline constexpr std::int32_t shortestHit = 0x10;
+inline constexpr std::int32_t ownSurfaceDepth = 0x40;
+// The zip arrival test's wall band of the normal's y.
 inline constexpr std::int32_t wallNormalYMin = -0xA28;
 inline constexpr std::int32_t wallNormalYMax = 0xD48;
-// Player_update's wall crawl speed factor (0x1A against 0x28 on the ground).
-inline constexpr std::int32_t crawlSpeed = 0x1A;
-// Object_partPosition's part for the web hand.
-inline constexpr std::uint32_t handPart = 2u;
 } // namespace web_zip
 
-// The web zip mod for both titles: R1 while crawling a wall fires a web line up the wall, and the
-// crawl is carried along it at several times its own speed through Body_move, so its surface
-// probes stop it at a ledge, a ceiling or a surface it may not cross, and climb it over the top.
+// The web zip mod for both titles, over the game's own zip state: R2 on a wall zips up it, and R1
+// in the targeting mode zips to the aimed surface. The game stops, fires the line, flies and lands
+// him; the mod names the target and, for a target on the wall he is on (which the game refuses),
+// keeps the flight off the surface.
 class WebZip {
 public:
-  // Where a title keeps the code, the player record's words and the line's setup.
+  // Where a title keeps the code and the player record's words.
   struct Layout {
     const char *title;
     psx::config::Var<long> *setting;
@@ -62,46 +70,49 @@ public:
     std::uint32_t demoPlayback;
     std::uint32_t playerList;
 
-    // Player_update(player), Player_readStick(player), Body_move(body); Ray_begin(ray),
-    // Ray_cast(ray, 1); Heap_allocZeroed(size), WebLine_init(line), Web_fire(player, 0, cost,
-    // &anchor, 1, &normal), WebLine_aim(line, &hand, &anchor, 0, 0, 0), WebLine_release(line),
-    // Object_partPosition(&out, record, part).
+    // Player_update(player); Ray_begin(ray), Ray_cast(ray, 1); Zip_validate(player, ray, reach),
+    // Swing_validate(player, ray); the R2 tries for a swing and for a zip ahead (player);
+    // Anim_set(player, animation, frame, -1).
     std::uint32_t playerUpdate;
-    std::uint32_t playerReadStick;
-    std::uint32_t bodyMove;
     std::uint32_t rayBegin;
     std::uint32_t rayCast;
-    std::uint32_t heapAllocZeroed;
-    std::uint32_t webLineInit;
-    std::uint32_t webFire;
-    std::uint32_t webLineAim;
-    std::uint32_t webLineRelease;
-    std::uint32_t objectPartPosition;
+    std::uint32_t zipValidate;
+    std::uint32_t swingValidate;
+    std::uint32_t swingTry;
+    std::uint32_t zipAheadTry;
+    std::uint32_t animSet;
 
-    // The player record: position, velocity, the surface normal halfwords, the wall frame and
-    // on-wall words, the line kind byte, the pad record pointer, Web_fire's firing word, the state
-    // word, Player_lockControl's countdown and the line pointer. Player_zipLine refuses while a
-    // blocker is set, and first clears zipClear (0: nothing).
+    // The player record: position, velocity, the surface normal halfwords, animation and its
+    // frame, the wall frame and on-wall words, the body radius, the pad record pointer, the state
+    // word, Player_lockControl's countdown and the line pointer.
     std::uint32_t position;
     std::uint32_t velocity;
     std::uint32_t surfaceNormal;
+    std::uint32_t animationFrame;
+    std::uint32_t animation;
     std::uint32_t wallFrame;
     std::uint32_t onWall;
-    std::uint32_t webKind;
+    std::uint32_t bodyRadius;
     std::uint32_t padRecord;
-    std::uint32_t webFiring;
     std::uint32_t state;
     std::uint32_t controlLock;
     std::uint32_t webLine;
+    // Player_zipLine refuses while one is set; the first is the targeting mode's.
     std::array<std::uint32_t, 3> zipBlockers;
-    std::uint32_t zipClear;
 
-    // The line Player_zipLine allocates: its size, the player word it copies into it (0: none),
-    // then the halfwords it clears (0: none).
-    std::uint32_t lineBytes;
-    std::uint32_t lineTintFrom;
-    std::uint32_t lineTintTo;
-    std::array<std::uint32_t, 2> lineClears;
+    // The zip state's words: the target point and its normal (three words each), where the zip
+    // started, whether it was aimed, and the turn word its callers clear.
+    std::uint32_t zipTarget;
+    std::uint32_t zipNormal;
+    std::uint32_t zipFrom;
+    std::uint32_t zipAimed;
+    std::uint32_t zipTurn;
+
+    // The targeting mode: its request word, what refuses a request (the view moving in or out, a
+    // web object), and the marker's colour.
+    std::uint32_t aimRequest;
+    std::array<std::uint32_t, 3> aimBlockers;
+    std::uint32_t aimMarker;
 
     // Ray_begin's writes end here.
     std::uint32_t rayBytes;
@@ -138,33 +149,50 @@ private:
     Vec normal;
   };
 
+  // A zip along the wall he is on: the landing point on the wall and its normal, and the point
+  // off the wall the flight steers for.
+  struct AlongWall {
+    Vec land;
+    Vec landNormal;
+    Vec normal;
+    Vec steer;
+    // Where he was a frame ago in the flight.
+    Vec before;
+    std::int32_t remaining = 0;
+    std::uint32_t frames = 0;
+    std::uint32_t stalled = 0;
+  };
+
   static WebZip &of(Core &core);
   static void updateOverride(Core *core);
-  static void readStickOverride(Core *core);
-  static void moveOverride(Core *core);
+  static void zipValidateOverride(Core *core);
+  static void swingValidateOverride(Core *core);
 
+  bool enabled(Core &core) const;
+  void beforeUpdate(Core &core, std::uint32_t player);
   void afterUpdate(Core &core, std::uint32_t player);
-  bool start(Core &core, std::uint32_t player);
-  void fireLine(Core &core, std::uint32_t player, std::uint32_t frame, const Vec &normal);
-  void carry(Core &core, std::uint32_t player);
-  void finish(Core &core, std::uint32_t player, const char *reason);
-  void aimLine(Core &core, std::uint32_t player, std::uint32_t frame);
+  bool aimedInReach(Core &core, std::uint32_t player, const RayHit &hit) const;
+  void startUp(Core &core, std::uint32_t player);
+  bool gameTakesR2(Core &core, std::uint32_t player) const;
+  std::optional<AlongWall>
+  planAlong(Core &core, std::uint32_t player, const Vec &land, const Vec &landNormal) const;
+  void steer(Core &core, std::uint32_t player);
+  void writeTarget(Core &core, std::uint32_t player, const Vec &point, const Vec &normal) const;
   RayHit cast(Core &core, std::uint32_t frame, const Vec &from, const Vec &to) const;
+  static RayHit readHit(Core &core, std::uint32_t ray);
   static Vec readVec(Core &core, std::uint32_t address);
+  static Vec readNormal(Core &core, std::uint32_t address);
   static void writeVec(Core &core, std::uint32_t address, const Vec &v);
 
   const Layout &layout_;
-  bool active_ = false;
   bool r1Before_ = false;
-  std::uint32_t player_ = 0;
-  std::uint32_t line_ = 0;
-  Vec start_;
-  Vec tangent_;
-  Vec anchor_;
-  std::int32_t reach_ = 0;
-  std::int32_t travelled_ = 0;
-  std::uint32_t frames_ = 0;
-  std::uint32_t stalled_ = 0;
+  bool r2Before_ = false;
+  bool r2Pressed_ = false;
+  // R1 asked for the aimed zip in the Player_update now running.
+  bool aimedZip_ = false;
+  // The targeting mode's ray in that update met a surface R1 reaches.
+  bool aimInReach_ = false;
+  std::optional<AlongWall> along_;
 };
 
 } // namespace spider

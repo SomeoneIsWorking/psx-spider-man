@@ -1,6 +1,7 @@
 #pragma once
 
 #include "game_runtime.h"
+#include "render/hud_edges.h"
 #include "runtime/web_zip.h"
 #include "spiderman1/draw_replay.h"
 #include "spiderman1/stream_driver.h"
@@ -10,11 +11,16 @@ class Core;
 namespace spider::spider1 {
 
 // What one Core of Spider-Man owns outside guest RAM, created with its Game.
-class Session final : public psx::game::TitleSessionState, public WebZip::Owner {
+class Session final : public psx::game::TitleSessionState,
+                      public WebZip::Owner,
+                      public render::HudEdges::Owner {
 public:
   explicit Session(Core &core);
   WebZip &webZip() override {
     return webZip_;
+  }
+  render::HudEdges &hudEdges() override {
+    return hudEdges_;
   }
 
   StreamDriver stream;
@@ -22,6 +28,7 @@ public:
 
 private:
   WebZip webZip_;
+  render::HudEdges hudEdges_;
 };
 
 // The session of the Game `core` belongs to; aborts when it has none or another title's.

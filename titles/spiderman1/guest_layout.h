@@ -110,33 +110,34 @@ inline constexpr WebZip::Layout webZipLayout{
     .demoPlayback = demoPlayback,
     .playerList = 0x800B5268u,
     .playerUpdate = 0x8003EC34u,
-    .playerReadStick = 0x8004AB30u,
-    .bodyMove = 0x800368D4u,
     .rayBegin = 0x80072CF4u,
     .rayCast = 0x80075310u,
-    .heapAllocZeroed = 0x80058CE4u,
-    .webLineInit = 0x800217A8u,
-    .webFire = 0x80052B20u,
-    .webLineAim = 0x800218E0u,
-    .webLineRelease = 0x80021B88u,
-    .objectPartPosition = 0x80073E18u,
+    .zipValidate = 0x8004FB2Cu,
+    .swingValidate = 0x8004FC60u,
+    .swingTry = 0x8004E370u,
+    .zipAheadTry = 0x8004E01Cu,
+    .animSet = 0x8005633Cu,
     .position = 0x4u,
     .velocity = 0x60u,
     .surfaceNormal = 0xA4u,
+    .animationFrame = 0x124u,
+    .animation = 0x126u,
     .wallFrame = 0x8F8u,
     .onWall = 0xBC4u,
-    .webKind = 0x918u,
+    .bodyRadius = 0xFCCu,
     .padRecord = 0xF28u,
-    .webFiring = 0xF2Cu,
     .state = 0xF3Cu,
     .controlLock = 0xF38u,
     .webLine = 0xF8Cu,
     .zipBlockers = {0x900u, 0xF68u, 0x548u},
-    .zipClear = 0u,
-    .lineBytes = 0x138u,
-    .lineTintFrom = 0x5ECu,
-    .lineTintTo = 0xF4u,
-    .lineClears = {0xFEu, 0u},
+    .zipTarget = 0xEDCu,
+    .zipNormal = 0xEBCu,
+    .zipFrom = 0x55Cu,
+    .zipAimed = 0x90Cu,
+    .zipTurn = 0xF14u,
+    .aimRequest = 0x544u,
+    .aimBlockers = {0xDD0u, 0xE00u, 0xF84u},
+    .aimMarker = 0xF04u,
     .rayBytes = 0x90u,
 };
 
@@ -152,6 +153,8 @@ inline constexpr uint32_t gpuStatusWord = 0x800B0FA0u;
 
 // Field-callback registration entry.
 inline constexpr uint32_t vsyncCallbackRegistration = 0x8008B8CCu;
+// The one callback the game registers, at boot; it alone counts fieldCounter.
+inline constexpr uint32_t fieldCallback = 0x8005E510u;
 // Stock GPU DMA timeout arm; answered from the title field counter instead of guest libetc.
 inline constexpr uint32_t gpuDmaTimeoutStart = 0x80083C60u;
 inline constexpr uint32_t gpuDmaTimeoutDeadline = 0x800B0F64u;

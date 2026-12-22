@@ -5,13 +5,16 @@ PlayStation discs. One program holds both and asks which one to play.
 
 ## What the port adds
 
-- **Widescreen.** The view is wider and shows more of the level. Nothing is stretched. Both games.
+- **Widescreen.** The view is wider and shows more of the level. Nothing is stretched, and the health bar, web count and
+  compass sit at the edges of the picture. Both games.
 - **60 fps in Spider-Man.** The original runs at 30; the frames in between are drawn from the game's own movement.
   Enter Electro still runs at its original rate.
 - **Sharper picture.** 3D is drawn at up to 8 times the original resolution.
 - **Autosave and Continue.** Where the originals stop between levels to ask about saving, the games save by
   themselves. The title menu starts with Continue.
-- **Web zip up walls**, an option for R1.
+- **More web zips.** On a wall, R2 zips up it. While you aim with L1, R1 zips to the point you aim at. Both are one option
+  you can turn off.
+- **Saves without a memory card.** The menus talk about saved games, and nothing asks you to insert or format a card.
 
 ## What you need
 
@@ -22,8 +25,7 @@ A disc image of each game you want to play; one is enough to start. No game file
 | Spider-Man | USA | `SLUS_008.75` |
 | Spider-Man 2: Enter Electro | USA | `SLUS_013.78` |
 
-Other regions and revisions are refused. The current release reads `.chd` images only. The next one also reads
-`.bin`/`.cue`.
+Other regions and revisions are refused. The image can be a `.chd` or a `.bin`/`.cue` pair.
 
 ## Play
 
@@ -34,8 +36,6 @@ Other regions and revisions are refused. The current release reads `.chd` images
    | Windows 10 or 11, 64-bit | `-windows-x86_64.zip`: unpack it and open the `.exe` |
    | Linux, 64-bit, Steam Deck included | `.AppImage`: make it executable and open it |
    | macOS 13.3 or later | `-macos-x86_64.zip`: unpack it and open the app; macOS asks you to allow it the first time |
-
-   The files of this release still carry the older name, Classic Collection.
 
 2. The first screen asks for your disc image. Choose it once; the program remembers it.
 
@@ -53,13 +53,10 @@ above; F11 switches full screen.
 
 ## Known problems
 
-In v0.2.1, the current release:
+In v0.3.0:
 
 - Nobody has confirmed a full playthrough of this version yet, so something later in the game may still break. This is
   true of both games.
-- Voice clips that belong to other scenes can play after a music or voice track ends.
-- On a wall, the web zip option takes R1 away from the game's own zip to the ceiling. Turn it off if you miss that
-  move.
 - Spider-Man can drop frames.
 - The macOS version has not been tried on a real Mac.
 

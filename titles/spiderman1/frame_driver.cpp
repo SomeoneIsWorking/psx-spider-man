@@ -247,6 +247,11 @@ void FrameDriver::waitFields(Core *core) {
 void FrameDriver::deliverField(Core &core) {
   core.mem_w32(libetcVblankCountAddress, core.mem_r32(libetcVblankCountAddress) + 1u);
   game_.spu_audio.frame();
+  // A save state loaded before the boot registered it: a counted field shows it was registered
+  // there.
+  if (vsyncCallback_ == 0 && core.mem_r32(fieldCounter) != 0u) {
+    vsyncCallback_ = fieldCallback;
+  }
   if (vsyncCallback_ != 0) {
     const R3000 saved = static_cast<const R3000 &>(core);
     if (!psx::cpu::dispatchGuestOrPropagate(core, vsyncCallback_, "vsync-callback")) {

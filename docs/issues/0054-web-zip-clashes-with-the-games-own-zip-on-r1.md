@@ -1,7 +1,7 @@
 ---
 id: 54
 title: The wall web zip clashes with the game's own R1 zip and lacks its stop and animation
-status: open
+status: resolved
 symptom: on a wall, R1 does the mod's zip up the wall where the game's zip up to the ceiling is expected; the wall zip slides Spider-Man along with no stop or animation
 state_items: S023
 tags: spiderman1,spiderman2,web-zip,controls
@@ -27,3 +27,9 @@ Settled 2026-12-22 in talk with the user, who offered R1 held or R2 for the wall
 - R2 off walls stays the game's swing. The aimed zip is L1 and R1 (0055).
 
 This replaces the first idea of a tap and a hold on R1, which would have delayed the game's own zip on every press.
+
+## Built
+`spider::WebZip` starts the game's own zip state up the wall on R2 and leaves R1 alone (decomp `docs/notes/web-zip.md`).
+Seen in hidden runs from saved states, 2026-12-22: he stops, plays the start animation 0x104 and the flight 0x10E, flies
+115 units per frame and lands clinging, with no overshoot. Spider-Man 1: 1680 units up the tall wall. Enter Electro: 1184
+units. In the report's own state R1 again zips off the wall to the wall facing it.
