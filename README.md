@@ -61,7 +61,7 @@ In v0.2.1, the current release:
 - On a wall, the web zip option takes R1 away from the game's own zip to the ceiling. Turn it off if you miss that
   move.
 - Spider-Man can drop frames.
-- The macOS version has not been tried on a real Mac by us.
+- The macOS version has not been tried on a real Mac.
 
 Press B in the game to save a report of what went wrong, or [open an
 issue](https://github.com/SomeoneIsWorking/psx-spider-man/issues).
