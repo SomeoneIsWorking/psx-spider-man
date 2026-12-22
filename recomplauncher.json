@@ -35,8 +35,8 @@
   ],
   "start": {
     "program": [
-      "Spider-Man_Revamped_Collection.exe",
-      "Spider-Man_Revamped_Collection.app",
+      "Spider-Man_Revamped_Collection.exe", "Spider-Man_Classic_Collection.exe",
+      "Spider-Man_Revamped_Collection.app", "Spider-Man_Classic_Collection.app",
       "AppRun"
     ],
     "env": {

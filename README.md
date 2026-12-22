@@ -1,94 +1,80 @@
-# Spider-Man PSX — both Neversoft games
+# Spider-Man Revamped Collection
 
-A work-in-progress native PC port of *Spider-Man* and *Spider-Man 2: Enter Electro*. The target
-architecture combines title-owned native subsystems with psxport's per-`Core` interpreter
-(`GuestExecutor`) for all remaining MIPS instructions read from the player's authenticated game files.
+Play Neversoft's *Spider-Man* and Vicarious Visions' *Spider-Man 2: Enter Electro* on your PC, from your own
+PlayStation discs. One program holds both and asks which one to play.
 
-No disc image, executable, or game asset is included. Supply a legally obtained USA disc image.
+## What the port adds
 
-## Titles
+- **Widescreen.** The view is wider and shows more of the level. Nothing is stretched. Both games.
+- **60 fps in Spider-Man.** The original runs at 30; the frames in between are drawn from the game's own movement.
+  Enter Electro still runs at its original rate.
+- **Sharper picture.** 3D is drawn at up to 8 times the original resolution.
+- **Autosave and Continue.** Where the originals stop between levels to ask about saving, the games save by
+  themselves. The title menu starts with Continue.
+- **Web zip up walls**, an option for R1.
 
-| Title | Executable identity | Current evidence |
-| --- | --- | --- |
-| Spider-Man | `SLUS_008.75` | The product, on the recompiler before the interpreter replaced it, resumed and presented the first authenticated STR movie field. Both complete intro movies, `dem1`, and interactive gameplay remain unverified in this product; see the [current-state ledger](docs/project-state.md). |
-| Spider-Man 2: Enter Electro | `SLUS_013.78` | Boots from the retail crt0 under its frame driver and presents the Marvel logo; the intro STR stream then never fills (`EE-04` in [the RE frontier](external/spider-man-decomp/docs/re-frontier.md)). Gameplay is unreached. |
+## What you need
 
-The serial, PS-X EXE header, size, and SHA-256 jointly select a title. Names are labels, never
-selectors, and no title may borrow another title's addresses or behavior.
+A disc image of each game you want to play; one is enough to start. No game files come with the download.
 
-## Migration status
+| Game | Version | Disc |
+|---|---|---|
+| Spider-Man | USA | `SLUS_008.75` |
+| Spider-Man 2: Enter Electro | USA | `SLUS_013.78` |
 
-The former product emitted guest code as C at provisioning time and compiled a per-title generated
-corpus. That architecture is removed. The generator, corpora, emission-only seeds, static
-dispatcher/tests, and old build/provisioning path are absent. The only product target accepts the
-authenticated executable and enters psxport's runtime guest-execution boundary.
+Other regions and revisions are refused. The current release reads `.chd` images only. The next one also reads
+`.bin`/`.cue`.
 
-The first implementation discriminator is deliberately narrow: execute the authenticated Spider-Man
-image on the interpreter, preserve the current native owners, reach `dem1`, and replace the generated
-movie-fiber derivative with resumable runtime guest execution at the three binary-proven STR field
-boundaries. This demonstrates that real title code is running dynamically.
+## Play
 
-A bounded representative interactive gameplay milestone must also prove:
+1. Download the file for your system from the [latest release](https://github.com/SomeoneIsWorking/psx-spider-man/releases/latest):
 
-- nonzero executed guest blocks in the executor ledger and no engine selector;
-- a native override and an override-bypassing original guest call through the shipping dispatcher;
-- positive and controlled-negative invalidation for executable module changes;
-- timing, memory, interrupts, and relevant device state against an independent oracle; and
-- the declared correctness and frame-time budget on every released host architecture.
+   | System | File |
+   |---|---|
+   | Windows 10 or 11, 64-bit | `-windows-x86_64.zip`: unpack it and open the `.exe` |
+   | Linux, 64-bit, Steam Deck included | `.AppImage`: make it executable and open it |
+   | macOS 13.3 or later | `-macos-x86_64.zip`: unpack it and open the app; macOS asks you to allow it the first time |
 
-The removed pipeline cannot return as a compatibility mode while this work is incomplete.
+   The files of this release still carry the older name, Classic Collection.
 
-`external/psxport` is the workspace's LIVE PSXPort checkout (psxport's `tools/psxport_fetch.py`, run from psxport `main`
-by `run.sh` and CI, links it, or clones psxport `main` where there is none); there is no consumer pin to keep in step.
+2. The first screen asks for your disc image. Choose it once; the program remembers it.
 
-## Intended player experience
+   It needs a graphics card with Vulkan support.
 
-`./run.sh` enters the frozen `uv` environment, selects and authenticates the disc, provisions only
-the PS-X EXE, builds the native/interpreter product without offline guest-code emission, and launches the
-selected title. For Spider-Man 1 that is the provisioned executable, booted directly because the catalog has one title; `spiderman_port <executable>` runs another serial-identified executable. A real authenticated run presented the first movie field on the
-recompiler; complete movies, `dem1`, and gameplay remain unverified on the interpreter.
+Play with a controller or the keyboard. Esc opens the port's own menu, with the picture settings and the options
+above; F11 switches full screen.
 
-Hosted CI is configured to build the real asset-free Linux x86-64 product. Windows, macOS, Apple Silicon, and Android jobs
-remain absent because those hosts are not yet qualified;
-policy-only jobs do not stand in for those missing platform boundaries.
-There are no unit tests or gates. The local and hosted build is `CC=clang CXX=clang++ uv run --frozen
-python external/psxport/tools/port/consumer_build.py --build build/agent --target spiderman_port`.
+| PlayStation button | Key |
+|---|---|
+| D-pad | Arrow keys or W A S D |
+| Cross, Circle, Square, Triangle | K, L, J, I |
+| L1, R1, L2, R2 | Q, E, 1, 3 |
+| Start, Select | Enter, Right Shift or Tab |
 
-Player builds will accept GCC, Clang, and AppleClang. Maintainer C++ verification uses Clang together
-with the tracked `clang-format` and `clang-tidy` policy. Missing native dependencies must be refused
-with an exact platform package command rather than installed automatically. Ghidra and other RE tools
-are never player prerequisites.
+## Known problems
 
-## Architecture
+In v0.2.1, the current release:
 
-```text
-authenticated executable/module bytes
-              |
-              v
-   psxport per-Core interpreter (GuestExecutor)
-      | guest memory  | invalidation |
-      +---------------+--------------+
-                      |
-       image-aware title dispatch
-          |                    |
-    native override      original guest body
-                          on the interpreter
-```
+- Nobody has confirmed a full playthrough of this version yet, so something later in the game may still break. This is
+  true of both games.
+- Voice clips that belong to other scenes can play after a music or voice track ends.
+- On a wall, the web zip option takes R1 away from the game's own zip to the ceiling. Turn it off if you miss that
+  move.
+- Spider-Man can drop frames.
+- The macOS version has not been tried on a real Mac by us.
 
-`game/` holds address-free lineage mechanism and cohesive Spider-Man native owners.
-`titles/<title>/` owns title identity, addresses, execution policy, and title-local behavior.
-`external/psxport/` is the shared framework checkout. Static analysis metadata may remain reviewable;
-generated executable guest bodies are not part of the target architecture.
+Press B in the game to save a report of what went wrong, or [open an
+issue](https://github.com/SomeoneIsWorking/psx-spider-man/issues).
 
-See [`docs/project-goals.md`](docs/project-goals.md) for durable outcomes,
-[`docs/project-state.md`](docs/project-state.md) for factual coverage,
-[`docs/codemap.md`](docs/codemap.md) for ownership,
-[`docs/migration.md`](docs/migration.md) for the product-execution plan and preserved binary facts,
-and [`docs/issues/`](docs/issues) for open bugs and missing capabilities.
+## For developers
+
+The port is C++ on [psxport](https://github.com/SomeoneIsWorking/psxport). [docs/development.md](docs/development.md)
+says how to build it, how it works and where everything is.
 
 ## Legal
 
-The framework's vendored beetle-psx backend is GPL-2.0. Spider-Man names and assets belong to their
-respective rights holders. This project is not affiliated with or endorsed by them.
+The code's licence is in [LICENSE](LICENSE).
+
+This is a fan project, not affiliated with or endorsed by the owners of the games, who hold all rights to them.
 
 Built with AI assistance (Claude and other LLMs).
