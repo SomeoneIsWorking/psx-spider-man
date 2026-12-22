@@ -24,6 +24,8 @@ constexpr int kStoredHeight = 240;
 // The last two columns hold the next row's first pixels and the last row is noise.
 constexpr int kWidth = 510;
 constexpr int kHeight = 239;
+// 512 pixels across a 4:3 screen of 240 lines.
+constexpr double kPixelAspect = 320.0 / 512.0;
 
 constexpr int kSpriteWidth = 256;
 // GP0 texpage: 16-bit texels, the page's x in 64-halfword steps.
@@ -99,6 +101,7 @@ std::optional<psx::present::ArtScene> titlePainting(psx::cd::Disc &disc) {
                              .height = kHeight,
                              .texPage = static_cast<std::uint16_t>(kDirectColourPage | page)});
   }
+  scene.pixelAspect = kPixelAspect;
   return scene;
 }
 
