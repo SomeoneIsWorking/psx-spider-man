@@ -3,6 +3,11 @@
 Play Neversoft's *Spider-Man* and Vicarious Visions' *Spider-Man 2: Enter Electro* on your PC, from your own
 PlayStation discs. One program holds both and asks which one to play.
 
+| Spider-Man | Spider-Man 2: Enter Electro |
+|---|---|
+| ![Spider-Man swinging over a rooftop at 16:9](docs/media/spider-man-swing.jpg) | ![Beast and Spider-Man on a roof at 16:9](docs/media/enter-electro-beast.jpg) |
+| ![Spider-Man climbing a radio mast at 16:9](docs/media/spider-man-tower.jpg) | ![Spider-Man crouching on a roof at 16:9](docs/media/enter-electro-roof.jpg) |
+
 ## What the port adds
 
 - **Widescreen.** The view is wider and shows more of the level. Nothing is stretched, and the health bar, web count and
