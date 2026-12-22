@@ -6,37 +6,83 @@
   "inputs": [
     {
       "id": "spiderman1",
-      "label": "Your Spider-Man disc (.chd)",
-      "help": "A .chd image of the original PlayStation disc of Spider-Man.",
+      "label": "Your Spider-Man disc (.chd, .cue or .bin)",
+      "help": "An image of the original PlayStation disc of Spider-Man, USA (SLUS-00875). For a .cue, keep its .bin beside it.",
       "formats": [
         {
           "type": "file",
           "extensions": [
-            "chd"
+            "chd",
+            "cue",
+            "bin"
           ]
         }
       ],
-      "optional": true
+      "check": {
+        "ids": [
+          "SLUS-00875"
+        ]
+      }
     },
     {
       "id": "spiderman2",
-      "label": "Your Spider-Man 2: Enter Electro disc (.chd)",
-      "help": "A .chd image of the original PlayStation disc of Spider-Man 2: Enter Electro.",
+      "label": "Your Spider-Man 2: Enter Electro disc (.chd, .cue or .bin)",
+      "help": "An image of the original PlayStation disc of Spider-Man 2: Enter Electro, USA (SLUS-01378). For a .cue, keep its .bin beside it.",
       "formats": [
         {
           "type": "file",
           "extensions": [
-            "chd"
+            "chd",
+            "cue",
+            "bin"
           ]
         }
       ],
-      "optional": true
+      "check": {
+        "ids": [
+          "SLUS-01378"
+        ]
+      }
+    }
+  ],
+  "games": [
+    {
+      "id": "spiderman1",
+      "name": "Spider-Man",
+      "console": "ps1",
+      "args": [
+        "{input:spiderman1}"
+      ],
+      "inputs": [
+        "spiderman1"
+      ],
+      "saves": [
+        "{data}/spiderman1/card.mcr",
+        "{data}/spiderman1/*.sav"
+      ]
+    },
+    {
+      "id": "spiderman2",
+      "name": "Spider-Man 2: Enter Electro",
+      "console": "ps1",
+      "args": [
+        "{input:spiderman2}"
+      ],
+      "inputs": [
+        "spiderman2"
+      ],
+      "saves": [
+        "{data}/spiderman2/card.mcr",
+        "{data}/spiderman2/*.sav"
+      ]
     }
   ],
   "start": {
     "program": [
-      "Spider-Man_Revamped_Collection.exe", "Spider-Man_Classic_Collection.exe",
-      "Spider-Man_Revamped_Collection.app", "Spider-Man_Classic_Collection.app",
+      "Spider-Man_Revamped_Collection.exe",
+      "Spider-Man_Classic_Collection.exe",
+      "Spider-Man_Revamped_Collection.app",
+      "Spider-Man_Classic_Collection.app",
       "AppRun"
     ],
     "env": {
