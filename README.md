@@ -25,12 +25,13 @@ PlayStation discs. One program holds both and asks which one to play.
 
 A disc image of each game you want to play; one is enough to start. No game files come with the download.
 
-| Game | Version | Disc |
-|---|---|---|
-| Spider-Man | USA | `SLUS_008.75` |
-| Spider-Man 2: Enter Electro | USA | `SLUS_013.78` |
+| Game | Version | Disc | CRC32 |
+|---|---|---|---|
+| Spider-Man | USA | `SLUS_008.75` | `BF1C7EFF` |
+| Spider-Man 2: Enter Electro | USA | `SLUS_013.78` | `CBEE4C23` |
 
-Other regions and revisions are refused. The image can be a `.chd` or a `.bin`/`.cue` pair.
+Other regions and revisions are refused. The image can be a `.chd` or a `.bin`/`.cue`. The CRC32 is that of the disc's
+raw data track, the `.bin` file; a `.chd` file has a different one.
 
 ## Play
 

@@ -26,6 +26,7 @@ constexpr std::array<psx::host::TitleIdentity, 2> kTitles{{
         .stackOffset = SPIDER1_TITLE_HEADER_STACK_OFFSET,
         .discEnvVar = SPIDER1_TITLE_DISC_ENV,
         .discExecutablePath = SPIDER1_TITLE_DISC_EXECUTABLE,
+        .discCrc32 = "BF1C7EFF",
     },
     {
         .displayName = SPIDER2_TITLE_LABEL,
@@ -41,6 +42,7 @@ constexpr std::array<psx::host::TitleIdentity, 2> kTitles{{
         .stackOffset = SPIDER2_TITLE_HEADER_STACK_OFFSET,
         .discEnvVar = SPIDER2_TITLE_DISC_ENV,
         .discExecutablePath = SPIDER2_TITLE_DISC_EXECUTABLE,
+        .discCrc32 = "CBEE4C23",
     },
 }};
 
