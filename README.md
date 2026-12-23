@@ -63,7 +63,7 @@ In v0.3.0:
 - Nobody has confirmed a full playthrough of this version yet, so something later in the game may still break. This is
   true of both games.
 - Spider-Man can drop frames.
-- The macOS version has not been tried on a real Mac.
+- The macOS version starts on an Apple silicon Mac, but has not been played there.
 
 Press B in the game to save a report of what went wrong, or [open an
 issue](https://github.com/SomeoneIsWorking/psx-spider-man/issues).
