@@ -87,7 +87,11 @@ bool FrameDriver::serviceBoundary(Core &core, const psx::cpu::ExecutionResult &r
   }
   if (result.reason == psx::cpu::ExecutionExitReason::CooperativeYield &&
       LoadFloor::polled(core, result.guestPc)) {
-    deliverLoadField(core, core.r[31]);
+    if (LoadFloor::hidden(core)) {
+      deliverLoadField(core, core.r[31]);
+    } else {
+      deliverWaitField(core, core.r[31]);
+    }
     return true;
   }
   if (result.reason != psx::cpu::ExecutionExitReason::FrameBoundary || core.r[4] != 0) {

@@ -48,7 +48,7 @@ Frame loop: Spider-Man 1 owns its gameplay loop (`GameLoop_run`): the frame wait
 | pose parts | `titles/spiderman1/pose_parts.*` | An articulated pose's part count, read and part-by-part blend |
 | `spider1::StreamDriver` | `titles/spiderman1/stream_driver.*` | The `StGetNext` override: super-call, controller pump on a dry poll, the field that poll waited through |
 | `spider1::CdInitialization` | `titles/spiderman1/cd_initialization.*` | The retail `CdInit` body: four callback slots and the CD interrupt arm |
-| `spider1::LoadFloor` | `titles/spiderman1/load_floor.*` | The boot load floor: `Boot_init`'s 300-field `Pad_read` poll, one unpresented field per poll |
+| `spider1::LoadFloor` | `titles/spiderman1/load_floor.*` | The `Pad_read` poll loops with no wait of their own, one field per poll: `Boot_init`'s 300-field load floor (unpresented), the comic cover before a chapter and the marketing still (shown; issue 0062) |
 | `spider1::LoadCover` | `titles/spiderman1/load_cover.*` | Loading removal (`PSXPORT_SPIDER1_LOAD_REMOVAL`): the level-change cover's `Cover_hold` spin passes its fields with no guest work, and the freeze capture's fields, all unpresented; the boot floor is gated by it too |
 | `spider1::ScreenSkip` | `titles/spiderman1/screen_skip.*` | Start on a screen the player does not control: a movie ends through `Movie_play`'s last-frame flag |
 | `spider1::FieldClock` | `titles/spiderman1/field_clock.*` | The field count and the `VSync(0)` answer from the guest's own words |

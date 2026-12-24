@@ -32,3 +32,14 @@ the unrelated ones.
 The track at LBA 79439 is silent a few fields after it starts, at the title and at the level start, where the old build
 played on. That is the game's own doing: a store watch shows the title step and the player object's removal
 (0x80049BC0, `Music_stop`) set `Music_endSector` to the current sector.
+
+## Checked against the released files, 2026-12-24
+
+A player's report on v0.2.1 (launcher report 213231) names two faces of this defect: clips of later levels heard in earlier
+ones, and the title music running on in the main menu. Every XA sector played was compared with the clip table of the
+executable (starts at 0x80098044, lengths at 0x800980E4, 79 rows of 16 channels in the order of the disc):
+
+- v0.2.1: Start on the title runs `Music_stop` (0x80165570), the game sends Mute and Seek, and the title track plays on in the
+  menu, still running 32 s later. In `l1a3_t` (rows 3 and 4) a clip of row 5 is played.
+- v0.3.0 and main: the menu is silent, and each clip in `l1a2_t` and `l1a3_t` ends with the one sector the drive reads before
+  the game's Mute.
