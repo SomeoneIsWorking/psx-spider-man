@@ -2,6 +2,7 @@
 
 #include "game_runtime.h"
 #include "render/hud_edges.h"
+#include "render/prompt_icons.h"
 #include "runtime/web_zip.h"
 #include "spiderman1/draw_replay.h"
 #include "spiderman1/stream_driver.h"
@@ -25,6 +26,7 @@ public:
 
   StreamDriver stream;
   DrawReplay drawReplay;
+  render::PromptIcons promptIcons;
 
 private:
   WebZip webZip_;

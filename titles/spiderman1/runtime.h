@@ -30,12 +30,16 @@ public:
   bool interpolates() const override {
     return true;
   }
-  // The stage-boundary autosave (StageAutosave) keeps CardAutosave copies.
-  bool autosaves() const override {
-    return true;
-  }
   psx::present::ReplayFrame *replayFrame(Core &core) override;
   std::span<const psx::game::TitleIntSetting> titleIntSettings() const override;
+  psx::input::KeyLayout keyLayout() const override {
+    return spiderMan1Keys();
+  }
+  const psx::ui::MenuSkin *menuSkin() const override;
+  std::span<const psx::present::OutlineFont> outlineFonts(Core &core) const override;
+  const psx::present::OutlineGlyphs *outlineGlyphs(Core &core) const override;
+  // In play and on the pause menu; not in a movie, on a comic page or in the front end.
+  bool quickSaveReady(Core &core) const override;
   void reportRun(Core &core) const override;
 
 private:

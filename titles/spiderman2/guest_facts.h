@@ -1,7 +1,11 @@
 #pragma once
 
+#include "render/prompt_icons.h"
+#include "runtime/controls.h"
 #include "runtime/level_warp.h"
+#include "runtime/options_menu.h"
 #include "runtime/shell_overlay.h"
+#include "runtime/web_moves.h"
 #include "runtime/web_zip.h"
 #include "stock_pad_buffers.h"
 
@@ -104,5 +108,32 @@ inline constexpr WebZip::Layout webZipLayout{
     .aimMarker = 0xF68u,
     .rayBytes = 0x94u,
 };
+
+// Player_web 0x8005565C and the pad's button setup; RE: spider-man-decomp docs/notes/web-moves.md.
+inline constexpr WebMoves::Layout webMovesLayout{
+    .playerWeb = 0x8005565Cu,
+    .playerList = webZipLayout.playerList,
+    .demoPlayback = levelWarpLayout.demoPlayback,
+    .padRecord = webZipLayout.padRecord,
+    .stickDown = 0xFBDu,
+    .stickRight = 0xFBEu,
+    .webSeen = 0x930u,
+    .webFromRun = 0x934u,
+};
+inline constexpr ButtonSetup buttonSetup{.stock = 0x800B29B8u, .chosen = 0x800B2B08u};
+
+// The OPTIONS of the title menu and of the pause menu; RE: spider-man-decomp docs/notes/menus.md.
+inline constexpr OptionsMenu::Layout optionsMenuLayout{
+    .overlays = overlayList,
+    .shellOptionsPage = 0x6810u,
+    .idleFrames = 0x800C27B4u,
+    .menuAdd = 0x80018380u,
+    .menuIsChosen = 0x8001859Cu,
+    .menuRowBytes = 0x20u,
+    .pauseMenu = 0x800C18C8u,
+    .restartText = 0x800A3838u,
+    .optionsText = 0x800C1A7Cu,
+};
+inline constexpr render::PromptIcons::Layout promptIconsLayout{.textures = 0x800AFFE8u};
 
 } // namespace spider::enterelectro

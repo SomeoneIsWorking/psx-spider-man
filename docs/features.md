@@ -28,6 +28,9 @@ title's own rows name `titles/<title>/`.
 | hop | joins | owner |
 |---|---|---|
 | 1 | psxport F-INPUT.1 | `game/runtime/runtime.cpp:Runtime::deliverPad` — `StockPadBuffers` at each title's libpad receive buffers |
+| 2 | psxport F-INPUT.1 | `game/runtime/controls.cpp:spiderMan1Keys`, `enterElectroKeys`, `touchControls` — the keys, buttons and touch layout |
+| 3 | psxport F-INPUT.1 | `game/runtime/web_moves.cpp:WebMoves::playerWeb` — a web move by its own key at `Player_web` |
+| 4 | psxport F-INPUT.1 | `game/runtime/options_menu.cpp:OptionsMenu` — both OPTIONS rows open the port's menu |
 
 ## F-CD
 

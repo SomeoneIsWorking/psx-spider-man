@@ -36,6 +36,8 @@ public:
   LevelWarp &levelWarp() {
     return warp_;
   }
+  // Whether the player's own level runs: the gameplay loop came round last, and no demo plays.
+  [[nodiscard]] bool inPlay(Core &core) const;
 
 private:
   // A stop at a measured boundary, serviced as one display field; false means it is not one.
@@ -57,7 +59,8 @@ private:
   static void startGpuDmaTimeout(Core *core);
   static void waitFields(Core *core);
   void holdField(Core &core);
-  // Logs each change of the main mode or level name with the fields shown and passed unshown so far.
+  // Logs each change of the main mode or level name with the fields shown and passed unshown so
+  // far.
   void traceMode(Core &core);
 
   std::uint64_t displayedFields_ = 0;
@@ -75,6 +78,7 @@ private:
   // The pending wait ends a gameplay frame, which presents once; any other wait shows every field
   // it holds.
   bool frameWait_ = false;
+  bool inPlay_ = false;
   // Fields such a wait still holds, one per step.
   std::uint32_t heldFields_ = 0;
   // Start ended the held wait: its remaining fields pass unpresented.

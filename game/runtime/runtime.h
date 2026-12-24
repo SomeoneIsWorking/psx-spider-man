@@ -2,6 +2,9 @@
 
 #include "game_runtime.h"
 #include "guest_widescreen_projection.h"
+#include "runtime/controls.h"
+#include "runtime/options_menu.h"
+#include "runtime/sound_settings.h"
 #include "stock_dma_callbacks.h"
 #include "stock_pad_buffers.h"
 #include "stock_vsync.h"
@@ -24,17 +27,37 @@ public:
   bool analogPad() const override {
     return true;
   }
+  psx::input::TouchLayout touchLayout() const override {
+    return touchControls();
+  }
+  std::uint32_t touchButtonsShown(Core &core) const override;
+  // The stage-boundary autosave (StageAutosave) keeps CardAutosave copies.
+  bool autosaves() const override {
+    return true;
+  }
+  bool quickSaves() const override {
+    return true;
+  }
+  // The front end loads a quick save as well as a level does, but is not worth one.
+  bool quickLoadReady(Core &core) const override;
   // The title screen's painting.
   std::optional<psx::present::ArtScene> panelArt(psx::cd::Disc &disc) const override;
 
 protected:
   Runtime(const psx::hle::StockVSync &vsync,
           const psx::input::StockPadBuffers::Layout &pad,
+          const ButtonSetup &buttons,
+          const OptionsMenu::Layout &options,
+          const SoundSettings::Layout &sound,
           std::uint32_t dmaCallbackTable);
 
 private:
   psx::hle::StockVSync vsync_;
   psx::input::StockPadBuffers pad_;
+  ButtonSetup buttons_;
+  const OptionsMenu::Layout &optionsLayout_;
+  const SoundSettings::Layout &soundLayout_;
+  OptionsMenu options_;
   psx::hle::StockDmaCallbacks dmaCallbacks_;
   psx::present::GuestWidescreenProjection aspectPolicy_;
 };

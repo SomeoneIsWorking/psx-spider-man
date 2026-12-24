@@ -17,11 +17,15 @@ public:
   std::unique_ptr<psx::game::TitleSessionState> createSession(Game &game) override;
   std::unique_ptr<psx::game::FrameDriver> createFrameDriver(Game &game) override;
   std::span<const psx::game::TitleIntSetting> titleIntSettings() const override;
-  void reportRun(Core &core) const override;
-  // The stage-boundary autosave (StageAutosave) keeps CardAutosave copies.
-  bool autosaves() const override {
-    return true;
+  psx::input::KeyLayout keyLayout() const override {
+    return enterElectroKeys();
   }
+  const psx::ui::MenuSkin *menuSkin() const override;
+  std::span<const psx::present::OutlineFont> outlineFonts(Core &core) const override;
+  const psx::present::OutlineGlyphs *outlineGlyphs(Core &core) const override;
+  // In play and on the pause menu; not in a movie, on a comic page or in the front end.
+  bool quickSaveReady(Core &core) const override;
+  void reportRun(Core &core) const override;
   const psx::game::TitleDebugMenu &debugMenu() const override {
     return debugMenu_;
   }

@@ -11,6 +11,7 @@
 #include "spiderman1/load_floor.h"
 #include "spiderman1/platform_facts.h"
 #include "spiderman1/session.h"
+#include "spiderman1_menu_skin.h"
 
 namespace spider::spider1 {
 
@@ -21,7 +22,46 @@ namespace {
 psx::config::Var<bool> cvAutosave("PSXPORT_SPIDER1_AUTOSAVE", true, psx::config::kSaved);
 const psx::config::Registration kAutosaveRegistration{cvAutosave};
 const psx::config::Registration kWebZipRegistration{webZipSetting};
-const std::array<psx::game::TitleIntSetting, 1> kSettings{WebZip::setting(webZipSetting)};
+psx::config::Var<long> cvEffects("PSXPORT_SPIDER1_EFFECTS_VOLUME", 75, psx::config::kSaved);
+psx::config::Var<long> cvVoices("PSXPORT_SPIDER1_VOICE_VOLUME", 70, psx::config::kSaved);
+psx::config::Var<long> cvMovies("PSXPORT_SPIDER1_MOVIE_VOLUME", 50, psx::config::kSaved);
+psx::config::Var<long> cvSpeakers("PSXPORT_SPIDER1_MONO", 0, psx::config::kSaved);
+const psx::config::Registration kSoundRegistration{cvEffects, cvVoices, cvMovies, cvSpeakers};
+constexpr std::array kSpeakers{"Stereo", "Mono"};
+
+psx::game::TitleIntSetting level(const char *id, const char *label, psx::config::Var<long> &var) {
+  return {.id = id, .label = label, .unit = "%", .var = &var, .range = SoundSettings::kLevels};
+}
+
+const std::array kSettings{WebZip::setting(webZipSetting),
+                           level("effects_volume", "Music and effects", cvEffects),
+                           level("voice_volume", "Voices", cvVoices),
+                           level("movie_volume", "Movies", cvMovies),
+                           psx::game::TitleIntSetting{.id = "speakers",
+                                                      .label = "Speakers",
+                                                      .unit = "",
+                                                      .var = &cvSpeakers,
+                                                      .range = {.min = 0, .max = 1, .step = 1},
+                                                      .labels = kSpeakers}};
+
+// The MUSIC AND SOUND page's words, live and in the game record; RE: spider-man-decomp
+// docs/notes/menus.md.
+const std::array soundWords{
+    SoundSettings::Setting{.value = &cvEffects,
+                           .live = {0x800A5188u, 2u},
+                           .record = {0x800A571Cu, 4u},
+                           .most = 0x3FFFu},
+    SoundSettings::Setting{
+        .value = &cvVoices, .live = {0x800A518Au, 2u}, .record = {0x800A5724u, 4u}, .most = 0xFFu},
+    SoundSettings::Setting{
+        .value = &cvMovies, .live = {0x800A5186u, 2u}, .record = {0x800A5720u, 4u}, .most = 0x7Fu},
+    SoundSettings::Setting{.value = &cvSpeakers,
+                           .live = {0x800B5520u, 4u},
+                           .record = {0x800A5728u, 4u},
+                           .most = 1u,
+                           .level = false},
+};
+const SoundSettings::Layout soundLayout{.settings = soundWords, .applyRecord = 0x8006D1C0u};
 
 // RE: spider-man-decomp docs/notes/saving.md: "game over", then every text the title shows.
 constexpr TextTable textTable{.entries = 0x80097760u, .count = 279u};
@@ -120,6 +160,9 @@ Runtime::Runtime()
     : spider::Runtime(
           psx::hle::StockVSync({.entry = vsyncAddress, .queryCounter = libetcVblankCountAddress}),
           padBuffers,
+          buttonSetup,
+          optionsMenuLayout,
+          soundLayout,
           guestDmaCallbackTable),
       libgte_(libgteEntries), libcd_(libcdEntries, libcdWorkArea, 0) {}
 
@@ -137,6 +180,9 @@ void Runtime::registerOverrides(Game &game) {
   session(game.core).stream.install();
   LoadFloor::install(game.core);
   WebZip::install(game.core, webZipLayout);
+  WebMoves::install<webMovesLayout>(game.core);
+  OptionsMenu::install<optionsMenuLayout>(game.core);
+  SoundSettings::install<soundLayout>(game.core);
   render::ScreenWidening::install<screenLayout>(game.core);
   DrawReplay::registerOverrides(game.core);
   StageAutosave::registerOverrides<stageAutosave>(game.core);
@@ -156,6 +202,22 @@ psx::present::ReplayFrame *Runtime::replayFrame(Core &core) {
 
 std::span<const psx::game::TitleIntSetting> Runtime::titleIntSettings() const {
   return kSettings;
+}
+
+const psx::ui::MenuSkin *Runtime::menuSkin() const {
+  return &spiderman1_menu::skin;
+}
+
+std::span<const psx::present::OutlineFont> Runtime::outlineFonts(Core &core) const {
+  return session(core).promptIcons.fonts(core, promptIconsLayout);
+}
+
+const psx::present::OutlineGlyphs *Runtime::outlineGlyphs(Core &core) const {
+  return &session(core).promptIcons;
+}
+
+bool Runtime::quickSaveReady(Core &core) const {
+  return core.game->frameDriverAs<FrameDriver>().inPlay(core);
 }
 
 void Runtime::reportRun(Core &core) const {

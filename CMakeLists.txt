@@ -32,6 +32,10 @@ add_library(spider_shared STATIC
   game/runtime/shell_overlay.cpp
   game/runtime/save_wording.cpp
   game/runtime/stage_autosave.cpp
+  game/runtime/controls.cpp
+  game/runtime/options_menu.cpp
+  game/runtime/sound_settings.cpp
+  game/runtime/web_moves.cpp
   game/runtime/web_zip.cpp
   game/runtime/runtime.cpp
   game/runtime/title_painting.cpp
@@ -39,6 +43,7 @@ add_library(spider_shared STATIC
   game/render/hud_edges.cpp
   game/render/iris_wipe.cpp
   game/render/pause_screen.cpp
+  game/render/prompt_icons.cpp
   game/render/screen_window.cpp
   game/render/screen_cull.cpp
   game/render/face_writer.cpp
@@ -99,6 +104,28 @@ add_library(spiderman1_title OBJECT ${SPIDERMAN1_SOURCES})
 add_library(spiderman2_title OBJECT ${SPIDERMAN2_SOURCES})
 spider_configure_runtime_target(spiderman1_title)
 spider_configure_runtime_target(spiderman2_title)
+
+# Each game's options menu: the document, style and font they share, with the game's own backdrop and sound rows.
+function(spider_menu_skin game)
+  cmake_parse_arguments(PARSE_ARGV 1 MENU "MUSIC" "NAME" "")
+  set(art ${CMAKE_SOURCE_DIR}/assets/menu)
+  set(stage ${CMAKE_BINARY_DIR}/menu/${game})
+  set(MENU_EFFECTS "Music and effects")
+  set(MENU_EFFECTS_HELP "How loud the music and the sounds of a level are.")
+  if(MENU_MUSIC)
+    set(MENU_EFFECTS "Effects")
+    set(MENU_EFFECTS_HELP "How loud punches, webs and everything else are.")
+    set(MENU_MUSIC_ROW "<select-button adjust=\"title:music_volume\" help=\"How loud the music of a level is.\"><key>Music</key><value></value></select-button>")
+  endif()
+  configure_file(${art}/menu.rml.in ${stage}/menu.rml @ONLY)
+  foreach(file IN ITEMS menu.rcss ArchivoItalic.ttf Archivo-OFL.txt arrow_left.png arrow_right.png)
+    configure_file(${art}/${file} ${stage}/${file} COPYONLY)
+  endforeach()
+  configure_file(${art}/${game}.png ${stage}/backdrop.png COPYONLY)
+  psxport_add_menu_skin(${game}_title NAME ${game} DIR ${stage})
+endfunction()
+spider_menu_skin(spiderman1 NAME "Spider-Man")
+spider_menu_skin(spiderman2 NAME "Spider-Man 2: Enter Electro" MUSIC)
 
 psxport_add_product(spiderman_port
   CATALOG spider::createCatalog

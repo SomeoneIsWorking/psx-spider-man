@@ -29,7 +29,9 @@ void FrameDriver::spinFields(Core *core) {
     return;
   }
   psx::frame::Timing &timing = core->game->timing;
-  if (core->r[31] == gameLoopFrameWaitReturn) {
+  FrameDriver &driver = core->game->frameDriverAs<FrameDriver>();
+  driver.inPlay_ = core->r[31] == gameLoopFrameWaitReturn;
+  if (driver.inPlay_) {
     // The gameplay frame as one wait of two fields from the last frame's, or the edges its work
     // crossed and one more.
     timing.noteVSyncWait(gameLoopFieldsPerFrame);
@@ -93,6 +95,11 @@ void FrameDriver::stepFrame(Core &core, uint32_t frame) {
   } else {
     game_.pad.serviceFrame();
   }
+}
+
+bool FrameDriver::inPlay(Core &core) const {
+  return inPlay_ && core.mem_r32(levelWarpLayout.modeState) == 0u &&
+         core.mem_r32(levelWarpLayout.demoPlayback) == 0u;
 }
 
 uint64_t FrameDriver::presentedFrames() const {

@@ -127,6 +127,7 @@ void FrameDriver::serviceMovieVsync(Core &core) {
   // The retail STR player stopped at libetc VSync; deliver that field, resume at the return PC.
   const std::uint32_t returnPc = core.r[31];
   const std::uint32_t returnValue = FieldClock::vsyncReturnValue(core);
+  inPlay_ = false;
   deliverField(core);
   if (core.executionControl().pending()) {
     lucent::error("str",
@@ -237,6 +238,7 @@ void FrameDriver::waitFields(Core *core) {
   }
   const psx::frame::Timing &timing = core->game->timing;
   driver.frameWait_ = core->r[31] == gameLoopFrameWaitReturn;
+  driver.inPlay_ = driver.frameWait_;
   if (driver.frameWait_) {
     const std::uint32_t owed = driver.frameFields_ < gameLoopFieldsPerFrame
                                    ? gameLoopFieldsPerFrame - driver.frameFields_
@@ -288,6 +290,10 @@ void FrameDriver::captureVsyncCallback(Core *core) {
   }
   driver.vsyncCallback_ = core->r[4];
   core->r[2] = 0;
+}
+
+bool FrameDriver::inPlay(Core &core) const {
+  return inPlay_ && core.mem_r32(primaryModeState) == 0u && core.mem_r32(demoPlayback) == 0u;
 }
 
 void FrameDriver::initializeCd(Core *core) {

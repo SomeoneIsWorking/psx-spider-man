@@ -2,7 +2,10 @@
 
 #include "game_runtime.h"
 #include "render/hud_edges.h"
+#include "render/prompt_icons.h"
 #include "runtime/web_zip.h"
+
+class Core;
 
 namespace spider::enterelectro {
 
@@ -19,9 +22,14 @@ public:
     return hudEdges_;
   }
 
+  render::PromptIcons promptIcons;
+
 private:
   WebZip webZip_;
   render::HudEdges hudEdges_;
 };
+
+// The session of the Game `core` belongs to; aborts when it has none or another title's.
+Session &session(Core &core);
 
 } // namespace spider::enterelectro

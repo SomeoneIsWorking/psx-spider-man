@@ -1,8 +1,12 @@
 // Named SLUS_008.75 guest addresses the title's native owners read or write.
 #pragma once
 
+#include "render/prompt_icons.h"
+#include "runtime/controls.h"
 #include "runtime/level_warp.h"
+#include "runtime/options_menu.h"
 #include "runtime/shell_overlay.h"
+#include "runtime/web_moves.h"
 #include "runtime/web_zip.h"
 
 #include <array>
@@ -141,8 +145,35 @@ inline constexpr WebZip::Layout webZipLayout{
     .rayBytes = 0x90u,
 };
 
+// Player_web 0x8004D518 and the pad's button setup; RE: spider-man-decomp docs/notes/web-moves.md.
+inline constexpr WebMoves::Layout webMovesLayout{
+    .playerWeb = 0x8004D518u,
+    .playerList = webZipLayout.playerList,
+    .demoPlayback = demoPlayback,
+    .padRecord = webZipLayout.padRecord,
+    .stickDown = 0xF4Du,
+    .stickRight = 0xF4Eu,
+    .webSeen = 0x8ECu,
+    .webFromRun = 0x8F0u,
+};
+inline constexpr ButtonSetup buttonSetup{.stock = 0x800A4DE4u, .chosen = 0x800A4F34u};
+
 // Overlay_load 0x8001B990 links its descriptors at [gp+0x5C8], the next at +0x2C.
 inline constexpr OverlayList overlayList{.head = 0x800B4DBCu, .next = 0x2Cu};
+
+// The OPTIONS of the title menu and of the pause menu; RE: spider-man-decomp docs/notes/menus.md.
+inline constexpr OptionsMenu::Layout optionsMenuLayout{
+    .overlays = overlayList,
+    .shellOptionsPage = 0xCA84u,
+    .idleFrames = 0x800B56F4u,
+    .menuAdd = 0x80016B30u,
+    .menuIsChosen = 0x80016C64u,
+    .menuRowBytes = 0x1Cu,
+    .pauseMenu = 0x800B49D8u,
+    .restartText = 0x8009776Cu,
+    .optionsText = 0x800B4B90u,
+};
+inline constexpr render::PromptIcons::Layout promptIconsLayout{.textures = 0x800A3A14u};
 
 // VSync(0) clock: pointer to the horizontal counter, its rebased baseline, last VSync field, and
 // the GPU status word the VSync tail reads.

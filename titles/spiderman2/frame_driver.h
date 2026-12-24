@@ -30,6 +30,8 @@ public:
   LevelWarp &levelWarp() {
     return warp_;
   }
+  // Whether the player's own level runs: the gameplay loop came round last, and no demo plays.
+  [[nodiscard]] bool inPlay(Core &core) const;
 
 private:
   static void submitFrame(Core *core);
@@ -39,6 +41,7 @@ private:
   LevelWarp warp_{levelWarpLayout};
   bool entered_ = false;
   bool submitted_ = false;
+  bool inPlay_ = false;
   uint64_t presentedFrames_ = 0;
   uint64_t waitedFields_ = 0;
   uint64_t fields_ = 0;

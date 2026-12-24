@@ -17,7 +17,12 @@ PlayStation discs. One program holds both and asks which one to play.
 - **Sharper picture.** 3D is drawn at up to 8 times the original resolution.
 - **Autosave and Continue.** Where the originals stop between levels to ask about saving, the games save by
   themselves. The title menu starts with Continue.
-- **More web zips.** On a wall, R2 zips up it. While you aim with L1, R1 zips to the point you aim at. Both are one option
+- **Controls of its own.** Keyboard and mouse, controller and touch each have a layout made for these games, and every web
+  move has its own key, which works while Spider-Man runs.
+- **One options menu.** OPTIONS in the title menu and the pause menu holds the picture, sound, controls and saves, in the
+  games' own look.
+- **Quick save and load.** At any moment of a level.
+- **More web zips.** On a wall, Swing zips up it. While you aim, Zip goes to the point you aim at. Both are one option
   you can turn off.
 - **Saves without a memory card.** The menus talk about saved games, and nothing asks you to insert or format a card.
 
@@ -47,15 +52,29 @@ raw data track, the `.bin` file; a `.chd` file has a different one.
 
    It needs a graphics card with Vulkan support.
 
-Play with a controller or the keyboard. Esc opens the port's own menu, with the picture settings and the options
-above; F11 switches full screen.
+Play with keyboard and mouse, a controller, or a touch screen. Every button can be changed under OPTIONS, Controls;
+F11 switches full screen.
 
-| PlayStation button | Key |
-|---|---|
-| D-pad | Arrow keys or W A S D |
-| Cross, Circle, Square, Triangle | K, L, J, I |
-| L1, R1, L2, R2 | Q, E, 1, 3 |
-| Start, Select | Enter, Right Shift or Tab |
+| | Keyboard and mouse | Controller (Xbox names) |
+|---|---|---|
+| Run, crawl | W A S D or arrow keys | Left stick or D-pad |
+| Jump | Space | A |
+| Punch, kick | Left, right mouse button | X, B |
+| Web trap | Q | Y |
+| Impact webbing, web yank | R, F | Y with up, down |
+| Web dome, web spikes | C, V | Y with right, left |
+| Grab | Middle mouse button or G | Right stick click |
+| Web swing; zip up a wall | Left Shift | Right trigger |
+| Web zip | E | Right bumper |
+| Aim web, held | Left Ctrl | Left bumper |
+| Look at enemy; next target in Enter Electro | Tab | Left trigger |
+| Pause | P | Start |
+| Speed the game up, held | The key left of 1 | None until you set one |
+| Quick save, quick load | F5, F9 | None until you set one |
+| Options | Esc | OPTIONS in the menus, or the guide button |
+| Menus: confirm, back | Enter, Backspace | A, Y |
+
+While Spider-Man runs, the web moves on a controller want the left stick to run and the D-pad for the direction.
 
 ## Known problems
 
