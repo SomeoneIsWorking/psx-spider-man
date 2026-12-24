@@ -47,9 +47,12 @@ void HudEdges::draw(Core &core, const ScreenLayout &layout) {
   const std::uint32_t walkRoot =
       core.mem_r32(core.mem_r32(layout.drawBuffer) + drawBufferOrderingTable) + orderingTableHead;
   const auto anchor = [&](std::uint32_t from, std::uint32_t end) {
+    // The health bar, web cartridges and ammo count are the only pieces on the left, at the top.
+    constexpr auto row = psx::present::HudRow::Top;
     while (from < end) {
       const std::uint32_t next = from + (core.mem_r8(from + 3u) + 1u) * 4u;
-      psx::present::anchorHudElement(core, walkRoot, {.first = from, .end = next}, screenCentre);
+      psx::present::anchorHudElement(
+          core, walkRoot, {.first = from, .end = next}, screenCentre, row);
       from = next;
     }
   };

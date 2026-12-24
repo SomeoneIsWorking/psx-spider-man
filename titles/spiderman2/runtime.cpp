@@ -150,6 +150,8 @@ constexpr render::ScreenLayout screenLayout{
     .packetEnd = 0x800C2034u,
     .markFaces = 0x800C2A1Cu,
     .faceMarks = 0x800C2A98u,
+    .fillFirstHalf = 0x80089AE0u,
+    .fillSecondHalf = 0x80089B28u,
     .sealTriangleGrid = 0x80089BBCu,
     .sealQuadGrid = 0x80089C1Cu,
     .sealSkip = 0x1F800084u,

@@ -13,7 +13,7 @@ struct ScreenLayout;
 // The play HUD at the edges of the wide picture. Hud_draw lays every piece out for 512 columns:
 // the health bar, web cartridges and ammo count on the left, the compass and the boss bar on the
 // right, the level timer in the middle. Each packet moves with the half it lies in; the timer's
-// stay.
+// stay. Beside touch controls only the left half moves.
 class HudEdges {
 public:
   // A session that has one.

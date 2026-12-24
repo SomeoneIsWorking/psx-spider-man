@@ -35,6 +35,8 @@ public:
                 .projectFlagged12 = &bound<layout, &ScreenCull::flagged12>,
                 .projectFlagged16 = &bound<layout, &ScreenCull::flagged16>,
                 .writeFlaggedFaces = &bound<layout, &FaceWriter::write>,
+                .fillFirstHalf = &bound<layout, &SplitGrid::fillFirst>,
+                .fillSecondHalf = &bound<layout, &SplitGrid::fillSecond>,
                 .sealTriangleGrid = &bound<layout, &SplitGrid::triangle>,
                 .sealQuadGrid = &bound<layout, &SplitGrid::quad>,
                 .irisDraw = &bound<layout, &IrisWipe::draw>,
@@ -59,6 +61,8 @@ private:
     psx::cpu::NativeFunction projectFlagged12;
     psx::cpu::NativeFunction projectFlagged16;
     psx::cpu::NativeFunction writeFlaggedFaces;
+    psx::cpu::NativeFunction fillFirstHalf;
+    psx::cpu::NativeFunction fillSecondHalf;
     psx::cpu::NativeFunction sealTriangleGrid;
     psx::cpu::NativeFunction sealQuadGrid;
     psx::cpu::NativeFunction irisDraw;

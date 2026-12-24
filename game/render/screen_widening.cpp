@@ -30,6 +30,10 @@ void ScreenWidening::install(Core &core, const ScreenLayout &layout, const Handl
   installNativeOverride(
       core, layout.writeFlaggedFaces, "Spider flagged face writer", handlers.writeFlaggedFaces);
   installNativeOverride(
+      core, layout.fillFirstHalf, "Spider split grid first half", handlers.fillFirstHalf);
+  installNativeOverride(
+      core, layout.fillSecondHalf, "Spider split grid second half", handlers.fillSecondHalf);
+  installNativeOverride(
       core, layout.sealTriangleGrid, "Spider split triangle grid", handlers.sealTriangleGrid);
   installNativeOverride(core, layout.sealQuadGrid, "Spider split quad grid", handlers.sealQuadGrid);
   installNativeOverride(core, layout.irisDraw, "Spider transition iris", handlers.irisDraw);

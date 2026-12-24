@@ -40,6 +40,7 @@ Frame loop: Spider-Man 1 owns its gameplay loop (`GameLoop_run`): the frame wait
 | `spider::OptionsMenu` | `game/runtime/options_menu.*` | The shell's OPTIONS page and the pause menu's added row open the port's menu; the attract demo held back and the closing buttons withheld |
 | `spider::SoundSettings` | `game/runtime/sound_settings.*` | The games' sound levels as settings (`PSXPORT_SPIDER{1,2}_*_VOLUME`, `_MONO`) written to the live and the record words |
 | `spider::render::PromptIcons` | `game/render/prompt_icons.*` | The Cross and Triangle pictures of the prompts, found in the game's texture table by name, drawn as the set key or button |
+| `spider::render::SplitGrid` | `game/render/split_grid.*` | A near face drawn in pieces: each grid vertex's place, depth and texel fraction, the edge steps and the widened cull flags (issue 0066) |
 | menu skin | `assets/menu/`, `tools/art/menu_art.py`, `spider_menu_skin` in `CMakeLists.txt` | One page and style sheet, a picture per title, the font; staged per title into `<build>/menu/` |
 | `spider::Catalog`, `createCatalog` | `game/product/catalog.*` | Both identities and runtimes, provisioned under `scratch/assets` |
 | `spider::render::*` | `game/render/` | Both titles' screen widening (`ScreenLayout`, `ScreenWidening` and its owners, linked in `spider_shared`); render contracts not linked by the product (`spider_render_contracts` and the `mesh_*` tests): frame envelope, libgpu env records, scene ids, mesh decode |

@@ -73,7 +73,10 @@ struct ScreenLayout {
   std::uint32_t markFaces = 0;
   std::uint32_t faceMarks = 0;
 
-  // The subdivision writers' grid seals.
+  // The subdivision writers' grid fills, a triangle or a quad's first half and its second half, and
+  // their grid seals.
+  std::uint32_t fillFirstHalf = 0;
+  std::uint32_t fillSecondHalf = 0;
   std::uint32_t sealTriangleGrid = 0;
   std::uint32_t sealQuadGrid = 0;
   // A scratchpad word whose bit 0x40 makes a seal return before stepping the edges; 0 where the

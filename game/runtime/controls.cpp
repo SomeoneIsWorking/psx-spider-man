@@ -69,14 +69,14 @@ constexpr TouchButton spare(
 // to 4.9 from the edge and up to 1.4, so nothing stands there.
 // The first two are for menus and stand where Jump and Swing do in play.
 constexpr std::array kTouch{
-    TouchButton{"confirm", "confirm", kButtonCross, TouchCorner::BottomRight, 1.0F, 1.0F, 1.4F},
-    TouchButton{"menu_back", "back", kButtonTriangle, TouchCorner::BottomRight, 0.9F, 2.5F, 1.2F},
+    TouchButton{"confirm", "confirm", kButtonCross, TouchCorner::BottomRight, 0.8F, 0.85F, 1.4F},
+    TouchButton{"menu_back", "back", kButtonTriangle, TouchCorner::BottomRight, 0.8F, 2.45F, 1.2F},
     TouchButton{"pause", "pause", kButtonStart, TouchCorner::TopRight, 0.4F, 0.4F, 0.8F},
-    TouchButton{"jump", "jump", kButtonCross, TouchCorner::BottomRight, 1.0F, 1.0F, 1.4F},
-    TouchButton{"punch", "punch", kButtonSquare, TouchCorner::BottomRight, 2.45F, 0.75F, 1.2F},
-    TouchButton{"kick", "kick", kButtonCircle, TouchCorner::BottomRight, 2.25F, 2.05F, 1.2F},
-    TouchButton{"swing", "roll", kButtonR2, TouchCorner::BottomRight, 0.9F, 2.5F, 1.2F},
-    TouchButton{"web", "power2", kButtonTriangle, TouchCorner::BottomRight, 3.55F, 2.4F, 1.1F},
+    TouchButton{"jump", "jump", kButtonCross, TouchCorner::BottomRight, 0.8F, 0.85F, 1.4F},
+    TouchButton{"punch", "punch", kButtonSquare, TouchCorner::BottomRight, 2.2F, 0.75F, 1.2F},
+    TouchButton{"kick", "kick", kButtonCircle, TouchCorner::BottomRight, 2.1F, 2.05F, 1.2F},
+    TouchButton{"swing", "web_swing", kButtonR2, TouchCorner::BottomRight, 0.8F, 2.45F, 1.2F},
+    TouchButton{"web", "web_shot", kButtonTriangle, TouchCorner::BottomRight, 3.4F, 2.4F, 1.1F},
     spare("zip", "skip", kButtonR1, 2.1F, 3.2F),
     spare("aim", "target", kButtonL1, 3.2F, 3.45F, true),
     spare(impactWebAction, "fire", kImpactWeb, 4.8F, 2.35F),
