@@ -23,7 +23,8 @@ Both titles' part of psxport `docs/plans/0282-keyboard-and-mouse-play.md`, where
 
 2026-12-24, both games unless said: jump, punch, swing and pause by key; web moves by their own key while running (impact webbing and yank
 in both, dome in the first, spikes in Enter Electro); at 2400x1080 the touch stick and all the default buttons but Kick, spikes by the stick
-and Web (first game), and nothing over the gauges or the compass; the prompts with an Xbox pad and with a keyboard.
+and Web (first game), and nothing over the gauges or the compass; the prompts with an Xbox pad and with a keyboard;
+Speed Up held, about three times the fields in the same four seconds.
 
 ## Not seen
 
