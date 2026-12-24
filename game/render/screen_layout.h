@@ -94,9 +94,10 @@ struct ScreenLayout {
   std::uint32_t exitTintRead = 0;
   std::uint32_t exitTintWrite = 0;
 
-  // Hud_draw and the level timer it calls.
+  // Hud_draw, and the level timer and compass it calls.
   std::uint32_t hudDraw = 0;
   std::uint32_t hudTimer = 0;
+  std::uint32_t hudCompass = 0;
   // The pause screen's grey pass with its backing, and its menu.
   std::uint32_t pauseBacking = 0;
   std::uint32_t pauseMenu = 0;

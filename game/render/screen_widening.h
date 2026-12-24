@@ -44,6 +44,7 @@ public:
                 .loadImage = &bound<layout, &ExitTint::loadImage>,
                 .hudDraw = &bound<layout, &HudEdges::draw>,
                 .hudTimer = &bound<layout, &HudEdges::drawTimer>,
+                .hudCompass = &bound<layout, &HudEdges::drawCompass>,
                 .pauseBacking = &bound<layout, &PauseScreen::backing>,
                 .pauseMenu = &bound<layout, &PauseScreen::menu>,
             });
@@ -70,6 +71,7 @@ private:
     psx::cpu::NativeFunction loadImage;
     psx::cpu::NativeFunction hudDraw;
     psx::cpu::NativeFunction hudTimer;
+    psx::cpu::NativeFunction hudCompass;
     psx::cpu::NativeFunction pauseBacking;
     psx::cpu::NativeFunction pauseMenu;
   };

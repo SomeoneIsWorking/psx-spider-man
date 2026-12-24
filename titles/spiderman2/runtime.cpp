@@ -163,6 +163,7 @@ constexpr render::ScreenLayout screenLayout{
     .exitTintWrite = 0x8006B260u,
     .hudDraw = 0x80072B88u,
     .hudTimer = 0x80071364u,
+    .hudCompass = 0x800721E4u,
     .pauseBacking = 0x8007590Cu,
     .pauseMenu = 0x8001935Cu,
 };

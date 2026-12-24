@@ -89,8 +89,8 @@ corner, and the pause menu's OPTIONS leads to the port's menu.
 - **Off until the player adds them** (Move Touch Buttons): Web Zip, Aim Web, and one button for each web move. Aim stays on after a tap and
   goes off with the next, because the left thumb turns the view while the right one shoots.
 - **Nothing covers the games' own display.** The health bar and web count stay in the top left corner, where no button is. The compass
-  keeps its 4:3 place low on the right, with a clear gap to Punch and with Web above it. That holds on a phone's wide screen; at 16:9 and
-  narrower Punch still reaches the compass.
+  keeps its 4:3 place low on the right, with a clear gap to Punch and with Web above it, on a phone's wide screen. At 16:9 and 16:10
+  Punch would reach that place, so there the compass moves in until it is clear of Punch.
 
 ## The games' own controller setup
 

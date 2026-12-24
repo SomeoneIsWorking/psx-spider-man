@@ -23,4 +23,5 @@ the screen it lies in, and what the level timer drew stays in the middle. Seen 2
 at 16:9, and unmoved at 4:3. Still to be seen: the level timer and a boss's health bar, which goes to the right edge.
 
 Beside touch controls the health bar, web cartridges and ammo count still go to the left edge (`HudRow::Top`), and the compass keeps its 4:3
-place; seen 2026-12-24 at 2400x1080 in both titles.
+place; seen 2026-12-24 at 2400x1080 in both titles. Where Punch would reach that place the compass moves in until it is clear of the buttons
+(`clearOfButtons`); seen 2026-12-24 at 1920x1080 in both titles and at 1920x1200 in Spider-Man, clear of Punch and the stick.

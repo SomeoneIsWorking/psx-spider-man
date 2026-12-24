@@ -41,6 +41,7 @@ void ScreenWidening::install(Core &core, const ScreenLayout &layout, const Handl
   installNativeOverride(core, layout.loadImage, "Spider exit tint row write", handlers.loadImage);
   installNativeOverride(core, layout.hudDraw, "Spider HUD", handlers.hudDraw);
   installNativeOverride(core, layout.hudTimer, "Spider HUD timer", handlers.hudTimer);
+  installNativeOverride(core, layout.hudCompass, "Spider HUD compass", handlers.hudCompass);
   installNativeOverride(core, layout.pauseBacking, "Spider pause backing", handlers.pauseBacking);
   installNativeOverride(core, layout.pauseMenu, "Spider pause menu", handlers.pauseMenu);
   // Every face of the packed lists is sorted alone by its depth: the world and the articulated

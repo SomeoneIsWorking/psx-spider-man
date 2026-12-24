@@ -51,6 +51,8 @@ add_library(spider_shared STATIC
   game/render/view_publish.cpp
   game/render/screen_widening.cpp)
 spider_configure_runtime_target(spider_shared)
+# hud_edges.cpp asks psxport's TouchPad whether the touch controls show, and that header needs it.
+target_link_libraries(spider_shared PRIVATE touch_ui::touch_ui)
 
 set(SPIDERMAN1_SOURCES
   titles/spiderman1/runtime.cpp
