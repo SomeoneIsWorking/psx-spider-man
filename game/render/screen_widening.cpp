@@ -29,6 +29,7 @@ void ScreenWidening::install(Core &core, const ScreenLayout &layout, const Handl
       core, layout.projectFlagged16, "Spider project flagged 16", handlers.projectFlagged16);
   installNativeOverride(
       core, layout.writeFlaggedFaces, "Spider flagged face writer", handlers.writeFlaggedFaces);
+  installNativeOverride(core, layout.clipFaces, "Spider face clip", handlers.clipFaces);
   installNativeOverride(
       core, layout.fillFirstHalf, "Spider split grid first half", handlers.fillFirstHalf);
   installNativeOverride(

@@ -73,6 +73,18 @@ struct ScreenLayout {
   std::uint32_t markFaces = 0;
   std::uint32_t faceMarks = 0;
 
+  // The plain face writer, and the cut of a list's near faces at the picture's edges: its entry,
+  // the writer of a cut polygon it calls, and the words and buffer it leaves for that one.
+  std::uint32_t writeFaces = 0;
+  std::uint32_t clipFaces = 0;
+  std::uint32_t writeClipped = 0;
+  std::uint32_t clipList = 0;
+  std::uint32_t clipFace = 0;
+  std::uint32_t clipSource = 0;
+  std::uint32_t clipBuffer = 0;
+  // The fog colour, three halfwords.
+  std::uint32_t fogColour = 0;
+
   // The subdivision writers' grid fills, a triangle or a quad's first half and its second half, and
   // their grid seals.
   std::uint32_t fillFirstHalf = 0;

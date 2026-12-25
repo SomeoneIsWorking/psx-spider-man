@@ -2,6 +2,7 @@
 
 #include "native_function.h"
 #include "render/exit_tint.h"
+#include "render/face_clip.h"
 #include "render/face_writer.h"
 #include "render/hud_edges.h"
 #include "render/iris_wipe.h"
@@ -17,10 +18,10 @@ class Core;
 namespace spider::render {
 
 // The one entry both titles take to widen their view and culls at 16:9: View_publish's side
-// planes, the cull passes, the flagged face writer, the subdivision grid seals and the transition
-// iris, all against ScreenBounds, the level-exit tint, a copy of the whole screen and the pause
-// screen's backing over the whole canvas, and the HUD at its edges, at the addresses the title's
-// layout names.
+// planes, the cull passes, the near faces' cut, the flagged face writer, the subdivision grid seals
+// and the transition iris, all against ScreenBounds, the level-exit tint, a copy of the whole
+// screen and the pause screen's backing over the whole canvas, and the HUD at its edges, at the
+// addresses the title's layout names.
 class ScreenWidening {
 public:
   template <const ScreenLayout &layout> static void install(Core &core) {
@@ -37,6 +38,7 @@ public:
                 .projectFlagged12 = &bound<layout, &ScreenCull::flagged12>,
                 .projectFlagged16 = &bound<layout, &ScreenCull::flagged16>,
                 .writeFlaggedFaces = &bound<layout, &FaceWriter::write>,
+                .clipFaces = &bound<layout, &FaceClip::write>,
                 .fillFirstHalf = &bound<layout, &SplitGrid::fillFirst>,
                 .fillSecondHalf = &bound<layout, &SplitGrid::fillSecond>,
                 .sealTriangleGrid = &bound<layout, &SplitGrid::triangle>,
@@ -66,6 +68,7 @@ private:
     psx::cpu::NativeFunction projectFlagged12;
     psx::cpu::NativeFunction projectFlagged16;
     psx::cpu::NativeFunction writeFlaggedFaces;
+    psx::cpu::NativeFunction clipFaces;
     psx::cpu::NativeFunction fillFirstHalf;
     psx::cpu::NativeFunction fillSecondHalf;
     psx::cpu::NativeFunction sealTriangleGrid;

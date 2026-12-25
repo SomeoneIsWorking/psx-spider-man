@@ -49,6 +49,7 @@ add_library(spider_shared STATIC
   game/render/screen_cull.cpp
   game/render/face_writer.cpp
   game/render/split_grid.cpp
+  game/render/face_clip.cpp
   game/render/view_publish.cpp
   game/render/screen_widening.cpp
   game/replay/camera_blend.cpp

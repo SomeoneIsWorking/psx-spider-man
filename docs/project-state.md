@@ -41,7 +41,7 @@ Each row is a user-visible delta against the original USA PSX releases run in a 
 
 | delta | state | evidence / gap |
 |---|---|---|
-| Widescreen | partial | Both titles: Record 684x240 canvas with the retail centre and every x cull widened through `render::ScreenWidening` (S008, S016). The transition iris closes the margins with its side panels (`render::IrisWipe`); the level-exit blue-grey tint covers the whole canvas (`render::ExitTint`, issue 0035); the pause backing reaches both edges (`render::PauseScreen`, issue 0060) and the HUD sits at them (`render::HudEdges`, plan 0061) |
+| Widescreen | partial | Both titles: Record 684x240 canvas with the retail centre and every x cull widened through `render::ScreenWidening` (S008, S016). The transition iris closes the margins with its side panels (`render::IrisWipe`); the level-exit blue-grey tint covers the whole canvas (`render::ExitTint`, issue 0035); faces next to the camera reach both edges (`render::FaceClip`, issue 0073); the pause backing reaches both edges (`render::PauseScreen`, issue 0060) and the HUD sits at them (`render::HudEdges`, plan 0061) |
 | 60 fps interpolation | partial | Both games' gameplay (S009) |
 | Loading removal | partial | level-change cover and boot floor (S020) |
 | Controls | partial | forced pad input walks the front-end; deterministic replay exists but a present index is still not content-stable — issue 0009 |
