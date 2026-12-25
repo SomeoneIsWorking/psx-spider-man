@@ -49,7 +49,13 @@ add_library(spider_shared STATIC
   game/render/face_writer.cpp
   game/render/split_grid.cpp
   game/render/view_publish.cpp
-  game/render/screen_widening.cpp)
+  game/render/screen_widening.cpp
+  game/replay/camera_blend.cpp
+  game/replay/draw_replay.cpp
+  game/replay/draw_section.cpp
+  game/replay/object_motion.cpp
+  game/replay/pose_blend.cpp
+  game/replay/pose_parts.cpp)
 spider_configure_runtime_target(spider_shared)
 # hud_edges.cpp asks psxport's TouchPad whether the touch controls show, and that header needs it.
 target_link_libraries(spider_shared PRIVATE touch_ui::touch_ui)
@@ -61,12 +67,6 @@ set(SPIDERMAN1_SOURCES
   titles/spiderman1/load_cover.cpp
   titles/spiderman1/load_floor.cpp
   titles/spiderman1/screen_skip.cpp
-  titles/spiderman1/draw_section.cpp
-  titles/spiderman1/object_motion.cpp
-  titles/spiderman1/draw_replay.cpp
-  titles/spiderman1/pose_blend.cpp
-  titles/spiderman1/camera_blend.cpp
-  titles/spiderman1/pose_parts.cpp
   titles/spiderman1/stream_driver.cpp
   titles/spiderman1/cd_initialization.cpp
   titles/spiderman1/field_clock.cpp)

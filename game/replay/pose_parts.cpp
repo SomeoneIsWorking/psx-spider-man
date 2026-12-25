@@ -1,12 +1,10 @@
-#include "spiderman1/pose_parts.h"
-
-#include "spiderman1/guest_layout.h"
+#include "replay/pose_parts.h"
 
 #include "core.h"
 #include "gte_control.h"
 #include "motion_set.h"
 
-namespace spider::spider1 {
+namespace spider::replay {
 namespace {
 
 constexpr std::uint32_t kPartHalves = posePartBytes / 2u;
@@ -35,9 +33,9 @@ void blendPart(const std::uint16_t *from, const std::uint16_t *to, float t, std:
 
 } // namespace
 
-std::uint32_t posePartCount(Core &core, std::uint32_t record) {
+std::uint32_t posePartCount(Core &core, const ObjectLayout &layout, std::uint32_t record) {
   const std::uint32_t bank = core.mem_r8(record + objectBankByte);
-  return core.mem_r16(bankPartTables + bank * bankStride + bankPartCount);
+  return core.mem_r16(layout.bankPartTables + bank * bankStride + bankPartCount);
 }
 
 std::vector<std::uint16_t> readPose(Core &core, PoseAt pose) {
@@ -57,4 +55,4 @@ blendPose(std::span<const std::uint16_t> from, std::span<const std::uint16_t> to
   return blended;
 }
 
-} // namespace spider::spider1
+} // namespace spider::replay

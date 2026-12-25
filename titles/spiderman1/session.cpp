@@ -10,7 +10,7 @@
 
 namespace spider::spider1 {
 
-Session::Session(Core &core) : stream(core), webZip_(webZipLayout) {}
+Session::Session(Core &core) : stream(core), webZip_(webZipLayout), drawReplay_(replayLayout) {}
 
 Session &session(Core &core) {
   auto *found =

@@ -2,6 +2,8 @@
 // the pose its update precomputed, paired by its address, model and bank while it stays on a list.
 #pragma once
 
+#include "replay/layout.h"
+
 #include "gte_control.h"
 #include "motion_set.h"
 
@@ -12,10 +14,12 @@
 
 class Core;
 
-namespace spider::spider1 {
+namespace spider::replay {
 
 class ObjectMotion final : public psx::present::MotionSource {
 public:
+  explicit ObjectMotion(const ObjectLayout &layout) : layout_(layout) {}
+
   [[nodiscard]] const char *name() const override {
     return "objects";
   }
@@ -48,9 +52,10 @@ private:
   };
   [[nodiscard]] const Object *earlier(const Object &object) const;
 
+  const ObjectLayout &layout_;
   std::vector<Object> from_;
   std::vector<Object> to_;
   mutable std::vector<Placed> placed_; // by the replay being drawn
 };
 
-} // namespace spider::spider1
+} // namespace spider::replay

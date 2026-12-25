@@ -12,8 +12,7 @@ PlayStation discs. One program holds both and asks which one to play.
 
 - **Widescreen.** The view is wider and shows more of the level. Nothing is stretched, and the health bar, web count and
   compass sit at the edges of the picture. Both games.
-- **60 fps in Spider-Man.** The original runs at 30; the frames in between are drawn from the game's own movement.
-  Enter Electro still runs at its original rate.
+- **60 fps in both games.** The originals run at 30; the frames in between are drawn from the game's own movement.
 - **Sharper picture.** 3D is drawn at up to 8 times the original resolution.
 - **Autosave and Continue.** Where the originals stop between levels to ask about saving, the games save by
   themselves. The title menu starts with Continue.

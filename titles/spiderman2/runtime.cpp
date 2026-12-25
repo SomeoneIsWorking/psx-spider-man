@@ -187,6 +187,7 @@ void Runtime::registerOverrides(Game &game) {
   spider::Runtime::registerOverrides(game);
   OverlayLoader::install(game.core);
   render::ScreenWidening::install<screenLayout>(game.core);
+  replay::DrawReplay::registerOverrides(game.core);
   StageAutosave::registerOverrides<stageAutosave>(game.core);
   WebZip::install(game.core, webZipLayout);
   WebMoves::install<webMovesLayout>(game.core);
@@ -198,6 +199,10 @@ void Runtime::registerOverrides(Game &game) {
 std::unique_ptr<psx::game::TitleSessionState> Runtime::createSession(Game &game) {
   (void)game;
   return std::make_unique<Session>();
+}
+
+psx::present::ReplayFrame *Runtime::replayFrame(Core &core) {
+  return &session(core).drawReplay().frame();
 }
 
 std::span<const psx::game::TitleIntSetting> Runtime::titleIntSettings() const {
@@ -231,6 +236,7 @@ void Runtime::reportRun(Core &core) const {
                driver.presentedFrames(),
                driver.waitedFields(),
                driver.fields());
+  session(core).drawReplay().report();
 }
 
 } // namespace spider::enterelectro

@@ -2,6 +2,7 @@
 #pragma once
 
 #include "render/prompt_icons.h"
+#include "replay/layout.h"
 #include "runtime/controls.h"
 #include "runtime/level_warp.h"
 #include "runtime/options_menu.h"
@@ -27,73 +28,42 @@ inline constexpr uint32_t gameLoopIdleWaitReturn = 0x8002C274u;
 inline constexpr uint32_t gameLoopFrameWaitReturn = 0x8002C294u;
 inline constexpr uint32_t gameLoopFieldsPerFrame = 2u;
 
-// The gameplay frame's draw: FUN_8002BD5C walks the world and the object lists into the OT
-// FUN_800612B8 cleared, then FUN_8007F930(ot, 0x1000) drops its empty entries. The draw buffer
-// pointer [gp+0xCB4] alternates between two buffers whose OT pointer is at +0x70; DrawOTag starts
-// at its last entry.
-inline constexpr uint32_t renderWalk = 0x8002BD5Cu;
-inline constexpr uint32_t orderingTableCompact = 0x8007F930u;
-inline constexpr uint32_t orderingTableEntries = 0x1000u;
-inline constexpr uint32_t drawBuffer = 0x800B54A8u;
-inline constexpr uint32_t drawBufferOrderingTable = 0x70u;
-inline constexpr uint32_t orderingTableHeadOffset = 0x3FFCu;
+// The object lists in Render_walk's order; the player's record heads its own.
+inline constexpr std::uint32_t playerList = 0x800B5268u;
+inline constexpr std::array<std::uint32_t, 9> objectLists{0x800B566Cu,
+                                                          0x800B5394u,
+                                                          playerList,
+                                                          0x800B526Cu,
+                                                          0x800B5398u,
+                                                          0x800B5234u,
+                                                          0x800B4E2Cu,
+                                                          0x800B53A0u,
+                                                          0x800B4E6Cu};
+// The gameplay loop's draw, which replay interpolation runs again; RE: spider-man-decomp
+// docs/notes/frame-loop.md, camera.md and object-draw.md.
+inline constexpr replay::Layout replayLayout{
+    .title = "Spider-Man 1",
+    .renderWalk = 0x8002BD5Cu,
+    .orderingTableCompact = 0x8007F930u,
+    .drawBuffer = 0x800B54A8u,
+    .camera = {.update = 0x80071378u,
+               .buildView = 0x800701F0u,
+               .orientation = 0x1E4u,
+               .shakenOrientation = 0x214u,
+               .previousOrientation = 0x204u,
+               .mode = 0x2A0u,
+               .timeLeft = 0x2BCu,
+               .created = 0x800B5830u,
+               .slerp = 0x8006CB24u,
+               .multiply = 0x8006C3CCu},
+    .objects = {.lists = objectLists,
+                .turn = 0x160u,
+                .animation = 0x126u,
+                .precomputedPose = 0x180u,
+                .poseFetch = 0x80010614u,
+                .bankPartTables = 0x800A0914u},
+};
 
-// The game camera (FUN_80071378, its update, runs inside Render_walk): Camera_buildView 0x800701F0
-// derives the view the draw projects through from the eye (+0x4, 20.12) and the orientation
-// quaternion +0x214 (x, y, z, w; 0x1000 = 1), which is the unshaken orientation +0x1E4 with the
-// tick's shake composed onto it. Camera_create 0x8006F948 counts each new camera at 0x800B5830.
-inline constexpr uint32_t cameraUpdate = 0x80071378u;
-inline constexpr uint32_t cameraBuildView = 0x800701F0u;
-inline constexpr uint32_t cameraEye = 0x4u;
-inline constexpr uint32_t cameraOrientation = 0x1E4u;
-inline constexpr uint32_t cameraShakenOrientation = 0x214u;
-inline constexpr uint32_t camerasCreated = 0x800B5830u;
-// Quat_slerp(from, to, t 0..0x1000, out) along the shorter arc, and Quat_multiply(out, a, b).
-inline constexpr uint32_t quaternionSlerp = 0x8006CB24u;
-inline constexpr uint32_t quaternionMultiply = 0x8006C3CCu;
-
-// The object lists FUN_8002BD5C draws through FUN_80076480, in its order; the player's record
-// (0x800B5268) heads its own. A record links the next at +0x1C, holds its position (20.12) at
-// +0x4, its three 12-bit angles at +0x10, its model index at +0x16 and its model bank at +0x1B.
-inline constexpr std::array<uint32_t, 9> objectLists{0x800B566Cu,
-                                                     0x800B5394u,
-                                                     0x800B5268u,
-                                                     0x800B526Cu,
-                                                     0x800B5398u,
-                                                     0x800B5234u,
-                                                     0x800B4E2Cu,
-                                                     0x800B53A0u,
-                                                     0x800B4E6Cu};
-inline constexpr uint32_t objectNext = 0x1Cu;
-inline constexpr uint32_t objectPosition = 0x4u;
-inline constexpr uint32_t objectAngles = 0x10u;
-inline constexpr uint32_t objectAngleZModel = 0x14u;
-inline constexpr uint32_t objectBank = 0x18u;
-// FUN_80010614(record): an articulated record's pose, one 0x18-byte entry per part (a rotation
-// MATRIX's nine halfwords, then its translation's three at +0x12), for animation +0x126 at
-// integer frame +0x124. The bank's part table is the word at 0x800A0914 + bank * 0x40 and
-// FUN_80077198 draws as many parts as the halfword at +0x24 of that bank entry.
-inline constexpr uint32_t poseFetch = 0x80010614u;
-// A record whose flag halfword +0 has bit 4 set skips the fetch: its update leaves the pose at the
-// pointer +0x180.
-inline constexpr uint32_t objectFlags = 0x0u;
-inline constexpr uint32_t objectFlagPosePrecomputed = 0x4u;
-inline constexpr uint32_t objectPrecomputedPose = 0x180u;
-// Bit 1 marks an articulated record (Model_drawArticulated 0x80077198), which is turned by the
-// rotation MATRIX at +0x160 that its update left, not by its angles.
-inline constexpr uint32_t objectFlagArticulated = 0x2u;
-inline constexpr uint32_t objectTurn = 0x160u;
-inline constexpr uint32_t objectAnimationFrame = 0x124u;
-inline constexpr uint32_t objectAnimation = 0x126u;
-inline constexpr uint32_t objectBankByte = 0x1Bu;
-inline constexpr uint32_t bankPartTables = 0x800A0914u;
-inline constexpr uint32_t bankStride = 0x40u;
-inline constexpr uint32_t bankPartCount = 0x24u;
-inline constexpr uint32_t posePartBytes = 0x18u;
-// FUN_80077198 marks visible parts in two 32-bit masks.
-inline constexpr uint32_t posePartLimit = 64u;
-// Records a list holds at most; a longer walk is a broken link.
-inline constexpr uint32_t objectListLimit = 1024u;
 // Non-zero while the level runs as an attract demo: FUN_80017AF4 draws the DEMO caption.
 inline constexpr uint32_t demoPlayback = 0x800B5778u;
 // FUN_80018800's level table at 0x800974A4 (20-byte rows, 34 at most) and the change-level command
@@ -117,7 +87,7 @@ inline constexpr WebZip::Layout webZipLayout{
     .title = "Spider-Man 1",
     .setting = &webZipSetting,
     .demoPlayback = demoPlayback,
-    .playerList = 0x800B5268u,
+    .playerList = playerList,
     .playerUpdate = 0x8003EC34u,
     .rayBegin = 0x80072CF4u,
     .rayCast = 0x80075310u,

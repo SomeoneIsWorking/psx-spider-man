@@ -136,7 +136,7 @@ TAKES = {
     "s1_wide_169": Take("s1_roof", 340, SWING, pair="s1_wide"),
     "s2_wide_43": Take("s2_dusk", 360, CHASE, NARROW, "s2_wide"),
     "s2_wide_169": Take("s2_dusk", 360, CHASE, pair="s2_wide"),
-    # 60 fps, the first game only
+    # 60 fps
     "s1_fps_30": Take("s1_night", 360, CHASE, FIELDS_30, "s1_night"),
     "s1_fps_60": Take("s1_night", 360, CHASE, pair="s1_night"),
     # The original's resolution and the highest
@@ -178,7 +178,7 @@ class Set:
         self.title = title
         self.takes = out
         self.scale = size[0] / 1920
-        self.half = start.get("fps60") == "0" or title == 2  # the game shows 30 pictures a second
+        self.half = start.get("fps60") == "0"  # the game shows 30 pictures a second
         with socket.socket() as probe:  # another game would take the commands
             if probe.connect_ex(("127.0.0.1", PORT[title])) == 0:
                 raise RuntimeError(f"port {PORT[title]} is in use")

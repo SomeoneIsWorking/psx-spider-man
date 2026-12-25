@@ -9,7 +9,7 @@ Product path: `run.sh` → the framework main (`psxport_add_product`, target `sp
 `psx::host::ProductHost` over `spider::Catalog` (in-window picker; `pick spiderman1|spiderman2`) →
 `TitleSession` → the title's `Runtime` → its `FrameDriver::stepFrame` on psxport's Lightrec executor.
 
-Frame loop: Spider-Man 1 owns its gameplay loop (`GameLoop_run`): the frame wait delivers the two fields a logic frame owes, or the edges the guest clock reached, as one present, and replay interpolation draws the in-between. Enter Electro (`titles/spiderman2/frame_driver.cpp`) replaces `Field_spin` `0x80069154`: the gameplay loop's frame wait is the same two-field wait, its idle wait is dropped, and every other spin waits its n edges from the call; libetc VSync waits stay replaced as before.
+Frame loop: Spider-Man 1 owns its gameplay loop (`GameLoop_run`): the frame wait delivers the two fields a logic frame owes, or the edges the guest clock reached, as one present, and replay interpolation draws the in-between. Enter Electro (`titles/spiderman2/frame_driver.cpp`) replaces `Field_spin` `0x80069154`: the gameplay loop's frame wait is the same two-field wait, its idle wait is dropped, and every other spin waits its n edges from the call; the in-betweens are the same shared `game/replay/`; in both, `executeGameplayFrame` (`game/execution/guest_execution.*`) runs a frame whose work crosses a field edge on to its own wait; libetc VSync waits stay replaced as before.
 
 ## Placement rules
 
@@ -41,18 +41,18 @@ Frame loop: Spider-Man 1 owns its gameplay loop (`GameLoop_run`): the frame wait
 | `spider::SoundSettings` | `game/runtime/sound_settings.*` | The games' sound levels as settings (`PSXPORT_SPIDER{1,2}_*_VOLUME`, `_MONO`) written to the live and the record words |
 | `spider::render::PromptIcons` | `game/render/prompt_icons.*` | The Cross and Triangle pictures of the prompts, found in the game's texture table by name, drawn as the set key or button |
 | `spider::render::SplitGrid` | `game/render/split_grid.*` | A near face drawn in pieces: each grid vertex's place, depth and texel fraction, the edge steps and the widened cull flags (issue 0066) |
+| `spider::replay::DrawReplay` | `game/replay/draw_replay.*` | Both games' replay interpolation over each title's `replay::Layout` (`game/replay/layout.h`; `replayLayout` in `guest_layout.h`, `guest_facts.h`): the `Render_walk` override that samples the motion before each real draw, the `Camera_update` override that gives a replay the tick's own objects, the psxport `ReplayFrame`; each title session is its `DrawReplay::Owner` |
+| `replay::DrawSection` | `game/replay/draw_section.*` | The replayed section: `Render_walk` then `OT_compact` into the current draw buffer's OT, and the chain head it links |
+| `replay::ObjectMotion` | `game/replay/object_motion.*` | The object lists' track: position, angles, an articulated record's rotation MATRIX and a precomputed pose, paired by record, model and bank |
+| `replay::PoseBlend` | `game/replay/pose_blend.*` | The `Pose_fetch` override: records each real draw's fetched poses and blends a replay's fetch toward them |
+| `replay::CameraBlend` | `game/replay/camera_blend.*` | The `Camera_buildView` override: an in-between builds its view from the eye and unshaken orientation blended from the last real draw's, plus the tick's shake; a camera the game cut is shown as the later tick |
+| pose parts | `game/replay/pose_parts.*` | An articulated pose's part count, read and part-by-part blend |
 | menu skin | `assets/menu/`, `tools/art/menu_art.py`, `spider_menu_skin` in `CMakeLists.txt` | One page and style sheet, a picture per title, the font; staged per title into `<build>/menu/` |
 | `spider::Catalog`, `createCatalog` | `game/product/catalog.*` | Both identities and runtimes, provisioned under `scratch/assets` |
 | `spider::render::*` | `game/render/` | Both titles' screen widening (`ScreenLayout`, `ScreenWidening` and its owners, linked in `spider_shared`); render contracts not linked by the product (`spider_render_contracts` and the `mesh_*` tests): frame envelope, libgpu env records, scene ids, mesh decode |
 | `spider1::Runtime` | `titles/spiderman1/runtime.*` | `startProgram` (crt0, retail main), `StockLibgte`/`StockLibcd` bindings, the session, overlay landings |
 | `spider1::Session`, `session(core)` | `titles/spiderman1/session.*` | Per-Core state outside guest RAM: the `StreamDriver` |
 | `spider1::FrameDriver` | `titles/spiderman1/frame_driver.*` | Retail main as host turns through an injectable `ExecuteSlice`: the `Field_wait` override (the gameplay frame wait as one present of its owed fields, any other wait one field per step), the other boundaries (`ResetGraph` VSync, the retail STR player's three VSyncs, a dry `StGetNext`, a spent budget) as one field and one fence; the CdInit, DMA-timeout and VSyncCallback overrides |
-| `spider1::DrawReplay` | `titles/spiderman1/draw_replay.*` | Replay interpolation: the `Render_walk` override that samples the motion before each real draw, the psxport `ReplayFrame` |
-| `spider1::DrawSection` | `titles/spiderman1/draw_section.*` | The replayed section: `Render_walk` then `OT_compact` into the current draw buffer's OT, and the chain head it links |
-| `spider1::ObjectMotion` | `titles/spiderman1/object_motion.*` | The object lists' track: position, angles and a precomputed pose (flag bit 4, pointer +0x180), paired by record, model and bank |
-| `spider1::PoseBlend` | `titles/spiderman1/pose_blend.*` | The `Pose_fetch` override: records each real draw's fetched poses and blends a replay's fetch toward them |
-| `spider1::CameraBlend` | `titles/spiderman1/camera_blend.*` | The `Camera_buildView` override: an in-between builds its view from the eye and unshaken orientation blended from the last real draw's, plus the tick's shake |
-| pose parts | `titles/spiderman1/pose_parts.*` | An articulated pose's part count, read and part-by-part blend |
 | `spider1::StreamDriver` | `titles/spiderman1/stream_driver.*` | The `StGetNext` override: super-call, controller pump on a dry poll, the field that poll waited through |
 | `spider1::CdInitialization` | `titles/spiderman1/cd_initialization.*` | The retail `CdInit` body: four callback slots and the CD interrupt arm |
 | `spider1::LoadFloor` | `titles/spiderman1/load_floor.*` | The `Pad_read` poll loops with no wait of their own, one field per poll: `Boot_init`'s 300-field load floor (unpresented), the comic cover before a chapter and the marketing still (shown; issue 0062) |
@@ -60,8 +60,8 @@ Frame loop: Spider-Man 1 owns its gameplay loop (`GameLoop_run`): the frame wait
 | `spider1::ScreenSkip` | `titles/spiderman1/screen_skip.*` | Start on a screen the player does not control: a movie ends through `Movie_play`'s last-frame flag |
 | `spider1::FieldClock` | `titles/spiderman1/field_clock.*` | The field count and the `VSync(0)` answer from the guest's own words |
 | facts | `titles/spiderman1/platform_facts.h`, `guest_layout.h` | Every named `SLUS_008.75` address, word and threshold, the level warp layout, the overlay list |
-| `enterelectro::Runtime` | `titles/spiderman2/runtime.*` | The `submitFrame` override, the frame driver, the overlay loader, the stage autosave layout, the web zip setting, the run report |
-| `enterelectro::Session` | `titles/spiderman2/session.*` | Per-Core state outside guest RAM: the web zip |
+| `enterelectro::Runtime` | `titles/spiderman2/runtime.*` | The `submitFrame` override, the frame driver, the draw replay, the overlay loader, the stage autosave layout, the web zip setting, the run report |
+| `enterelectro::Session` | `titles/spiderman2/session.*` | Per-Core state outside guest RAM: the web zip, the HUD edges, the draw replay |
 | `enterelectro::OverlayLoader` | `titles/spiderman2/overlay_loader.*` | The overlay relocator `FUN_8001EEF0` override: each relocated `NAME.bin` heap block becomes one code image |
 | `enterelectro::FrameDriver` | `titles/spiderman2/frame_driver.*` | Enters crt0 at the admitted entry; one budgeted turn and one fence per host step delivering `Timing::takeStepFields` fields, each clocking the SPU, presented if `submitFrame` ran; the level warp, applied when a turn stopped in the gameplay loop's frame wait (`Field_spin` returning to `0x80031E94`) |
 | facts | `titles/spiderman2/guest_facts.h` | `submitFrame`, VSync and its counter, the libapi DMA callback table, the overlay relocator and heap block header, pad buffers, the overlay list, the gameplay loop's frame wait and the level warp layout |

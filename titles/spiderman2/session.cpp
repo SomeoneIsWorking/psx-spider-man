@@ -10,7 +10,7 @@
 
 namespace spider::enterelectro {
 
-Session::Session() : webZip_(webZipLayout) {}
+Session::Session() : webZip_(webZipLayout), drawReplay_(replayLayout) {}
 
 Session &session(Core &core) {
   auto *found =

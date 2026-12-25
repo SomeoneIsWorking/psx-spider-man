@@ -1,5 +1,6 @@
 #pragma once
 
+#include "execution/guest_execution.h"
 #include "execution_exit.h"
 #include "game_runtime.h"
 #include "runtime/level_warp.h"
@@ -7,7 +8,6 @@
 #include "spiderman1/screen_skip.h"
 
 #include <cstdint>
-#include <functional>
 #include <string>
 
 class Core;
@@ -21,8 +21,6 @@ namespace spider::spider1 {
 // fields.
 class FrameDriver final : public psx::game::FrameDriver {
 public:
-  using ExecuteSlice = std::function<psx::cpu::ExecutionResult(Core &, std::uint32_t)>;
-
   // `execute` runs one guest turn from an address; the product passes `executeHostTurn`.
   FrameDriver(Game &game, ExecuteSlice execute);
 

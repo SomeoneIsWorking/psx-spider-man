@@ -187,7 +187,7 @@ void Runtime::registerOverrides(Game &game) {
   OptionsMenu::install<optionsMenuLayout>(game.core);
   SoundSettings::install<soundLayout>(game.core);
   render::ScreenWidening::install<screenLayout>(game.core);
-  DrawReplay::registerOverrides(game.core);
+  replay::DrawReplay::registerOverrides(game.core);
   StageAutosave::registerOverrides<stageAutosave>(game.core);
 }
 
@@ -200,7 +200,7 @@ std::unique_ptr<psx::game::FrameDriver> Runtime::createFrameDriver(Game &game) {
 }
 
 psx::present::ReplayFrame *Runtime::replayFrame(Core &core) {
-  return &session(core).drawReplay.frame();
+  return &session(core).drawReplay().frame();
 }
 
 std::span<const psx::game::TitleIntSetting> Runtime::titleIntSettings() const {
@@ -224,8 +224,7 @@ bool Runtime::quickSaveReady(Core &core) const {
 }
 
 void Runtime::reportRun(Core &core) const {
-  session(core).drawReplay.poses().report();
-  session(core).drawReplay.camera().report();
+  session(core).drawReplay().report();
 }
 
 void Runtime::stockCdReadLanded(Core &core, const psx::cd::StockReadLanding &landing) {

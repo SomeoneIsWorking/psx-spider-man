@@ -1,22 +1,21 @@
-#include "spiderman1/camera_blend.h"
+#include "replay/camera_blend.h"
 
-#include "spiderman1/guest_layout.h"
-#include "spiderman1/session.h"
+#include "replay/draw_replay.h"
 
 #include "core.h"
 #include "guest_abi.h"
 #include "guest_call.h"
 #include "motion_set.h"
-#include "native_dispatch.h"
 #include "r3000.h"
 
+#include <algorithm>
 #include <cmath>
 #include <lucent/log.h>
 
-namespace spider::spider1 {
+namespace spider::replay {
 namespace {
 
-constexpr std::string_view owner = "Spider-Man 1 camera blend";
+constexpr std::string_view owner = "Spider camera blend";
 
 // Scratch quaternions on the guest stack, below a saved ra.
 constexpr int frameBytes = 0x58;
@@ -36,32 +35,54 @@ void writeWords(Core &core, std::uint32_t address, std::span<const std::uint32_t
 
 } // namespace
 
-void CameraBlend::registerOverrides(Core &core) {
-  psx::cpu::installNativeOverride(
-      core, cameraBuildView, "Spider-Man 1 camera blend", buildViewOverride);
-}
-
 void CameraBlend::report() const {
   lucent::info("replay",
-               "Spider-Man 1 camera: {} views built blended, {} built as the later tick",
+               "{} camera: {} views built blended, {} built as the later tick",
+               layout_.title,
                blended_,
                unpaired_);
 }
 
 void CameraBlend::buildViewOverride(Core *core) {
-  DrawReplay &replay = session(*core).drawReplay;
+  DrawReplay &replay = DrawReplay::of(*core);
   replay.camera().buildView(*core, replay.frame().replaying());
 }
 
-CameraBlend::View CameraBlend::read(Core &core, std::uint32_t record) {
-  View view{.record = record, .created = core.mem_r32(camerasCreated)};
+CameraBlend::View CameraBlend::read(Core &core, std::uint32_t record) const {
+  const std::uint32_t mode = core.mem_r32(record + layout_.camera.mode);
+  View view{.record = record,
+            .created = core.mem_r32(layout_.camera.created),
+            .placed = std::ranges::find(cameraPlacedModes, mode) != cameraPlacedModes.end()};
   for (std::uint32_t i = 0; i < view.eye.size(); ++i) {
     view.eye[i] = core.mem_r32(record + cameraEye + 4u * i);
   }
   for (std::uint32_t i = 0; i < view.orientation.size(); ++i) {
-    view.orientation[i] = core.mem_r32(record + cameraOrientation + 4u * i);
+    view.orientation[i] = core.mem_r32(record + layout_.camera.orientation + 4u * i);
   }
   return view;
+}
+
+bool CameraBlend::follows(Core &core, const View &now) const {
+  if (!drawn_ || drawn_->record != now.record || drawn_->created != now.created) {
+    return false;
+  }
+  if (drawn_->placed != now.placed &&
+      (drawn_->placed || core.mem_r32(now.record + layout_.camera.timeLeft) == 0u)) {
+    return false;
+  }
+  if (now.orientation == drawn_->orientation) {
+    return true;
+  }
+  // Quat_slerp negates its start in place to take the shorter arc.
+  bool same = true;
+  bool negated = true;
+  for (std::uint32_t i = 0; i < now.orientation.size(); ++i) {
+    const std::uint32_t began =
+        core.mem_r32(now.record + layout_.camera.previousOrientation + 4u * i);
+    same = same && began == drawn_->orientation[i];
+    negated = negated && began == 0u - drawn_->orientation[i];
+  }
+  return same || negated;
 }
 
 void CameraBlend::buildView(Core &core, std::optional<float> replaying) {
@@ -69,17 +90,17 @@ void CameraBlend::buildView(Core &core, std::optional<float> replaying) {
   const View now = read(core, record);
   if (!replaying) {
     drawn_ = now;
-  } else if (drawn_ && drawn_->record == record && drawn_->created == now.created) {
+  } else if (held_ = !follows(core, now); held_) {
+    ++unpaired_;
+  } else {
     ++blended_;
     blend(core, *drawn_, now, *replaying);
     core.r[psx::cpu::kA0] = record;
-  } else {
-    ++unpaired_;
   }
-  (void)psx::cpu::callOriginalOrPropagate(core, cameraBuildView);
+  (void)psx::cpu::callOriginalOrPropagate(core, layout_.camera.buildView);
 }
 
-void CameraBlend::blend(Core &core, const View &earlier, const View &now, float t) {
+void CameraBlend::blend(Core &core, const View &earlier, const View &now, float t) const {
   using psx::present::Motion;
   for (std::uint32_t i = 0; i < now.eye.size(); ++i) {
     core.mem_w32(now.record + cameraEye + 4u * i,
@@ -91,12 +112,12 @@ void CameraBlend::blend(Core &core, const View &earlier, const View &now, float 
   writeWords(core, base + laterAt, now.orientation);
   psx::cpu::callGuestNow(core,
                          owner,
-                         quaternionSlerp,
+                         layout_.camera.slerp,
                          base + earlierAt,
                          base + laterAt,
                          static_cast<std::uint32_t>(std::lround(t * 0x1000)),
                          base + blendedAt);
-  const std::uint32_t shaken = now.record + cameraShakenOrientation;
+  const std::uint32_t shaken = now.record + layout_.camera.shakenOrientation;
   bool shaking = false;
   for (std::uint32_t i = 0; i < now.orientation.size(); ++i) {
     shaking = shaking || core.mem_r32(shaken + 4u * i) != now.orientation[i];
@@ -114,8 +135,10 @@ void CameraBlend::blend(Core &core, const View &earlier, const View &now, float 
                                                0u - now.orientation[2],
                                                now.orientation[3]};
   writeWords(core, base + inverseAt, conjugate);
-  psx::cpu::callGuestNow(core, owner, quaternionMultiply, base + laterAt, shaken, base + inverseAt);
-  psx::cpu::callGuestNow(core, owner, quaternionMultiply, shaken, base + laterAt, base + blendedAt);
+  psx::cpu::callGuestNow(
+      core, owner, layout_.camera.multiply, base + laterAt, shaken, base + inverseAt);
+  psx::cpu::callGuestNow(
+      core, owner, layout_.camera.multiply, shaken, base + laterAt, base + blendedAt);
 }
 
-} // namespace spider::spider1
+} // namespace spider::replay

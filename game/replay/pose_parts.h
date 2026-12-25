@@ -2,16 +2,19 @@
 // part by part.
 #pragma once
 
+#include "replay/layout.h"
+
 #include <cstdint>
 #include <span>
 #include <vector>
 
 class Core;
 
-namespace spider::spider1 {
+namespace spider::replay {
 
 // Parts the record's bank declares; 0 or more than posePartLimit when it has no pose to read.
-[[nodiscard]] std::uint32_t posePartCount(Core &core, std::uint32_t record);
+[[nodiscard]] std::uint32_t
+posePartCount(Core &core, const ObjectLayout &layout, std::uint32_t record);
 // A pose in guest memory: its first part's address and its part count.
 struct PoseAt {
   std::uint32_t address = 0;
@@ -22,4 +25,4 @@ struct PoseAt {
 [[nodiscard]] std::vector<std::uint16_t>
 blendPose(std::span<const std::uint16_t> from, std::span<const std::uint16_t> to, float t);
 
-} // namespace spider::spider1
+} // namespace spider::replay

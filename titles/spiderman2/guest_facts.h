@@ -1,6 +1,7 @@
 #pragma once
 
 #include "render/prompt_icons.h"
+#include "replay/layout.h"
 #include "runtime/controls.h"
 #include "runtime/level_warp.h"
 #include "runtime/options_menu.h"
@@ -9,6 +10,7 @@
 #include "runtime/web_zip.h"
 #include "stock_pad_buffers.h"
 
+#include <array>
 #include <cstdint>
 
 namespace spider::enterelectro {
@@ -133,6 +135,43 @@ inline constexpr OptionsMenu::Layout optionsMenuLayout{
     .pauseMenu = 0x800C18C8u,
     .restartText = 0x800A3838u,
     .optionsText = 0x800C1A7Cu,
+};
+
+// The gameplay loop's draw, which replay interpolation runs again: Render_walk 0x800316FC, then
+// OT_compact 0x8008BFA8 (0x80030ACC between them is empty). The object lists are in Render_walk's
+// order; 0x800C21B0 is Enter Electro's own. While [0x800C2050] is set the loop draws one object's
+// screen through 0x80031CC0 instead, which is not replayed.
+inline constexpr std::array<std::uint32_t, 10> objectLists{0x800C2714u,
+                                                           0x800C2324u,
+                                                           0x800C21F4u,
+                                                           0x800C21F8u,
+                                                           0x800C2328u,
+                                                           0x800C1E58u,
+                                                           0x800C21B0u,
+                                                           0x800C1E1Cu,
+                                                           0x800C2330u,
+                                                           0x800C1EC8u};
+inline constexpr replay::Layout replayLayout{
+    .title = "Enter Electro",
+    .renderWalk = 0x800316FCu,
+    .orderingTableCompact = 0x8008BFA8u,
+    .drawBuffer = 0x800C2484u,
+    .camera = {.update = 0x8007D4C4u,
+               .buildView = 0x8007C2D0u,
+               .orientation = 0x1CCu,
+               .shakenOrientation = 0x1FCu,
+               .previousOrientation = 0x1ECu,
+               .mode = 0x288u,
+               .timeLeft = 0x2A4u,
+               .created = 0x800C2998u,
+               .slerp = 0x80078088u,
+               .multiply = 0x80077930u},
+    .objects = {.lists = objectLists,
+                .turn = 0x148u,
+                .animation = webZipLayout.animation,
+                .precomputedPose = 0x168u,
+                .poseFetch = 0x8001053Cu,
+                .bankPartTables = 0x800ACEE8u},
 };
 inline constexpr render::PromptIcons::Layout promptIconsLayout{.textures = 0x800AFFE8u};
 

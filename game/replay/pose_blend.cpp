@@ -1,17 +1,15 @@
-#include "spiderman1/pose_blend.h"
+#include "replay/pose_blend.h"
 
-#include "spiderman1/guest_layout.h"
-#include "spiderman1/pose_parts.h"
-#include "spiderman1/session.h"
+#include "replay/draw_replay.h"
+#include "replay/pose_parts.h"
 
 #include "core.h"
 #include "guest_call.h"
-#include "native_dispatch.h"
 
 #include <algorithm>
 #include <lucent/log.h>
 
-namespace spider::spider1 {
+namespace spider::replay {
 
 void PoseBlend::openPass() {
   drawn_.swap(drawing_);
@@ -27,8 +25,10 @@ void PoseBlend::restore(Core &core) {
 
 void PoseBlend::report() const {
   lucent::info("replay",
-               "Spider-Man 1 fetched poses (records without a precomputed pose): {} drawn blended, "
-               "{} drawn as the later tick",
+               "{} fetched poses (records without a precomputed pose): {} drawn blended, {} drawn "
+               "as the later "
+               "tick",
+               layout_.title,
                blended_,
                unpaired_);
 }
@@ -41,14 +41,14 @@ const PoseBlend::Pose *PoseBlend::drawnPose(std::uint32_t record) const {
 void PoseBlend::fetch(Core &core, std::optional<float> replaying) {
   const std::uint32_t record = core.r[psx::cpu::kA0];
   psx::cpu::callOriginalToReturn(
-      core, poseFetch, psx::cpu::ExecutionBudget::currentTurn(core), "Spider-Man 1 pose");
+      core, layout_.objects.poseFetch, psx::cpu::ExecutionBudget::currentTurn(core), "Spider pose");
   const std::uint32_t pose = core.r[psx::cpu::kV0];
-  const std::uint32_t parts = posePartCount(core, record);
+  const std::uint32_t parts = posePartCount(core, layout_.objects, record);
   if (parts == 0u || parts > posePartLimit) {
     return;
   }
   Pose later{.record = record,
-             .animation = core.mem_r16(record + objectAnimation),
+             .animation = core.mem_r16(record + layout_.objects.animation),
              .bank = core.mem_r8(record + objectBankByte),
              .halves = readPose(core, {.address = pose, .parts = parts})};
   if (!replaying) {
@@ -73,12 +73,8 @@ void PoseBlend::fetch(Core &core, std::optional<float> replaying) {
 }
 
 void PoseBlend::fetchOverride(Core *core) {
-  DrawReplay &replay = session(*core).drawReplay;
+  DrawReplay &replay = DrawReplay::of(*core);
   replay.poses().fetch(*core, replay.frame().replaying());
 }
 
-void PoseBlend::registerOverrides(Core &core) {
-  psx::cpu::installNativeOverride(core, poseFetch, "Spider-Man 1 pose blend", fetchOverride);
-}
-
-} // namespace spider::spider1
+} // namespace spider::replay

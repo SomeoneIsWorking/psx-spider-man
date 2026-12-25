@@ -49,8 +49,8 @@ Success conditions:
 Constraints and non-goals:
 
 - Retail GTE/OT output may remain a diagnostic oracle, never native-producer input.
-- Enter Electro exposes neither Spider-Man's native renderer nor 60fps option until it owns its own
-  equivalent title-derived product; the current absence is a gap, not a permanent exception.
+- Enter Electro does not expose Spider-Man's native renderer until it owns its own equivalent
+  title-derived product; the current absence is a gap, not a permanent exception.
 - The 60fps outcome is true interpolation; frame duplication or retiming guest output is not success.
 
 Related state: S005, S006, S007, S008, S009, S010, S016.

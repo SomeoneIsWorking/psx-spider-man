@@ -25,6 +25,11 @@ public:
   const psx::present::OutlineGlyphs *outlineGlyphs(Core &core) const override;
   // In play and on the pause menu; not in a movie, on a comic page or in the front end.
   bool quickSaveReady(Core &core) const override;
+  psx::present::ReplayFrame *replayFrame(Core &core) override;
+  // The gameplay loop runs at two fields per frame (30 fps).
+  bool interpolates() const override {
+    return true;
+  }
   void reportRun(Core &core) const override;
   const psx::game::TitleDebugMenu &debugMenu() const override {
     return debugMenu_;

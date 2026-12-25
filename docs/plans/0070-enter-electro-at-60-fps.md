@@ -21,6 +21,24 @@ again with the camera, the objects and the poses blended halfway, then rolled ba
 3. Code both games need moves to the shared `game/`, with each title's addresses as data; no copy of the first game's files.
 4. The defects of issue 0069 must not come back here: the camera is blended once, and his turn (+0x160) is blended.
 
+## Done (2026-12-25)
+
+- The replay is `game/replay/`, one code for both games over each title's `replay::Layout`. Both defects of 0069 stay fixed.
+- The frame driver already ended its loop on two fields. A gameplay frame whose work crosses a field edge is now one present of all its
+  fields (`executeGameplayFrame`, both games), not a one-field present in the middle of the work.
+- A script that lets the camera go puts the eye at Spider-Man in one update while the orientation only eases. The in-between showed a view
+  of neither side; it is a cut now, in both games (`e2m1_t`, `e3m0_t`, `l2a1_t` looked at).
+- Films at 960x540 of a run, swing, fall, climb, fight, pause, level change and three opening scenes: he, the camera, enemies and the world
+  move on every picture. The part of a step that alternates (0 is even, 1 is 30 fps): swing 0.11 to 0.26, fall 0.11, climb and street 0.12
+  to 0.36. Spider-Man 1's height in the fall: 0.14.
+- The Picture page offers 60 FPS in Enter Electro.
+
+## Left
+
+- Issue 0072: after a frame of three fields the picture stays at 30 a second until the next cut. The change is psxport's, one line, tried.
+- Issue 0071: textures that scroll move at 30 fps.
+- Doors inside a level were not filmed.
+
 ## Done when
 
 Spider-Man, the camera, enemies and the world move on every picture while he runs, swings, falls and climbs, measured with psxport

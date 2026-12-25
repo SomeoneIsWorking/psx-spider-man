@@ -1,7 +1,6 @@
-#include "spiderman1/object_motion.h"
+#include "replay/object_motion.h"
 
-#include "spiderman1/guest_layout.h"
-#include "spiderman1/pose_parts.h"
+#include "replay/pose_parts.h"
 
 #include "core.h"
 
@@ -9,7 +8,7 @@
 #include <cstdlib>
 #include <lucent/log.h>
 
-namespace spider::spider1 {
+namespace spider::replay {
 namespace {
 
 constexpr std::uint32_t kBankMask = 0xFF000000u;
@@ -20,15 +19,12 @@ constexpr std::uint32_t kModelMask = 0xFFFF0000u;
 void ObjectMotion::sample(Core &core) {
   std::swap(from_, to_);
   to_.clear();
-  for (const std::uint32_t list : objectLists) {
+  for (const std::uint32_t list : layout_.lists) {
     std::uint32_t count = 0;
     for (std::uint32_t record = core.mem_r32(list); record != 0u;
          record = core.mem_r32(record + objectNext)) {
       if (++count > objectListLimit) {
-        lucent::error("replay",
-                      "Spider-Man 1 object list 0x{:08X} runs past {} records",
-                      list,
-                      objectListLimit);
+        lucent::error("replay", "object list 0x{:08X} runs past {} records", list, objectListLimit);
         std::abort();
       }
       Object &object = to_.emplace_back(Object{.record = record});
@@ -42,12 +38,12 @@ void ObjectMotion::sample(Core &core) {
       if ((flags & objectFlagArticulated) != 0u) {
         psx::gte::RotationWords &turn = object.turn.emplace();
         for (std::uint32_t i = 0; i < turn.size(); ++i) {
-          turn[i] = core.mem_r32(record + objectTurn + 4u * i);
+          turn[i] = core.mem_r32(record + layout_.turn + 4u * i);
         }
       }
-      const std::uint32_t parts = posePartCount(core, record);
+      const std::uint32_t parts = posePartCount(core, layout_, record);
       if ((flags & objectFlagPosePrecomputed) != 0u && parts != 0u && parts <= posePartLimit) {
-        object.pose = core.mem_r32(record + objectPrecomputedPose);
+        object.pose = core.mem_r32(record + layout_.precomputedPose);
         object.halves = readPose(core, {.address = object.pose, .parts = parts});
       }
     }
@@ -103,13 +99,12 @@ psx::present::MotionCount ObjectMotion::write(psx::present::GuestRedraw &redraw,
              psx::present::blendedWord(Motion::Angle12Low, from->words[4], object.words[4], t),
          .later = object.words[4]});
     if (object.turn && from->turn) {
-      psx::gte::RotationWords turn =
-          psx::present::rotationBetween(*from->turn, *object.turn, t);
+      psx::gte::RotationWords turn = psx::present::rotationBetween(*from->turn, *object.turn, t);
       // The ninth halfword's neighbour is another field.
       turn.back() = (turn.back() & 0xFFFFu) | (object.turn->back() & 0xFFFF0000u);
       for (std::uint32_t i = 0; i < turn.size(); ++i) {
         put(redraw,
-            {.address = object.record + objectTurn + 4u * i,
+            {.address = object.record + layout_.turn + 4u * i,
              .blended = turn[i],
              .later = (*object.turn)[i]});
       }
@@ -129,4 +124,4 @@ psx::present::MotionCount ObjectMotion::write(psx::present::GuestRedraw &redraw,
   return count;
 }
 
-} // namespace spider::spider1
+} // namespace spider::replay

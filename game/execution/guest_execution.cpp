@@ -23,4 +23,15 @@ bool reportExecutionResult(const Core &core,
   return false;
 }
 
+psx::cpu::ExecutionResult executeGameplayFrame(Core &core, const ExecuteSlice &execute) {
+  psx::cpu::ExecutionResult result = execute(core, core.pc);
+  for (std::uint32_t crossed = 1; crossed < longestGameplayFrame; ++crossed) {
+    if (result.reason != psx::cpu::ExecutionExitReason::BudgetExhausted || result.cycles == 0) {
+      break;
+    }
+    result = execute(core, result.guestPc);
+  }
+  return result;
+}
+
 } // namespace spider

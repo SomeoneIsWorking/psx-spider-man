@@ -58,7 +58,9 @@ void FrameDriver::stepFrame(Core &core, std::uint32_t) {
     deliverLoadField(core, core.pc);
     return;
   }
-  const psx::cpu::ExecutionResult result = execute_(core, core.pc);
+  const psx::cpu::ExecutionResult result = core.pc == gameLoopFrameWaitReturn
+                                               ? executeGameplayFrame(core, execute_)
+                                               : execute_(core, core.pc);
   // A spent cycle budget is a field of guest time: deliver it; the next turn resumes there.
   if (result.reason == psx::cpu::ExecutionExitReason::BudgetExhausted && result.cycles != 0) {
     deliverWaitField(core, result.guestPc);
@@ -149,7 +151,7 @@ void FrameDriver::traceMode(Core &core) {
   if (mode == traceMode_ && level == traceLevel_) {
     return;
   }
-  const std::uint32_t player = core.mem_r32(objectLists[2]);
+  const std::uint32_t player = core.mem_r32(playerList);
   lucent::info(
       "load",
       "mode {} -> {} level {} -> {} at displayed {} undisplayed {} player 0x{:08X} at {} {} {}",
@@ -160,9 +162,11 @@ void FrameDriver::traceMode(Core &core) {
       displayedFields_,
       undisplayedFields_,
       player,
-      player != 0u ? static_cast<std::int32_t>(core.mem_r32(player + objectPosition)) : 0,
-      player != 0u ? static_cast<std::int32_t>(core.mem_r32(player + objectPosition + 4u)) : 0,
-      player != 0u ? static_cast<std::int32_t>(core.mem_r32(player + objectPosition + 8u)) : 0);
+      player != 0u ? static_cast<std::int32_t>(core.mem_r32(player + replay::objectPosition)) : 0,
+      player != 0u ? static_cast<std::int32_t>(core.mem_r32(player + replay::objectPosition + 4u))
+                   : 0,
+      player != 0u ? static_cast<std::int32_t>(core.mem_r32(player + replay::objectPosition + 8u))
+                   : 0);
   traceMode_ = mode;
   traceLevel_ = level;
 }
