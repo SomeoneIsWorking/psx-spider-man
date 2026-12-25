@@ -3,6 +3,9 @@
 Play Neversoft's *Spider-Man* and Vicarious Visions' *Spider-Man 2: Enter Electro* on your PC, from your own
 PlayStation discs. One program holds both and asks which one to play.
 
+[![Watch the trailer](docs/media/trailer.jpg)](https://youtu.be/w2QuTQ0jjNc)
+*[Watch the trailer](https://youtu.be/w2QuTQ0jjNc) (33 seconds), or its [upright version](https://youtube.com/shorts/rc1XVq_mp2o) for phones.*
+
 | Spider-Man | Spider-Man 2: Enter Electro |
 |---|---|
 | ![Spider-Man swinging over a rooftop at 16:9](docs/media/spider-man-swing.jpg) | ![Beast and Spider-Man on a roof at 16:9](docs/media/enter-electro-beast.jpg) |

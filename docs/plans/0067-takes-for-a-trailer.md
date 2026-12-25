@@ -27,4 +27,5 @@ Left out:
 
 The cut is `tools/trailer_shots.json`, the end card `tools/trailer_card.json` (psxport 0294).
 
-On hold since 2026-12-25 (user): the published trailer was deleted, and none is made until Enter Electro is interpolated (0070).
+The music is the first game's title screen, recorded with psxport `tools/port/game_music.py` (33.6 seconds from its first note to its own end, 100.1 beats a
+minute). Public since 2026-12-25: <https://youtu.be/w2QuTQ0jjNc>, Short <https://youtube.com/shorts/rc1XVq_mp2o>.

@@ -139,6 +139,7 @@ TAKES = {
     # 60 fps
     "s1_fps_30": Take("s1_night", 360, CHASE, FIELDS_30, "s1_night"),
     "s1_fps_60": Take("s1_night", 360, CHASE, pair="s1_night"),
+    "s2_fps_30": Take("s2_dusk", 360, CHASE, FIELDS_30, "s2_wide"),  # beside s2_wide_169
     # The original's resolution and the highest
     "s1_sharp_native": Take("s1_scorpion", 330, BRAWL, NATIVE, "s1_sharp"),
     "s1_sharp": Take("s1_scorpion", 330, BRAWL, pair="s1_sharp"),

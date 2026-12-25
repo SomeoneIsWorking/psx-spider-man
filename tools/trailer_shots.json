@@ -1,7 +1,7 @@
 {
  "music": "scratch/film/music.wav",
  "music_from": 0,
- "bpm": 116,
+ "bpm": 100.1,
  "music_db": -3,
  "sfx_db": -13,
  "shots": [
@@ -9,7 +9,7 @@
    "name": "s1_wide",
    "src": "scratch/film/takes/s1_wide_43.mov",
    "frame": 60,
-   "beats": 8,
+   "beats": 5,
    "caption": "Widescreen",
    "zoom": 1.0,
    "pzoom": 1.0,
@@ -24,7 +24,7 @@
    "name": "s2_wide",
    "src": "scratch/film/takes/s2_wide_43.mov",
    "frame": 30,
-   "beats": 5,
+   "beats": 4,
    "caption": "Widescreen",
    "zoom": 1.0,
    "pzoom": 1.0,
@@ -39,8 +39,8 @@
    "name": "fps",
    "src": "scratch/film/takes/s1_fps_60.mov",
    "frame": 80,
-   "beats": 7,
-   "caption": "60 fps in the first game",
+   "beats": 4,
+   "caption": "60 fps in both games",
    "zoom": 1.0,
    "pzoom": 1.0,
    "panels": [
@@ -57,10 +57,31 @@
    "cy": 0.55
   },
   {
+   "name": "fps2",
+   "src": "scratch/film/takes/s2_wide_169.mov",
+   "frame": 80,
+   "beats": 3,
+   "caption": "60 fps in both games",
+   "zoom": 1.0,
+   "pzoom": 1.0,
+   "panels": [
+    {
+     "src": "scratch/film/takes/s2_fps_30.mov",
+     "label": "Original: 30 fps"
+    },
+    {
+     "src": "scratch/film/takes/s2_wide_169.mov",
+     "label": "60 fps"
+    }
+   ],
+   "aspect": 1.05,
+   "cy": 0.55
+  },
+  {
    "name": "sharp1",
    "src": "scratch/film/takes/s1_sharp.mov",
    "frame": 35,
-   "beats": 5,
+   "beats": 3,
    "caption": "Sharper 3D",
    "zoom": 1.9,
    "pzoom": 1.0,
@@ -82,7 +103,7 @@
    "name": "sharp2",
    "src": "scratch/film/takes/s2_sharp.mov",
    "frame": 60,
-   "beats": 5,
+   "beats": 3,
    "caption": "Sharper 3D",
    "zoom": 1.9,
    "pzoom": 1.0,
@@ -104,7 +125,7 @@
    "name": "webs",
    "src": "scratch/film/takes/s1_webs.mov",
    "frame": 80,
-   "beats": 8,
+   "beats": 5,
    "caption": "A key for every web move",
    "zoom": 1.0,
    "pzoom": 1.0
@@ -124,7 +145,7 @@
    "name": "options1",
    "src": "scratch/film/takes/s1_options.mov",
    "frame": 330,
-   "beats": 4,
+   "beats": 3,
    "caption": "Change every key",
    "zoom": 1.0,
    "pzoom": 1.0,
@@ -135,18 +156,7 @@
    "name": "touch1",
    "src": "scratch/film/takes/s1_touch.mov",
    "frame": 140,
-   "beats": 6,
-   "caption": "Touch controls",
-   "zoom": 1.0,
-   "pzoom": 1.0,
-   "above": true,
-   "paspect": 1.7778
-  },
-  {
-   "name": "touch2",
-   "src": "scratch/film/takes/s2_touch.mov",
-   "frame": 60,
-   "beats": 5,
+   "beats": 3,
    "caption": "Touch controls",
    "zoom": 1.0,
    "pzoom": 1.0,
@@ -156,8 +166,8 @@
   {
    "name": "quick",
    "src": "scratch/film/takes/s1_quick.mov",
-   "frame": 5,
-   "beats": 12,
+   "frame": 60,
+   "beats": 9,
    "caption": "Quick save, quick load",
    "zoom": 1.0,
    "pzoom": 1.0,
@@ -168,7 +178,7 @@
    "name": "speed",
    "src": "scratch/film/takes/s1_speed.mov",
    "frame": 5,
-   "beats": 4,
+   "beats": 3,
    "caption": "Triple speed when you want it",
    "zoom": 1.0,
    "pzoom": 1.0,
@@ -185,6 +195,6 @@
   "landscape": "scratch/film/card/card-landscape.mov",
   "portrait": "scratch/film/card/card-portrait.mov",
   "frame": 0,
-  "beats": 12
+  "beats": 8
  }
 }
