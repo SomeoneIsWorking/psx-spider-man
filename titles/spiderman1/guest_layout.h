@@ -62,6 +62,7 @@ inline constexpr replay::Layout replayLayout{
                 .precomputedPose = 0x180u,
                 .poseFetch = 0x80010614u,
                 .bankPartTables = 0x800A0914u},
+    .clock = {.fields = 0x800B546Cu, .lastDrawn = 0x800B5954u},
 };
 
 // Non-zero while the level runs as an attract demo: FUN_80017AF4 draws the DEMO caption.

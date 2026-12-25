@@ -43,6 +43,7 @@ add_library(spider_shared STATIC
   game/render/hud_edges.cpp
   game/render/iris_wipe.cpp
   game/render/pause_screen.cpp
+  game/render/screen_copy.cpp
   game/render/prompt_icons.cpp
   game/render/screen_window.cpp
   game/render/screen_cull.cpp
@@ -53,6 +54,7 @@ add_library(spider_shared STATIC
   game/replay/camera_blend.cpp
   game/replay/draw_replay.cpp
   game/replay/draw_section.cpp
+  game/replay/clock_motion.cpp
   game/replay/object_motion.cpp
   game/replay/pose_blend.cpp
   game/replay/pose_parts.cpp)

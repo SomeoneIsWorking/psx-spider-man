@@ -12,7 +12,8 @@ namespace spider::replay {
 
 DrawReplay::DrawReplay(const Layout &layout)
     : layout_(layout), poses_(layout), camera_(layout), section_(layout, poses_),
-      objects_(layout.objects), sources_{&objects_}, frame_(section_, {}, sources_) {}
+      objects_(layout.objects), clock_(layout.clock), sources_{&objects_, &clock_},
+      frame_(section_, {}, sources_) {}
 
 DrawReplay &DrawReplay::of(Core &core) {
   auto *found =

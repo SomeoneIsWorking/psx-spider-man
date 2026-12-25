@@ -166,6 +166,8 @@ constexpr render::ScreenLayout screenLayout{
     .hudCompass = 0x800721E4u,
     .pauseBacking = 0x8007590Cu,
     .pauseMenu = 0x8001935Cu,
+    .barDraw = 0x800788BCu,
+    .moveImage = 0x8008E3B4u,
 };
 
 } // namespace

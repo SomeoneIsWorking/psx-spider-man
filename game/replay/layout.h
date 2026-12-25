@@ -43,6 +43,12 @@ struct ObjectLayout {
   std::uint32_t bankPartTables = 0;
 };
 
+// The field clock the draw reads, and the copy View_publish keeps of it as of the last draw.
+struct ClockLayout {
+  std::uint32_t fields = 0;
+  std::uint32_t lastDrawn = 0;
+};
+
 struct Layout {
   const char *title = "";
   // Render_walk draws the world and the object lists into the OT the frame cleared; OT_compact(ot,
@@ -53,6 +59,7 @@ struct Layout {
   std::uint32_t drawBuffer = 0;
   CameraLayout camera;
   ObjectLayout objects;
+  ClockLayout clock;
 };
 
 // A draw buffer's OT pointer; DrawOTag starts at the table's last entry.

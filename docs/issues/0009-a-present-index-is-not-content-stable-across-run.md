@@ -1,13 +1,16 @@
 ---
 id: 9
 title: a present INDEX is not content-stable across runs — before/after comparisons at a fixed index can compare different scenes
-status: open
+status: resolved
 state_items: S011
 symptom: present 4500 showed a corrupted city skyline in one run and a pause screen in another, on builds minutes apart; 'the same frame' is not the same frame
 tags: method,instrument,measurement,trap
 created: 2026-08-06
-updated: 2026-12-05
+updated: 2026-12-25
 ---
+
+> **2026-12-25, closed.** A rule for measuring, not a defect. Pictures are compared from a saved state (`state save|load`, `step`) now,
+> not by a present's number.
 
 > **Transcripts 2026-12-05:** the session logs only list this file; no user word on it and no change to the method since 2026-08-21. Stays open.
 

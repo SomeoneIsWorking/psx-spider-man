@@ -14,6 +14,8 @@ class PauseScreen {
 public:
   static void backing(Core &core, const ScreenLayout &layout);
   static void menu(Core &core, const ScreenLayout &layout);
+  // The streak of every other screen with a button line (game over, training).
+  static void bar(Core &core, const ScreenLayout &layout);
 };
 
 } // namespace spider::render

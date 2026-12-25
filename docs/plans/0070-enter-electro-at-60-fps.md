@@ -35,8 +35,6 @@ again with the camera, the objects and the poses blended halfway, then rolled ba
 
 ## Left
 
-- Issue 0072: after a frame of three fields the picture stays at 30 a second until the next cut. The change is psxport's, one line, tried.
-- Issue 0071: textures that scroll move at 30 fps.
 - Doors inside a level were not filmed.
 
 ## Done when

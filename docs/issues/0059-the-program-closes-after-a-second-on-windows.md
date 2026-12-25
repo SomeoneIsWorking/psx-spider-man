@@ -1,13 +1,18 @@
 ---
 id: "0059"
 title: The program closes after a second on Windows
-status: investigating
+status: resolved
 symptom: v0.2.0 on Windows 10 opens a terminal window that closes after a second, also with the disc beside it or dropped onto it
 state_items: []
 tags: [windows, release]
 created: 2026-12-22
-updated: 2026-12-22
+updated: 2026-12-25
 ---
+
+> **2026-12-25, resolved in v0.2.1.** The cause is psxport 0232, from reading: v0.2.0's setup screen looked for its font in Linux,
+> Android and macOS folders only, so on Windows it could not open and the program ended; a Spyro player had the same with that
+> version. The crash of psxport 0304 (going back to the selector) is not this: it needs a game to have been played, and the live selector
+> came after v0.2.0. The player has not confirmed; a new report with a current version would be a new issue.
 
 A player reported it on Quiver on 2026-12-14, for v0.2.0.
 

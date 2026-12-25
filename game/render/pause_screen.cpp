@@ -74,4 +74,8 @@ void PauseScreen::menu(Core &core, const ScreenLayout &layout) {
   drawToEdges(core, layout, layout.pauseMenu, "Spider pause menu");
 }
 
+void PauseScreen::bar(Core &core, const ScreenLayout &layout) {
+  drawToEdges(core, layout, layout.barDraw, "Spider button streak");
+}
+
 } // namespace spider::render

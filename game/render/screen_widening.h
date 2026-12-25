@@ -6,6 +6,7 @@
 #include "render/hud_edges.h"
 #include "render/iris_wipe.h"
 #include "render/pause_screen.h"
+#include "render/screen_copy.h"
 #include "render/screen_cull.h"
 #include "render/screen_layout.h"
 #include "render/split_grid.h"
@@ -17,8 +18,9 @@ namespace spider::render {
 
 // The one entry both titles take to widen their view and culls at 16:9: View_publish's side
 // planes, the cull passes, the flagged face writer, the subdivision grid seals and the transition
-// iris, all against ScreenBounds, the level-exit tint and the pause screen's backing over the whole
-// canvas, and the HUD at its edges, at the addresses the title's layout names.
+// iris, all against ScreenBounds, the level-exit tint, a copy of the whole screen and the pause
+// screen's backing over the whole canvas, and the HUD at its edges, at the addresses the title's
+// layout names.
 class ScreenWidening {
 public:
   template <const ScreenLayout &layout> static void install(Core &core) {
@@ -47,6 +49,8 @@ public:
                 .hudCompass = &bound<layout, &HudEdges::drawCompass>,
                 .pauseBacking = &bound<layout, &PauseScreen::backing>,
                 .pauseMenu = &bound<layout, &PauseScreen::menu>,
+                .barDraw = &bound<layout, &PauseScreen::bar>,
+                .moveImage = &bound<layout, &ScreenCopy::moveImage>,
             });
   }
 
@@ -74,6 +78,8 @@ private:
     psx::cpu::NativeFunction hudCompass;
     psx::cpu::NativeFunction pauseBacking;
     psx::cpu::NativeFunction pauseMenu;
+    psx::cpu::NativeFunction barDraw;
+    psx::cpu::NativeFunction moveImage;
   };
   static void install(Core &core, const ScreenLayout &layout, const Handlers &handlers);
 };

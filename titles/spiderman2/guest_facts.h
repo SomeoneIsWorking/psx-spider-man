@@ -172,6 +172,7 @@ inline constexpr replay::Layout replayLayout{
                 .precomputedPose = 0x168u,
                 .poseFetch = 0x8001053Cu,
                 .bankPartTables = 0x800ACEE8u},
+    .clock = {.fields = 0x800C243Cu, .lastDrawn = 0x800C2AB4u},
 };
 inline constexpr render::PromptIcons::Layout promptIconsLayout{.textures = 0x800AFFE8u};
 

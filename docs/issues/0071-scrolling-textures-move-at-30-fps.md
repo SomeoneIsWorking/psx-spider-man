@@ -1,7 +1,7 @@
 ---
 id: 71
 title: Scrolling textures move at 30 fps while the scene moves at 60
-status: open
+status: resolved
 symptom: at 60 fps the electricity on Electro's dome moves on every second picture only
 state_items: S009
 tags: interpolation,material
@@ -19,3 +19,9 @@ any surface that moves by its texture alone keeps the later tick's texture in an
 
 Next: find what moves the dome's texture (coordinates in the model's faces, a texture window, or an upload per frame; an upload cannot be
 halved). Coordinates that the draw reads become another `spider::replay` motion track, wrapping at the texture's size.
+
+**Cause.** The draw writes the texture coordinates of every scrolling face from the field clock (0x8007A764, called by `View_publish` and
+`Render_walk`; Enter Electro 0x80086DA4), and an in-between read the later tick's clock.
+
+**Fix.** `replay::ClockMotion`: an in-between draws at the clock's time between the two ticks. Seen in `e6m3_t`: the electricity moves on
+every picture, by equal steps. Faces whose colours cycle (0x8007ABDC) still change on every second picture.

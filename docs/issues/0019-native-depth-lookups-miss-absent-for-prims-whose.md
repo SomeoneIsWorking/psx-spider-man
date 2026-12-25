@@ -1,13 +1,16 @@
 ---
 id: 19
 title: native depth lookups miss ABSENT for prims whose vertices are stored as spill-mediated halfwords
-status: open
+status: resolved
 state_items: S006
 symptom: depth coverage % below expectation; ABSENT misses dominate; vertices stored via sh after stack spill get no depth record; 39% of prims fall to the 2D band
 tags: RE-08,depth,ndepth,halfword,spill,gte-store,render
 created: 2026-08-24
-updated: 2026-12-05
+updated: 2026-12-25
 ---
+
+> **2026-12-25, closed.** It measured the retired translator's depth tap. Depth now comes from the vertex places and the two games' own
+> cull and face writers (`render::ScreenCull`, `render::FaceWriter`, issue 0045).
 
 > **Records check 2026-12-05: still open.** psxport's vertex place table (`runtime/psx/cpu/vertex_places.h`, `9250c451`) now carries places through SWC2, MFC2, LW and SW, which covers the spill reload below, but not halfword stores (`sh`), which is how these packets are written.
 

@@ -101,6 +101,10 @@ struct ScreenLayout {
   // The pause screen's grey pass with its backing, and its menu.
   std::uint32_t pauseBacking = 0;
   std::uint32_t pauseMenu = 0;
+  // Bar_draw, the streak behind a button line.
+  std::uint32_t barDraw = 0;
+  // libgpu MoveImage.
+  std::uint32_t moveImage = 0;
 };
 
 using LayoutHandler = void (*)(Core &, const ScreenLayout &);

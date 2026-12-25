@@ -44,6 +44,8 @@ void ScreenWidening::install(Core &core, const ScreenLayout &layout, const Handl
   installNativeOverride(core, layout.hudCompass, "Spider HUD compass", handlers.hudCompass);
   installNativeOverride(core, layout.pauseBacking, "Spider pause backing", handlers.pauseBacking);
   installNativeOverride(core, layout.pauseMenu, "Spider pause menu", handlers.pauseMenu);
+  installNativeOverride(core, layout.barDraw, "Spider button streak", handlers.barDraw);
+  installNativeOverride(core, layout.moveImage, "Spider screen copy", handlers.moveImage);
   // Every face of the packed lists is sorted alone by its depth: the world and the articulated
   // models, whose faces keep these sites through the guest face writer. The flagged face writer
   // stores its faces' vertices itself.

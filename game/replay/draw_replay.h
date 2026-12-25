@@ -4,6 +4,7 @@
 #pragma once
 
 #include "replay/camera_blend.h"
+#include "replay/clock_motion.h"
 #include "replay/draw_section.h"
 #include "replay/layout.h"
 #include "replay/object_motion.h"
@@ -59,7 +60,8 @@ private:
   CameraBlend camera_;
   DrawSection section_;
   ObjectMotion objects_;
-  std::array<psx::present::MotionSource *, 1> sources_;
+  ClockMotion clock_;
+  std::array<psx::present::MotionSource *, 2> sources_;
   psx::present::ReplayFrame frame_;
 };
 
