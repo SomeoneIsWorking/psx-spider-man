@@ -33,6 +33,6 @@ picture takes it back.
 
 Next: build, film the swing small and measure his place in every picture (psxport 0294 has the way):
 `PSXPORT_SPIDERMAN_DISC=... python3 tools/trailer.py --size 960x540 --out scratch/film/trial s1_wide_169 s1_fps_60 s1_touch`.
-Even motion alternates near 0; before the fix the height alternated by 0.9 to 1.1 of the step (30 fps: 0.8). Then the first game's 60 fps takes
-are filmed again at full size, the trailer is cut and uploaded again (both versions) and <https://youtu.be/0HR01yblS1Q> is taken down; the fix
-needs a release (held until RecompLauncher follows the updater's file names, psxport 0273).
+Even motion alternates near 0; before the fix the height alternated by 0.9 to 1.1 of the step (30 fps: 0.8). The trailer that showed
+the fault was deleted on 2026-12-25; the next one waits for plan 0070. The fix needs a release (held until RecompLauncher follows the
+updater's file names, psxport 0273).

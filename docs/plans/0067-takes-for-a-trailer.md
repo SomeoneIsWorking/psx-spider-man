@@ -26,3 +26,5 @@ Left out:
 - Dying: the shade of the game over screen ends at the 4:3 edges (issue 0068). `s1_quick` loads before that screen comes.
 
 The cut is `tools/trailer_shots.json`, the end card `tools/trailer_card.json` (psxport 0294).
+
+On hold since 2026-12-25 (user): the published trailer was deleted, and none is made until Enter Electro is interpolated (0070).
