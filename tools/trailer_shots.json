@@ -1,0 +1,190 @@
+{
+ "music": "scratch/film/music.wav",
+ "music_from": 0,
+ "bpm": 116,
+ "music_db": -3,
+ "sfx_db": -13,
+ "shots": [
+  {
+   "name": "s1_wide",
+   "src": "scratch/film/takes/s1_wide_43.mov",
+   "frame": 60,
+   "beats": 8,
+   "caption": "Widescreen",
+   "zoom": 1.0,
+   "pzoom": 1.0,
+   "wipe": {
+    "src": "scratch/film/takes/s1_wide_169.mov",
+    "from": 50,
+    "to": 110
+   },
+   "paspect": 1.7778
+  },
+  {
+   "name": "s2_wide",
+   "src": "scratch/film/takes/s2_wide_43.mov",
+   "frame": 30,
+   "beats": 5,
+   "caption": "Widescreen",
+   "zoom": 1.0,
+   "pzoom": 1.0,
+   "wipe": {
+    "src": "scratch/film/takes/s2_wide_169.mov",
+    "from": 30,
+    "to": 80
+   },
+   "paspect": 1.7778
+  },
+  {
+   "name": "fps",
+   "src": "scratch/film/takes/s1_fps_60.mov",
+   "frame": 80,
+   "beats": 7,
+   "caption": "60 fps in the first game",
+   "zoom": 1.0,
+   "pzoom": 1.0,
+   "panels": [
+    {
+     "src": "scratch/film/takes/s1_fps_30.mov",
+     "label": "Original: 30 fps"
+    },
+    {
+     "src": "scratch/film/takes/s1_fps_60.mov",
+     "label": "60 fps"
+    }
+   ],
+   "aspect": 1.05,
+   "cy": 0.55
+  },
+  {
+   "name": "sharp1",
+   "src": "scratch/film/takes/s1_sharp.mov",
+   "frame": 35,
+   "beats": 5,
+   "caption": "Sharper 3D",
+   "zoom": 1.9,
+   "pzoom": 1.0,
+   "panels": [
+    {
+     "src": "scratch/film/takes/s1_sharp_native.mov",
+     "label": "Original resolution"
+    },
+    {
+     "src": "scratch/film/takes/s1_sharp.mov",
+     "label": "Up to 8 times"
+    }
+   ],
+   "aspect": 1.05,
+   "cy": 0.55,
+   "scaling": "neighbor"
+  },
+  {
+   "name": "sharp2",
+   "src": "scratch/film/takes/s2_sharp.mov",
+   "frame": 60,
+   "beats": 5,
+   "caption": "Sharper 3D",
+   "zoom": 1.9,
+   "pzoom": 1.0,
+   "panels": [
+    {
+     "src": "scratch/film/takes/s2_sharp_native.mov",
+     "label": "Original resolution"
+    },
+    {
+     "src": "scratch/film/takes/s2_sharp.mov",
+     "label": "Up to 8 times"
+    }
+   ],
+   "aspect": 1.05,
+   "cy": 0.55,
+   "scaling": "neighbor"
+  },
+  {
+   "name": "webs",
+   "src": "scratch/film/takes/s1_webs.mov",
+   "frame": 80,
+   "beats": 8,
+   "caption": "A key for every web move",
+   "zoom": 1.0,
+   "pzoom": 1.0
+  },
+  {
+   "name": "options2",
+   "src": "scratch/film/takes/s2_options.mov",
+   "frame": 112,
+   "beats": 3,
+   "caption": "Menus made for each game",
+   "zoom": 1.0,
+   "pzoom": 1.0,
+   "above": true,
+   "paspect": 1.7778
+  },
+  {
+   "name": "options1",
+   "src": "scratch/film/takes/s1_options.mov",
+   "frame": 330,
+   "beats": 4,
+   "caption": "Change every key",
+   "zoom": 1.0,
+   "pzoom": 1.0,
+   "above": true,
+   "paspect": 1.7778
+  },
+  {
+   "name": "touch1",
+   "src": "scratch/film/takes/s1_touch.mov",
+   "frame": 140,
+   "beats": 6,
+   "caption": "Touch controls",
+   "zoom": 1.0,
+   "pzoom": 1.0,
+   "above": true,
+   "paspect": 1.7778
+  },
+  {
+   "name": "touch2",
+   "src": "scratch/film/takes/s2_touch.mov",
+   "frame": 60,
+   "beats": 5,
+   "caption": "Touch controls",
+   "zoom": 1.0,
+   "pzoom": 1.0,
+   "above": true,
+   "paspect": 1.7778
+  },
+  {
+   "name": "quick",
+   "src": "scratch/film/takes/s1_quick.mov",
+   "frame": 5,
+   "beats": 12,
+   "caption": "Quick save, quick load",
+   "zoom": 1.0,
+   "pzoom": 1.0,
+   "above": true,
+   "paspect": 1.7778
+  },
+  {
+   "name": "speed",
+   "src": "scratch/film/takes/s1_speed.mov",
+   "frame": 5,
+   "beats": 4,
+   "caption": "Triple speed when you want it",
+   "zoom": 1.0,
+   "pzoom": 1.0,
+   "sfx_db": -60
+  }
+ ],
+ "caption": {
+  "font": "assets/menu/ArchivoItalic.ttf",
+  "text": "#ffffff",
+  "band": "#1d1a63",
+  "accent": "#e6303c"
+ },
+ "card": {
+  "landscape": "scratch/film/card/card-landscape.mov",
+  "portrait": "scratch/film/card/card-portrait.mov",
+  "frame": 0,
+  "beats": 12
+ }
+}

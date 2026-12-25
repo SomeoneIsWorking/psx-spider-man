@@ -25,3 +25,14 @@ picture takes it back.
   moved halfway, and `CameraBlend` then moves its result halfway again, so the view goes a quarter of the way while Spider-Man goes half.
 - **His turn is not blended.** An articulated record is turned by the rotation MATRIX at +0x160, which its update leaves;
   `ObjectMotion` blended only the angles at +0x10, which `Model_drawArticulated` does not read.
+
+## Written 2026-12-25, builds, not measured yet
+
+`DrawReplay::cameraUpdateOverride` puts the later tick's placing words back round `Camera_update` in a replay (`ObjectMotion::place`), and
+`ObjectMotion` blends +0x160 of articulated records. The PC restarted before the run.
+
+Next: build, film the swing small and measure his place in every picture (psxport 0294 has the way):
+`PSXPORT_SPIDERMAN_DISC=... python3 tools/trailer.py --size 960x540 --out scratch/film/trial s1_wide_169 s1_fps_60 s1_touch`.
+Even motion alternates near 0; before the fix the height alternated by 0.9 to 1.1 of the step (30 fps: 0.8). Then the first game's 60 fps takes
+are filmed again at full size, the trailer is cut and uploaded again (both versions) and <https://youtu.be/0HR01yblS1Q> is taken down; the fix
+needs a release (held until RecompLauncher follows the updater's file names, psxport 0273).

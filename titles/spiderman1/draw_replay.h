@@ -41,6 +41,7 @@ public:
 
 private:
   static void renderWalkOverride(Core *core);
+  static void cameraUpdateOverride(Core *core);
 
   PoseBlend poses_;
   CameraBlend camera_;

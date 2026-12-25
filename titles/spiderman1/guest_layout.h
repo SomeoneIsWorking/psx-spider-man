@@ -42,6 +42,7 @@ inline constexpr uint32_t orderingTableHeadOffset = 0x3FFCu;
 // derives the view the draw projects through from the eye (+0x4, 20.12) and the orientation
 // quaternion +0x214 (x, y, z, w; 0x1000 = 1), which is the unshaken orientation +0x1E4 with the
 // tick's shake composed onto it. Camera_create 0x8006F948 counts each new camera at 0x800B5830.
+inline constexpr uint32_t cameraUpdate = 0x80071378u;
 inline constexpr uint32_t cameraBuildView = 0x800701F0u;
 inline constexpr uint32_t cameraEye = 0x4u;
 inline constexpr uint32_t cameraOrientation = 0x1E4u;
@@ -78,6 +79,10 @@ inline constexpr uint32_t poseFetch = 0x80010614u;
 inline constexpr uint32_t objectFlags = 0x0u;
 inline constexpr uint32_t objectFlagPosePrecomputed = 0x4u;
 inline constexpr uint32_t objectPrecomputedPose = 0x180u;
+// Bit 1 marks an articulated record (Model_drawArticulated 0x80077198), which is turned by the
+// rotation MATRIX at +0x160 that its update left, not by its angles.
+inline constexpr uint32_t objectFlagArticulated = 0x2u;
+inline constexpr uint32_t objectTurn = 0x160u;
 inline constexpr uint32_t objectAnimationFrame = 0x124u;
 inline constexpr uint32_t objectAnimation = 0x126u;
 inline constexpr uint32_t objectBankByte = 0x1Bu;

@@ -1,0 +1,19 @@
+{
+ "scenes": [
+  "scratch/film/takes/s1_end.mov",
+  "scratch/film/takes/s2_end.mov"
+ ],
+ "seconds": 6.4,
+ "font": "assets/menu/ArchivoItalic.ttf",
+ "title": [
+  "Spider-Man",
+  "Revamped Collection"
+ ],
+ "colour": "#ffffff",
+ "edge": "#b3121f",
+ "lines": [
+  "Free for Windows, Linux and macOS",
+  "github.com/SomeoneIsWorking/psx-spider-man",
+  "Needs your own PlayStation discs"
+ ]
+}

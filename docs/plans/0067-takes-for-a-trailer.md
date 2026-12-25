@@ -24,3 +24,5 @@ Left out:
 
 - The helicopter chase (l3a5): dark, and the shots knock him down before the swing.
 - Dying: the shade of the game over screen ends at the 4:3 edges (issue 0068). `s1_quick` loads before that screen comes.
+
+The cut is `tools/trailer_shots.json`, the end card `tools/trailer_card.json` (psxport 0294).
