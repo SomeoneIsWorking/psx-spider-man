@@ -70,10 +70,9 @@ F11 switches full screen.
 | Web zip | E | Right bumper |
 | Aim web, held | Left Ctrl | Left bumper |
 | Look at enemy; next target in Enter Electro | Tab | Left trigger |
-| Pause | P | Start |
+| Pause | Esc, P | Start |
 | Speed the game up, held | The key left of 1 | None until you set one |
 | Quick save, quick load | F5, F9 | None until you set one |
-| Pause | Esc | Menu |
 | Options | OPTIONS in the pause menu | The same, or the guide button |
 | Menus: confirm, back | Enter, Backspace | A, Y |
 
