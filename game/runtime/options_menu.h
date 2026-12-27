@@ -24,6 +24,8 @@ public:
     std::uint32_t shellOptionsPage;
     // Frames the title menu has seen no button for; at 900 an attract demo starts.
     std::uint32_t idleFrames;
+    // The player record's pointer; 0 while no level is up.
+    std::uint32_t playerList;
 
     // Menu_add(menu, text), and Menu_isChosen(menu, text), which compares the chosen row's text.
     std::uint32_t menuAdd;

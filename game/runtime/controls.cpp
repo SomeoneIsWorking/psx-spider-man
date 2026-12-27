@@ -25,10 +25,10 @@ constexpr auto keys(const char *l2) {
       KeyBinding{
           "confirm", "Confirm", kButtonCross, {SDL_SCANCODE_RETURN, SDL_SCANCODE_KP_ENTER}, {}},
       KeyBinding{"back", "Back", kButtonTriangle, {SDL_SCANCODE_BACKSPACE}, {}},
-      KeyBinding{"jump", "Jump", kButtonCross, {SDL_SCANCODE_SPACE, SDL_SCANCODE_K}, {kPadSouth}},
+      KeyBinding{"jump", "Jump", kButtonCross, {SDL_SCANCODE_SPACE}, {kPadSouth}},
       KeyBinding{"punch", "Punch", kButtonSquare, {kMouseLeft, SDL_SCANCODE_J}, {kPadWest}},
-      KeyBinding{"kick", "Kick", kButtonCircle, {kMouseRight, SDL_SCANCODE_L}, {kPadEast}},
-      KeyBinding{"web", "Web Trap", kButtonTriangle, {SDL_SCANCODE_Q, SDL_SCANCODE_I}, {kPadNorth}},
+      KeyBinding{"kick", "Kick", kButtonCircle, {kMouseRight, SDL_SCANCODE_K}, {kPadEast}},
+      KeyBinding{"web", "Web Trap", kButtonTriangle, {SDL_SCANCODE_Q}, {kPadNorth}},
       KeyBinding{"grab",
                  "Grab",
                  kButtonSquare | kButtonTriangle,

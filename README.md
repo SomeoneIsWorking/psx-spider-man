@@ -73,7 +73,8 @@ F11 switches full screen.
 | Pause | P | Start |
 | Speed the game up, held | The key left of 1 | None until you set one |
 | Quick save, quick load | F5, F9 | None until you set one |
-| Options | Esc | OPTIONS in the menus, or the guide button |
+| Pause | Esc | Menu |
+| Options | OPTIONS in the pause menu | The same, or the guide button |
 | Menus: confirm, back | Enter, Backspace | A, Y |
 
 While Spider-Man runs, the web moves on a controller want the left stick to run and the D-pad for the direction.

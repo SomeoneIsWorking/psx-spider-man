@@ -142,6 +142,7 @@ inline constexpr OptionsMenu::Layout optionsMenuLayout{
     .overlays = overlayList,
     .shellOptionsPage = 0xCA84u,
     .idleFrames = 0x800B56F4u,
+    .playerList = playerList,
     .menuAdd = 0x80016B30u,
     .menuIsChosen = 0x80016C64u,
     .menuRowBytes = 0x1Cu,

@@ -31,6 +31,8 @@ public:
     return touchControls();
   }
   std::uint32_t touchButtonsShown(Core &core) const override;
+  psx::input::EscapeStep escapeStep(Core &core) const override;
+  bool waitsForStart(Core &core) const override;
   // The stage-boundary autosave (StageAutosave) keeps CardAutosave copies.
   bool autosaves() const override {
     return true;

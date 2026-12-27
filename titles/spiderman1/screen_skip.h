@@ -21,6 +21,7 @@ public:
   void movieField(Core &core);
   // Once per field of a held Field_wait: true when Start ends the rest of it.
   bool endsHeldWait(Core &core, std::uint32_t returnPc);
+  static bool movieUp(Core &core);
 
 private:
   bool startPressed(Core &core);

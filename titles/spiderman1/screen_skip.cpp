@@ -18,8 +18,12 @@ bool ScreenSkip::startPressed(Core &core) {
   return pressed;
 }
 
+bool ScreenSkip::movieUp(Core &core) {
+  return core.mem_r32(moviePlaying) != 0u && core.mem_r32(movieEnded) == 0u;
+}
+
 void ScreenSkip::movieField(Core &core) {
-  if (!startPressed(core) || core.mem_r32(moviePlaying) == 0u || core.mem_r32(movieEnded) != 0u) {
+  if (!startPressed(core) || !movieUp(core)) {
     return;
   }
   core.mem_w32(movieEnded, 1u);

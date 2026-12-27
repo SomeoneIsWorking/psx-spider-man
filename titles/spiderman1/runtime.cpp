@@ -10,6 +10,7 @@
 #include "spiderman1/guest_layout.h"
 #include "spiderman1/load_floor.h"
 #include "spiderman1/platform_facts.h"
+#include "spiderman1/screen_skip.h"
 #include "spiderman1/session.h"
 #include "spiderman1_menu_skin.h"
 
@@ -227,6 +228,10 @@ std::span<const psx::present::OutlineFont> Runtime::outlineFonts(Core &core) con
 
 const psx::present::OutlineGlyphs *Runtime::outlineGlyphs(Core &core) const {
   return &session(core).promptIcons;
+}
+
+bool Runtime::skippable(Core &core) const {
+  return ScreenSkip::movieUp(core);
 }
 
 bool Runtime::quickSaveReady(Core &core) const {

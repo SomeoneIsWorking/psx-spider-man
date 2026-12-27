@@ -40,6 +40,7 @@ public:
   const psx::present::OutlineGlyphs *outlineGlyphs(Core &core) const override;
   // In play and on the pause menu; not in a movie, on a comic page or in the front end.
   bool quickSaveReady(Core &core) const override;
+  bool skippable(Core &core) const override;
   void reportRun(Core &core) const override;
 
 private:

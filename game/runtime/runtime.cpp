@@ -33,6 +33,25 @@ std::uint32_t Runtime::touchButtonsShown(Core &core) const {
       core.mem_r32(optionsLayout_.pauseMenu) != 0u ? TouchMoment::Paused : TouchMoment::Play);
 }
 
+// The pause menu, its page in the word before it: 1 the rows, where Start resumes, the others go
+// back with Triangle.
+psx::input::EscapeStep Runtime::escapeStep(Core &core) const {
+  using psx::input::EscapeStep;
+  if (!quickSaveReady(core) || core.mem_r32(optionsLayout_.playerList) == 0u) {
+    return {}; // the front end, a movie, a comic page
+  }
+  if (core.mem_r32(optionsLayout_.pauseMenu) == 0u) {
+    return EscapeStep::pause(psx::input::kButtonStart);
+  }
+  constexpr std::uint32_t pageRows = 1u;
+  const bool rows = core.mem_r32(optionsLayout_.pauseMenu - 4u) == pageRows;
+  return EscapeStep::back(rows ? psx::input::kButtonStart : psx::input::kButtonTriangle);
+}
+
+bool Runtime::waitsForStart(Core &core) const {
+  return core.mem_r32(optionsLayout_.playerList) == 0u;
+}
+
 bool Runtime::quickLoadReady(Core &core) const {
   return quickSaveReady(core) || shellBase(core, optionsLayout_.overlays) != 0u;
 }

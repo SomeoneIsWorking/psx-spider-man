@@ -34,6 +34,7 @@ configs for both executables, the symbol map and the RE notes; plan 0001 moves t
 | S024 | Controls of the games' own for keyboard and mouse, controller and touch, both titles | partial | `game/runtime/controls.*`, `game/runtime/web_moves.*`: actions by name, each web move on its own key while he runs, five touch buttons for the right thumb, prompts that show the set key (`docs/controls.md`, plan 0063). Not seen: L2's action, a grab, the aimed zip by the new keys, touch in a boss fight |
 | S025 | One OPTIONS menu drawn like the games, from the title and the pause menu, both titles | verified | `spider::OptionsMenu`, `spider::SoundSettings`, `assets/menu/` (plan 0064); every page looked at in both at 1920x1080 |
 | S026 | Quick save and load, both titles | verified | save, move, load and play on, in play and paused; load from the title; refusals say why (plan 0065) |
+| S027 | One way into the menus: Esc pauses, closes the pause menu and goes back a page; movies and stills are skipped with Esc, Enter or Space, and Enter answers PRESS START; the port's menu opens from OPTIONS, with Game speed under Gameplay | verified | seen in the first level of Spider-Man 1 and from boot to the menu of both; the pause of Enter Electro was not run (psxport plan 0310, 2026-12-26) |
 
 ## Comparison baseline deltas
 

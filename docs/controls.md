@@ -1,7 +1,7 @@
 # The Spider-Man games' controls
 
 What the player does, and why each action sits where it does on keyboard and mouse, controller and touch screen. The keys are
-`game/runtime/controls.cpp`; every one can be changed in the port's menu (Esc, Controls). One page for both games: Enter Electro runs on
+`game/runtime/controls.cpp`; every one can be changed in the port's menu (Options, Controls). One page for both games: Enter Electro runs on
 the first game's engine with the same buttons, and differs only in L2. Sources: the published button lists
 ([SLUS-00875](https://psxdatacenter.com/games/U/S/SLUS-00875.html), [SLUS-01378](https://psxdatacenter.com/games/U/S/SLUS-01378.html))
 and the executables (`external/spider-man-decomp/docs/notes/web-zip.md`, `web-moves.md`).
@@ -49,10 +49,10 @@ The camera cannot be turned, so the mouse is for its buttons.
 | action | keys | why there |
 |---|---|---|
 | Move, crawl | W A S D, arrows | |
-| Jump | Space, K | the thumb |
+| Jump | Space | the thumb |
 | Punch | left button, J | the two that are tapped in strings, side by side under two fingers |
-| Kick | right button, L | |
-| Web Trap | Q, I | beside W |
+| Kick | right button, K | |
+| Web Trap | Q | beside W |
 | Impact Webbing, Web Yank | R, F | the first finger reaches them from D without letting go of W |
 | Web Dome, Web Spikes | C, V | the same finger, one row down |
 | Grab | middle button, G | one key for the two buttons |
@@ -60,9 +60,10 @@ The camera cannot be turned, so the mouse is for its buttons.
 | Web Zip | E | beside W and D |
 | Aim Web | Left Ctrl | held with the little finger while W A S D turn the view |
 | Look at Enemy, Next Target | Tab | |
-| Confirm | Enter | Space confirms too: it is the same button |
+| Confirm | Enter | Space confirms too: it is the same button. Both answer PRESS START |
 | Back | Backspace | Q does it too |
-| Pause | P | |
+| Pause | Esc, P | Esc also closes the pause menu, and goes back one step on its pages |
+| Skip a movie or a still | Esc, Enter, Space | A, B or Start on a controller too; the corner names Enter while one begins |
 | Speed Up | the key left of 1 | held; Tab, which other games have for it, is L2's action here |
 | Quick Save, Quick Load | F5, F9 | where PC games have them; a save needs a level, a load works from the title too (plan 0065) |
 
