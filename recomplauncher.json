@@ -6,7 +6,7 @@
   "inputs": [
     {
       "id": "spiderman1",
-      "label": "Your Spider-Man disc (.chd, .cue or .bin)",
+      "label": "Spider-Man disc (.chd, .cue or .bin)",
       "help": "An image of the original PlayStation disc of Spider-Man, USA (SLUS-00875). For a .cue, keep its .bin beside it.",
       "formats": [
         {
@@ -26,7 +26,7 @@
     },
     {
       "id": "spiderman2",
-      "label": "Your Spider-Man 2: Enter Electro disc (.chd, .cue or .bin)",
+      "label": "Spider-Man 2: Enter Electro disc (.chd, .cue or .bin)",
       "help": "An image of the original PlayStation disc of Spider-Man 2: Enter Electro, USA (SLUS-01378). For a .cue, keep its .bin beside it.",
       "formats": [
         {

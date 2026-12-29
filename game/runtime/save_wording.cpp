@@ -25,7 +25,7 @@ constexpr auto wordings = std::to_array<Wording>({
     {"The memory card in", "The saved games"},
     {"memory card slot 1 is", "could not be read."},
     {"unformatted. Press", "press"},
-    {"unformatted. Do you", "do you want to"},
+    {"unformatted. Do you", ""},
     {"want to format it ?", "start a new file ?"},
     {"formatting memory card", "preparing"},
     {"checking memory card", ""},
