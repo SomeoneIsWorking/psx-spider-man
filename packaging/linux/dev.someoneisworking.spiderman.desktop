@@ -2,6 +2,8 @@
 Type=Application
 Name=Spider-Man Revamped Collection
 X-OpenSU-BoxArt=psx/Spider-Man (USA)
+X-OpenSU-Games=spiderman1:psx/Spider-Man (USA);spiderman2:psx/Spider-Man 2 - Enter - Electro (USA);
+X-OpenSU-Label=Revamped
 GenericName=Action-adventure game
 Comment=PC-native port of Spider-Man and Spider-Man 2: Enter Electro
 Icon=dev.someoneisworking.spiderman
