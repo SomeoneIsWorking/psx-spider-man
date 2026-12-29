@@ -137,6 +137,7 @@ psxport_add_product(spiderman_port
   HEADER product/catalog.h
   SOURCES game/product/catalog.cpp
   LIBRARIES spiderman1_title spiderman2_title spider_shared)
+psxport_add_first_run_page(spiderman_port DIR assets/first_run)
 spider_configure_runtime_target(spiderman_port)
 spider_add_catalog_manifests(spiderman_port)
 
