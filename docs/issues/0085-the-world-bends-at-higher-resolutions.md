@@ -1,7 +1,7 @@
 ---
 id: "0085"
 title: "The world bends at higher resolutions"
-status: investigating
+status: resolved
 symptom: "with the resolution turned up the world looks bendy: the floor shifts as Spider-Man moves, buildings look odd, windows curve while he climbs"
 state_items: [S008]
 tags: [spiderman1,spiderman2,render,user-report]
@@ -15,3 +15,9 @@ Near relatives: 0066 (near walls wave above native scale, fixed in v0.4.0) and S
 unless turned on.
 
 A second player (GitHub issue 3, v0.4.3, Windows 11) names the same: the world's textures warp, in both games.
+
+**Cause.** psxport drew straight (perspective-correct) textures only on polygons marked for the depth test, and most of the world in both games is
+drawn from two sites that are not marked. Those faces kept the console's flat texture walk, which bends a wall's lines along each panel's
+diagonal and makes them swim as the camera moves.
+
+**Fix.** psxport 0330: every textured polygon whose corners have depths gets straight textures. Not in v0.4.4; the next release carries it.
