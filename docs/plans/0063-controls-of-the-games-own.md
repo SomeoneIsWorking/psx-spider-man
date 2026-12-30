@@ -35,3 +35,4 @@ Nintendo pictures in the prompts, the spare touch buttons.
 
 A key or button of its own for every web move is not needed: the moves stay with the stick and Web, as in the games. The separate actions go
 from the keys, the controller and the spare touch buttons, and the next trailer does not show them.
+On touch a move gets a button of its own only where it is too hard without one (dash jump in Mega Man X4); web moves are the stick and Web there too.

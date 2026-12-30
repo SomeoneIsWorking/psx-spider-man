@@ -11,3 +11,4 @@ Terminal=false
 Categories=Game;ActionGame;
 Keywords=Spider-Man;Marvel;PlayStation;Port;
 StartupNotify=true
+X-Psxport-Updates=true

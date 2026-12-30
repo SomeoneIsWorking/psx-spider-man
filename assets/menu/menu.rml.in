@@ -33,7 +33,7 @@
 
 			<pane id="details" title="Details">
 				<select-button toggle="smooth_geometry" help="Rounds off the corners of curved shapes."><key>Smooth shapes</key><value></value></select-button>
-				<select-button toggle="visual_packs" help="Uses the picture packs you have added."><key>Picture packs</key><value></value></select-button>
+				<select-button toggle="visual_packs" help="Uses the added picture packs."><key>Picture packs</key><value></value></select-button>
 			</pane>
 
 			<pane id="sound" title="Music and sound">
@@ -45,7 +45,7 @@
 			</pane>
 
 			<pane id="gameplay" title="Gameplay">
-				<select-button open="speed" help="Runs the game faster while you press a key."><key>Game speed</key></select-button>
+				<select-button open="speed" help="Runs the game faster while a key is held."><key>Game speed</key></select-button>
 			</pane>
 
 			<pane id="speed" title="Game speed">
@@ -54,7 +54,7 @@
 			</pane>
 
 			<pane id="controls" title="Controls">
-				<select-button adjust="title:web_zip" help="On a wall, Web Swing zips up it. While you aim, Web Zip goes to the mark."><key>More web zips</key><value></value></select-button>
+				<select-button adjust="title:web_zip" help="On a wall, Web Swing zips up it. While aiming, Web Zip goes to the mark."><key>More web zips</key><value></value></select-button>
 				<select-button toggle="touch_controls" help="Shows buttons on a touch screen."><key>Touch controls</key><value></value></select-button>
 				<div id="title_settings"></div>
 				<div id="key_bindings"></div>
