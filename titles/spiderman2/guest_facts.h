@@ -195,6 +195,7 @@ inline constexpr StickCamera::Layout stickCameraLayout{
     .steerSlerpReturn = 0x8007C52Cu,
     .scriptYawReturn = 0x80067CCCu,
     .readStick = 0x800528CCu,
+    .heading = 0x8005CA34u,
     .ray = webZipLayout.ray,
     .cameraList = 0x800C299Cu,
     .playerList = webZipLayout.playerList,
@@ -207,6 +208,7 @@ inline constexpr StickCamera::Layout stickCameraLayout{
     .cameraRay = 0x800C29E8u,
     .aimPitch = 0x800C2304u,
     .aimYaw = 0x800C2314u,
+    .aimHeading = 0x800C2320u,
     .focus = 0xECu,
     .orientation = replayLayout.camera.orientation,
     .distance = 0x1B8u,
@@ -223,6 +225,10 @@ inline constexpr StickCamera::Layout stickCameraLayout{
     .controlLock = webZipLayout.controlLock,
     .scripted = webZipLayout.scripted,
     .aiming = webZipLayout.zipBlockers[0],
+    .turnTarget = 0xF70u,
+    .turnFields = webZipLayout.zipTurn,
+    .pushDown = 0xFBDu,
+    .pushRight = 0xFBEu,
     .aimBlockers = webZipLayout.aimBlockers,
 };
 

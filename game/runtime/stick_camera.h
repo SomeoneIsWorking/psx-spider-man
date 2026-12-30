@@ -27,7 +27,7 @@ public:
     // Camera_follow(camera): the wanted orientation from yaw, elevation and radius;
     // Camera_setYaw(camera, yaw, fields); Quat_slerp(from, to, t, out) and where Camera_steer's one
     // call of it returns; where the level script's call of Camera_setYaw returns;
-    // Player_readStick(player).
+    // Player_readStick(player); Player_heading(player).
     std::uint32_t steer;
     std::uint32_t follow;
     std::uint32_t setYaw;
@@ -35,6 +35,7 @@ public:
     std::uint32_t steerSlerpReturn;
     std::uint32_t scriptYawReturn;
     std::uint32_t readStick;
+    std::uint32_t heading;
     CollisionRay ray;
 
     // Pointers to the camera and to the player.
@@ -50,9 +51,10 @@ public:
     std::uint32_t yawTime;
     std::uint32_t focusOffset;
     std::uint32_t cameraRay;
-    // The targeting mode's view angles, up and round.
+    // The targeting mode's view angles, up and round, and his heading as Aim_update last saw it.
     std::uint32_t aimPitch;
     std::uint32_t aimYaw;
+    std::uint32_t aimHeading;
 
     // The camera record: the followed point, the eased and the wanted orientation, the eased
     // distance, the yaw halfword and the behaviour mode.
@@ -77,6 +79,12 @@ public:
     // Non-zero while a level's script plays him, by the drawn yaw.
     std::uint32_t scripted;
     std::uint32_t aiming;
+    // The turn under way: the heading it ends at and the fields left of it.
+    std::uint32_t turnTarget;
+    std::uint32_t turnFields;
+    // The stick as Player_readStick leaves it: signed bytes.
+    std::uint32_t pushDown;
+    std::uint32_t pushRight;
     std::span<const std::uint32_t> aimBlockers;
   };
 
@@ -122,9 +130,12 @@ private:
   void letGo(const char *reason, bool gently);
   void confine(Core &core, std::uint32_t camera, double before);
   void aim(Core &core, std::uint32_t player);
+  void turnBody(Core &core, std::uint32_t player, double by);
 
   const Layout &layout_;
   psx::input::MouseMotion moved_;
+  psx::input::MouseTurn aimed_;
+  bool bodyTurned_ = false;  // the aim turned his body in the last tick
   std::uint64_t taken_ = 0;  // the display field the motion was last taken at
   std::uint64_t ticked_ = 0; // the display field of the last tick
   double seconds_ = 0.0;     // the last tick's length

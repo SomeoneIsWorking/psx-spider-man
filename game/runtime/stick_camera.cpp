@@ -459,8 +459,16 @@ void StickCamera::readStickOverride(Core *core) {
         return core->mem_r32(player + word) != 0u;
       })) {
     own.aim(*core, player);
+  } else {
+    own.bodyTurned_ = false;
   }
-  (void)psx::cpu::callOriginalOrPropagate(*core, l.readStick);
+  psx::cpu::callOriginalResumingToReturn(*core, kOwner, l.readStick, core->r[psx::cpu::kRa]);
+  // Player_update ends a standing player's turn while both of its pushes are nought; the least push
+  // keeps the turn and moves nothing.
+  if (own.bodyTurned_ && core->mem_r8(player + l.pushDown) == 0u &&
+      core->mem_r8(player + l.pushRight) == 0u) {
+    core->mem_w8(player + l.pushRight, 1u);
+  }
 }
 
 void StickCamera::aim(Core &core, std::uint32_t player) {
@@ -474,23 +482,41 @@ void StickCamera::aim(Core &core, std::uint32_t player) {
   const auto pushed = [](double by) {
     return static_cast<std::uint8_t>(static_cast<std::int8_t>(std::lround(by * kPush)));
   };
-  std::uint8_t right = pushed(look.x);
-  const psx::input::MouseMotion mouse = takeMouse(core);
-  if (mouse.x != 0.0 || mouse.y != 0.0) {
-    const auto turned = [&](std::uint32_t word, double by) {
-      const double wanted = signedWord(core, word) + by * kMouseStepsPerCount;
-      writeWord(core, word, std::clamp(wanted, -kAimLimit, kAimLimit));
-      return wanted;
-    };
-    turned(l.aimPitch, mouse.y);
-    // Past the edge the game turns his body, for a push of the stick.
-    const double round = turned(l.aimYaw, mouse.x);
-    if (std::abs(round) > kAimLimit) {
-      right = pushed(round > 0.0 ? 1.0 : -1.0);
+  const psx::input::MouseSteps mouse = aimed_.take(takeMouse(core), kMouseStepsPerCount);
+  // Moves an angle by the mouse and returns what went past its limit.
+  const auto turned = [&](std::uint32_t word, std::int32_t by) {
+    if (by == 0) {
+      return 0.0;
     }
+    const double wanted = signedWord(core, word) + by;
+    const double within = std::clamp(wanted, -kAimLimit, kAimLimit);
+    writeWord(core, word, within);
+    return wanted - within;
+  };
+  if (std::exchange(bodyTurned_, false)) {
+    // Aim_update takes a turn of the body off the angle to keep the view still; this one is the
+    // view's.
+    core.mem_w16(
+        l.aimHeading,
+        static_cast<std::uint16_t>(psx::cpu::callGuestNowResult(core, kOwner, l.heading, player)));
+  }
+  (void)turned(l.aimPitch, mouse.y);
+  if (const double past = turned(l.aimYaw, mouse.x); past != 0.0) {
+    turnBody(core, player, past);
   }
   core.mem_w8(pad + padStickDown, pushed(-look.y));
-  core.mem_w8(pad + padStickRight, right);
+  core.mem_w8(pad + padStickRight, pushed(look.x));
+}
+
+// The game turns his body for a view past the edge too, over several fields; the mouse has already
+// said how far, so the turn ends in this tick.
+void StickCamera::turnBody(Core &core, std::uint32_t player, double by) {
+  const Layout &l = layout_;
+  const double heading = psx::cpu::callGuestNowResult(core, kOwner, l.heading, player);
+  const double way = core.mem_r32(player + l.ceilingFrame) != 0u ? -by : by;
+  core.mem_w32(player + l.turnTarget, angleWord(heading + way));
+  core.mem_w32(player + l.turnFields, 1u);
+  bodyTurned_ = true;
 }
 
 } // namespace spider
