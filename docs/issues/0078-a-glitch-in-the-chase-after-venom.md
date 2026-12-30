@@ -33,3 +33,5 @@ across the street; with 60 fps and widescreen off he leaves too. Longer frames b
 
 Also: the aimed web zip, the web moves and the right stick no longer act while a script plays the player (both games). Read from the code, not
 the cause here.
+
+Released in v0.5.0 and answered on GitHub issue 3, 2026-12-30.

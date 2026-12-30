@@ -25,3 +25,5 @@ while the stick rests, so the least push is written after `Player_readStick` (a 
 takes the body's turn off the aim, so its remembered heading moves along.
 
 Run in both games: 2000 counts to the right from 800 end 1 unit short of the sum, 4000 back 2 short; 80 single counts at 25 % turn 20 units.
+
+Released in v0.5.0, 2026-12-30.
