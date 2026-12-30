@@ -95,7 +95,7 @@ issue](https://github.com/SomeoneIsWorking/psx-spider-man/issues).
 
 ## Thanks
 
-To crystalis on Quiver and to the players who report problems through RecompLauncher, for their reports.
+To crystalis on Quiver, TruePCgamer on GitHub and the players who report problems through RecompLauncher, for their reports.
 
 ## For developers
 
