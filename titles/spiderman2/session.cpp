@@ -10,7 +10,8 @@
 
 namespace spider::enterelectro {
 
-Session::Session() : webZip_(webZipLayout), drawReplay_(replayLayout) {}
+Session::Session()
+    : webZip_(webZipLayout), stickCamera_(stickCameraLayout), drawReplay_(replayLayout) {}
 
 Session &session(Core &core) {
   auto *found =

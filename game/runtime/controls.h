@@ -11,12 +11,6 @@ class Core;
 
 namespace spider {
 
-// The web moves, which the originals ask for with the web button and a direction (WebMoves).
-inline constexpr const char *impactWebAction = "impact_web";
-inline constexpr const char *webYankAction = "web_yank";
-inline constexpr const char *webDomeAction = "web_dome";
-inline constexpr const char *webSpikesAction = "web_spikes";
-
 psx::input::KeyLayout spiderMan1Keys();
 psx::input::KeyLayout enterElectroKeys();
 psx::input::TouchLayout touchControls();

@@ -9,7 +9,7 @@ and the executables (`external/spider-man-decomp/docs/notes/web-zip.md`, `web-mo
 ## From moment to moment
 
 A 3D brawler that climbs. Spider-Man runs, swings and crawls over roofs and walls, and fights groups of thugs and a boss at the end of
-a chapter. The camera is the game's own.
+a chapter. The camera follows him and the player turns it (`StickCamera`).
 
 - **All the time:** run, jump, swing, and crawl on what he lands on.
 - **In every fight:** punch and kick in strings, tie thugs up with web, jump out of the way.
@@ -38,13 +38,19 @@ a chapter. The camera is the game's own.
 ## The web moves
 
 The originals ask for the four web moves with a direction, and leave out the direction he is running in, so on the original pad the player
-stops, or lets the stick go, first. On a keyboard that is worse: the hand that would press the direction is running. So **each move
-has a key**, and it works while he runs (`WebMoves`: the key gives the game's own web code its direction, and the game does the rest). The
-original way still works, unchanged.
+stops, or changes direction, first. That stays: **no move has a key or button of its own** (user, 2026-12-30). On a controller the d-pad
+with Y also names a move while the left stick runs (`WebMoves`).
+
+## The camera
+
+The right stick, the mouse and a drag on the screen turn the view, at once, in play. While the player holds it nothing pulls it back; after a
+second and a half untouched, with Spider-Man moving on, it goes back behind him as the game does it. Aiming, looking at an enemy (L2) and
+the game's own scenes take it at once. Up and down stop short of straight above; on a wall the view stays on his side of it, on a ceiling
+below it. Running goes where the view points, as in the game. While aiming, the right stick and the mouse turn the aimed view too.
 
 ## Keyboard and mouse
 
-The camera cannot be turned, so the mouse is for its buttons.
+The mouse turns the camera (Mouse Look, its speed and directions are in the options).
 
 | action | keys | why there |
 |---|---|---|
@@ -53,8 +59,6 @@ The camera cannot be turned, so the mouse is for its buttons.
 | Punch | left button, J | the two that are tapped in strings, side by side under two fingers |
 | Kick | right button, K | |
 | Web Trap | Q | beside W |
-| Impact Webbing, Web Yank | R, F | the first finger reaches them from D without letting go of W |
-| Web Dome, Web Spikes | C, V | the same finger, one row down |
 | Grab | middle button, G | one key for the two buttons |
 | Web Swing | Left Shift | the little finger, for every swing, while W A S D steer |
 | Web Zip | E | beside W and D |
@@ -73,12 +77,11 @@ J, K, L and I are where versions before had them.
 
 As on the original, which already is what a player expects today: A jumps, X punches, B kicks, Y is the web, the right trigger swings, the
 right bumper zips, the left bumper aims, the left trigger is L2's action. Two things are new: a click of the right stick grabs, and
-**the d-pad with Y is a web move while the left stick runs**. The four moves have rows on the Controls page and can have buttons of
-their own.
+**the d-pad with Y is a web move while the left stick runs**. The right stick turns the camera.
 
 ## Touch screen
 
-A stick stands where the left thumb lands. There is no camera drag, since the camera cannot be turned. The right thumb has **five
+A stick stands where the left thumb lands. A drag beside the buttons turns the camera. The right thumb has **five
 buttons**: Jump, the largest, in the corner; Punch and Kick beside it; Swing above it; Web beyond them. Pause is small, in the top right
 corner, and the pause menu's OPTIONS leads to the port's menu.
 
@@ -87,7 +90,7 @@ corner, and the pause menu's OPTIONS leads to the port's menu.
   stick from standing picks the move and running on never does by accident.
 - **Swing on a wall zips up it**, and Punch held with Web grabs, so neither needs a button.
 - **In menus** only Confirm, Back and Pause show, where Jump and Swing are in play; the pause menu has no Back, since Pause closes it.
-- **Off until the player adds them** (Move Touch Buttons): Web Zip, Aim Web, and one button for each web move. Aim stays on after a tap and
+- **Off until the player adds them** (Move Touch Buttons): Web Zip and Aim Web. Aim stays on after a tap and
   goes off with the next, because the left thumb turns the view while the right one shoots.
 - **Nothing covers the games' own display.** The health bar and web count stay in the top left corner, where no button is. The compass
   keeps its 4:3 place low on the right, with a clear gap to Punch and with Web above it, on a phone's wide screen. At 16:9 and 16:10
@@ -101,7 +104,6 @@ are changed. A setup saved before goes back to the stock one.
 
 ## Not done
 
-- The mouse does not aim the web. The aimed web's view is turned by the stick, a speed; the mouse would need an owner of its own there.
 - Both games print PlayStation buttons in their training and help texts, on every device. The prompts of the menus do show the key or
   button that is set (`render::PromptIcons`).
 - One touch button whose hold and drag picks the web move. The touch layer has no such button.

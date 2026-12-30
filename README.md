@@ -19,8 +19,9 @@ PlayStation discs. One program holds both and asks which one to play.
 - **Sharper picture.** 3D is drawn at up to 8 times the original resolution.
 - **Autosave and Continue.** Where the originals stop between levels to ask about saving, the games save by
   themselves. The title menu starts with Continue.
-- **Controls of its own.** Keyboard and mouse, controller and touch each have a layout made for these games, and every web
-  move has its own key, which works while Spider-Man runs.
+- **Controls of its own.** Keyboard and mouse, controller and touch each have a layout made for these games.
+- **A camera you turn.** The right stick, the mouse or a drag on the screen turns the view around Spider-Man, on the
+  ground, on walls and ceilings and in the air. It is one option you can turn off.
 - **One options menu.** OPTIONS in the title menu and the pause menu holds the picture, sound, controls and saves, in the
   games' own look.
 - **Quick save and load.** At any moment of a level.
@@ -63,8 +64,9 @@ F11 switches full screen.
 | Jump | Space | A |
 | Punch, kick | Left, right mouse button | X, B |
 | Web trap | Q | Y |
-| Impact webbing, web yank | R, F | Y with up, down |
-| Web dome, web spikes | C, V | Y with right, left |
+| Turn the camera | Mouse | Right stick |
+| Impact webbing, web yank | Q with W, S | Y with up, down |
+| Web dome, web spikes | Q with D, A | Y with right, left |
 | Grab | Middle mouse button or G | Right stick click |
 | Web swing; zip up a wall | Left Shift | Right trigger |
 | Web zip | E | Right bumper |

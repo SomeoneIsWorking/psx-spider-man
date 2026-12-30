@@ -1,10 +1,9 @@
-// web_moves.h — a web move by its own key or touch button.
+// web_moves.h — a web move by the d-pad and the web button while the stick runs.
 //
 // The originals ask for one with the web button and a direction, which Player_web reads from the
 // player's stick bytes: up is impact webbing, down the yank, right the dome, left the spikes. While
-// he runs they leave out the direction he runs in, so a move needs him to stop first. Here a move's
-// key names its direction, running or not, and so does the d-pad beside a pushed stick; the guest's
-// own Player_web does the rest.
+// he runs they leave out the direction he runs in. Here the d-pad beside a pushed stick names the
+// move's direction, running or not; the guest's own Player_web does the rest.
 #pragma once
 
 #include <cstdint>

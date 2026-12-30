@@ -1,11 +1,9 @@
 #include "runtime/web_moves.h"
 
 #include "core.h"
-#include "game.h"
 #include "guest_abi.h"
 #include "native_dispatch.h"
 #include "r3000.h"
-#include "runtime/controls.h"
 
 #include <lucent/log.h>
 
@@ -32,22 +30,17 @@ constexpr std::uint8_t pushedForward = 0x7Fu;
 constexpr std::uint8_t pushedBack = 0x81u;
 
 struct Move {
-  const char *action;
+  const char *name;
   std::uint32_t direction;
   std::uint8_t down;
   std::uint8_t right;
 };
-constexpr std::array moves{Move{impactWebAction, padUp, pushedBack, 0u},
-                           Move{webYankAction, padDown, pushedForward, 0u},
-                           Move{webDomeAction, padRight, 0u, pushedForward},
-                           Move{webSpikesAction, padLeft, 0u, pushedBack}};
+constexpr std::array moves{Move{"impact webbing", padUp, pushedBack, 0u},
+                           Move{"yank", padDown, pushedForward, 0u},
+                           Move{"dome", padRight, 0u, pushedForward},
+                           Move{"spikes", padLeft, 0u, pushedBack}};
 
 std::optional<Move> asked(Core &core, std::uint32_t pad) {
-  for (const Move &move : moves) {
-    if (core.game->pad.actionDown(move.action)) {
-      return move;
-    }
-  }
   const bool stickPushed =
       core.mem_r32(pad + padKind) == kindAnalog &&
       (core.mem_r8(pad + padStickDown) != 0u || core.mem_r8(pad + padStickRight) != 0u);
@@ -92,7 +85,7 @@ void WebMoves::playerWeb(Core &core, const Layout &layout) {
   core.mem_w8(player + layout.stickDown, down);
   core.mem_w8(player + layout.stickRight, right);
   if (core.r[psx::cpu::kV0] != 0u) {
-    lucent::debug("webmoves", "{}", move->action);
+    lucent::debug("webmoves", "{}", move->name);
   }
 }
 

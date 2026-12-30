@@ -7,6 +7,7 @@
 #include "runtime/level_warp.h"
 #include "runtime/options_menu.h"
 #include "runtime/shell_overlay.h"
+#include "runtime/stick_camera.h"
 #include "runtime/web_moves.h"
 #include "runtime/web_zip.h"
 
@@ -90,8 +91,7 @@ inline constexpr WebZip::Layout webZipLayout{
     .demoPlayback = demoPlayback,
     .playerList = playerList,
     .playerUpdate = 0x8003EC34u,
-    .rayBegin = 0x80072CF4u,
-    .rayCast = 0x80075310u,
+    .ray = {.begin = 0x80072CF4u, .cast = 0x80075310u},
     .zipValidate = 0x8004FB2Cu,
     .swingValidate = 0x8004FC60u,
     .swingTry = 0x8004E370u,
@@ -118,7 +118,6 @@ inline constexpr WebZip::Layout webZipLayout{
     .aimRequest = 0x544u,
     .aimBlockers = {0xDD0u, 0xE00u, 0xF84u},
     .aimMarker = 0xF04u,
-    .rayBytes = 0x90u,
 };
 
 // Player_web 0x8004D518 and the pad's button setup; RE: spider-man-decomp docs/notes/web-moves.md.
@@ -151,6 +150,47 @@ inline constexpr OptionsMenu::Layout optionsMenuLayout{
     .optionsText = 0x800B4B90u,
 };
 inline constexpr render::PromptIcons::Layout promptIconsLayout{.textures = 0x800A3A14u};
+
+// The player's own camera; RE: spider-man-decomp docs/notes/camera.md.
+inline constexpr std::array<std::uint32_t, 4> cameraOrbitModes{3u, 0xFu, 0x10u, 0x11u};
+inline constexpr std::array<std::uint32_t, 2> cameraOpenModes{0x10u, 0x11u};
+inline constexpr StickCamera::Layout stickCameraLayout{
+    .steer = 0x80070368u,
+    .follow = 0x80072428u,
+    .setYaw = 0x80071054u,
+    .slerp = replayLayout.camera.slerp,
+    .steerSlerpReturn = 0x8007044Cu,
+    .scriptYawReturn = 0x8005D464u,
+    .readStick = 0x8004AB30u,
+    .ray = webZipLayout.ray,
+    .cameraList = 0x800B5834u,
+    .playerList = webZipLayout.playerList,
+    .demoPlayback = demoPlayback,
+    .pauseMenu = optionsMenuLayout.pauseMenu,
+    .elevation = 0x800B5828u,
+    .radius = 0x800B582Cu,
+    .yawTime = 0x800B5B60u,
+    .focusOffset = 0x800A573Cu,
+    .cameraRay = 0x800B5888u,
+    .aimPitch = 0x800B5374u,
+    .aimYaw = 0x800B5384u,
+    .focus = 0x104u,
+    .orientation = replayLayout.camera.orientation,
+    .distance = 0x1D0u,
+    .yaw = 0x236u,
+    .mode = replayLayout.camera.mode,
+    .orbitModes = cameraOrbitModes,
+    .openModes = cameraOpenModes,
+    .position = webZipLayout.position,
+    .surfaceNormal = webZipLayout.surfaceNormal,
+    .wallFrame = webZipLayout.wallFrame,
+    .ceilingFrame = 0x8FCu,
+    .unseen = 0x580u,
+    .padRecord = webZipLayout.padRecord,
+    .controlLock = webZipLayout.controlLock,
+    .aiming = webZipLayout.zipBlockers[0],
+    .aimBlockers = webZipLayout.aimBlockers,
+};
 
 // VSync(0) clock: pointer to the horizontal counter, its rebased baseline, last VSync field, and
 // the GPU status word the VSync tail reads.

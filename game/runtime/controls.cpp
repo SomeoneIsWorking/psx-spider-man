@@ -13,11 +13,6 @@ namespace {
 
 using namespace psx::input;
 
-constexpr std::uint16_t kImpactWeb = kButtonTriangle | kButtonUp;
-constexpr std::uint16_t kWebYank = kButtonTriangle | kButtonDown;
-constexpr std::uint16_t kWebDome = kButtonTriangle | kButtonRight;
-constexpr std::uint16_t kWebSpikes = kButtonTriangle | kButtonLeft;
-
 // The titles differ only in what L2 does. Start closes the pause menu whatever row is chosen, so
 // Enter is Confirm and P pauses.
 constexpr auto keys(const char *l2) {
@@ -34,10 +29,6 @@ constexpr auto keys(const char *l2) {
                  kButtonSquare | kButtonTriangle,
                  {kMouseMiddle, SDL_SCANCODE_G},
                  {kPadRightStick}},
-      KeyBinding{impactWebAction, "Impact Webbing", kImpactWeb, {SDL_SCANCODE_R}, {}},
-      KeyBinding{webYankAction, "Web Yank", kWebYank, {SDL_SCANCODE_F}, {}},
-      KeyBinding{webDomeAction, "Web Dome", kWebDome, {SDL_SCANCODE_C}, {}},
-      KeyBinding{webSpikesAction, "Web Spikes", kWebSpikes, {SDL_SCANCODE_V}, {}},
       KeyBinding{"swing", "Web Swing", kButtonR2, {SDL_SCANCODE_LSHIFT}, {kPadRightTrigger}},
       KeyBinding{"zip", "Web Zip", kButtonR1, {SDL_SCANCODE_E}, {kPadRightShoulder}},
       KeyBinding{"aim", "Aim Web", kButtonL1, {SDL_SCANCODE_LCTRL}, {kPadLeftShoulder}},
@@ -79,10 +70,6 @@ constexpr std::array kTouch{
     TouchButton{"web", "web_shot", kButtonTriangle, TouchCorner::BottomRight, 3.4F, 2.4F, 1.1F},
     spare("zip", "skip", kButtonR1, 2.1F, 3.2F),
     spare("aim", "target", kButtonL1, 3.2F, 3.45F, true),
-    spare(impactWebAction, "fire", kImpactWeb, 4.8F, 2.35F),
-    spare(webYankAction, "back", kWebYank, 4.3F, 3.4F),
-    spare(webDomeAction, "shield", kWebDome, 5.85F, 2.35F),
-    spare(webSpikesAction, "power4", kWebSpikes, 5.35F, 3.4F),
 };
 
 constexpr std::uint32_t kSetupWords = 4;
@@ -99,7 +86,7 @@ KeyLayout enterElectroKeys() {
 }
 
 TouchLayout touchControls() {
-  return {.buttons = kTouch};
+  return {.buttons = kTouch, .look = true};
 }
 
 std::uint32_t touchButtonsShown(TouchMoment moment) {

@@ -14,10 +14,10 @@ Both titles' part of psxport `docs/plans/0282-keyboard-and-mouse-play.md`, where
 ## Built
 
 - `game/runtime/controls.*`: the actions, their keys and buttons, the touch layout, and the stock button setup kept in the games.
-- `game/runtime/web_moves.*`: a web move by its own key or touch button, running or not.
+- `game/runtime/web_moves.*`: a web move by the d-pad and Web while the stick runs.
 - `game/render/prompt_icons.*`: the "select" and "back" prompts of both games show the key or button that is set.
-- Touch: five buttons for the right thumb instead of eleven. The four web moves stay with the stick and Web; their own buttons, Zip and Aim
-  are spares, off until the player adds them.
+- Touch: five buttons for the right thumb instead of eleven. The four web moves are the stick and Web; Zip and Aim are spares,
+  off until the player adds them.
 
 ## Seen
 
@@ -33,6 +33,6 @@ Nintendo pictures in the prompts, the spare touch buttons.
 
 ## Fewer keys (user, 2026-12-30)
 
-A key or button of its own for every web move is not needed: the moves stay with the stick and Web, as in the games. The separate actions go
-from the keys, the controller and the spare touch buttons, and the next trailer does not show them.
+A key or button of its own for every web move is not needed: the moves stay with the stick and Web, as in the games. The separate actions went
+from the keys, the controller and the spare touch buttons, and from the trailer's shot list (done 2026-12-30; a saved key for one of them is skipped).
 On touch a move gets a button of its own only where it is too hard without one (dash jump in Mega Man X4); web moves are the stick and Web there too.

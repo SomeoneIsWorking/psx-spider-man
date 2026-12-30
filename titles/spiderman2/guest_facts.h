@@ -7,6 +7,7 @@
 #include "runtime/load_cover.h"
 #include "runtime/options_menu.h"
 #include "runtime/shell_overlay.h"
+#include "runtime/stick_camera.h"
 #include "runtime/web_moves.h"
 #include "runtime/web_zip.h"
 #include "stock_pad_buffers.h"
@@ -86,8 +87,7 @@ inline constexpr WebZip::Layout webZipLayout{
     .demoPlayback = levelWarpLayout.demoPlayback,
     .playerList = 0x800C21F4u,
     .playerUpdate = 0x80045C30u,
-    .rayBegin = 0x8007F2D4u,
-    .rayCast = 0x800818F4u,
+    .ray = {.begin = 0x8007F2D4u, .cast = 0x800818F4u},
     .zipValidate = 0x80058148u,
     .swingValidate = 0x8005827Cu,
     .swingTry = 0x80056554u,
@@ -114,7 +114,6 @@ inline constexpr WebZip::Layout webZipLayout{
     .aimRequest = 0x55Cu,
     .aimBlockers = {0xE1Cu, 0xE4Cu, 0xFF8u},
     .aimMarker = 0xF68u,
-    .rayBytes = 0x94u,
 };
 
 // Player_web 0x8005565C and the pad's button setup; RE: spider-man-decomp docs/notes/web-moves.md.
@@ -182,5 +181,46 @@ inline constexpr replay::Layout replayLayout{
     .clock = {.fields = 0x800C243Cu, .lastDrawn = 0x800C2AB4u},
 };
 inline constexpr render::PromptIcons::Layout promptIconsLayout{.textures = 0x800AFFE8u};
+
+// The player's own camera; RE: spider-man-decomp docs/notes/camera.md.
+inline constexpr std::array<std::uint32_t, 5> cameraOrbitModes{3u, 0xFu, 0x10u, 0x11u, 0x13u};
+inline constexpr std::array<std::uint32_t, 3> cameraOpenModes{0x10u, 0x11u, 0x13u};
+inline constexpr StickCamera::Layout stickCameraLayout{
+    .steer = 0x8007C448u,
+    .follow = 0x8007E7BCu,
+    .setYaw = 0x8007D16Cu,
+    .slerp = replayLayout.camera.slerp,
+    .steerSlerpReturn = 0x8007C52Cu,
+    .scriptYawReturn = 0x80067CCCu,
+    .readStick = 0x800528CCu,
+    .ray = webZipLayout.ray,
+    .cameraList = 0x800C299Cu,
+    .playerList = webZipLayout.playerList,
+    .demoPlayback = levelWarpLayout.demoPlayback,
+    .pauseMenu = optionsMenuLayout.pauseMenu,
+    .elevation = 0x800C2990u,
+    .radius = 0x800C2994u,
+    .yawTime = 0x800C2CACu,
+    .focusOffset = 0x800B3234u,
+    .cameraRay = 0x800C29E8u,
+    .aimPitch = 0x800C2304u,
+    .aimYaw = 0x800C2314u,
+    .focus = 0xECu,
+    .orientation = replayLayout.camera.orientation,
+    .distance = 0x1B8u,
+    .yaw = 0x21Eu,
+    .mode = replayLayout.camera.mode,
+    .orbitModes = cameraOrbitModes,
+    .openModes = cameraOpenModes,
+    .position = webZipLayout.position,
+    .surfaceNormal = webZipLayout.surfaceNormal,
+    .wallFrame = webZipLayout.wallFrame,
+    .ceilingFrame = 0x940u,
+    .unseen = 0x5ACu,
+    .padRecord = webZipLayout.padRecord,
+    .controlLock = webZipLayout.controlLock,
+    .aiming = webZipLayout.zipBlockers[0],
+    .aimBlockers = webZipLayout.aimBlockers,
+};
 
 } // namespace spider::enterelectro

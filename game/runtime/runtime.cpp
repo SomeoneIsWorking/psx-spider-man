@@ -1,6 +1,7 @@
 #include "runtime/runtime.h"
 
 #include "game.h"
+#include "runtime/stick_camera.h"
 #include "runtime/title_painting.h"
 
 namespace spider {
@@ -22,6 +23,7 @@ void Runtime::registerOverrides(Game &game) {
 void Runtime::deliverPad(Core &core, const psx::input::PadDelivery &delivery) {
   keepStockButtons(core, buttons_);
   SoundSettings::follow(core, soundLayout_);
+  StickCamera::of(core).mouseMoved(core.game->pad.mouseLook());
   pad_.deliver(core, options_.follow(core, optionsLayout_, delivery));
 }
 

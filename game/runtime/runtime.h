@@ -27,6 +27,16 @@ public:
   bool analogPad() const override {
     return true;
   }
+  // The right stick, the mouse and a drag on the screen turn the view (StickCamera).
+  bool hostOwnsRightStick() const override {
+    return true;
+  }
+  psx::input::CameraStickAxes cameraStickAxes() const override {
+    return psx::input::CameraStickAxes::TurnAndTilt;
+  }
+  bool mouseLook() const override {
+    return true;
+  }
   psx::input::TouchLayout touchLayout() const override {
     return touchControls();
   }

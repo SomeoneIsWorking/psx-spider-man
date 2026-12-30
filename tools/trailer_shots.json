@@ -122,15 +122,6 @@
    "scaling": "neighbor"
   },
   {
-   "name": "webs",
-   "src": "scratch/film/takes/s1_webs.mov",
-   "frame": 80,
-   "beats": 5,
-   "caption": "A key for every web move",
-   "zoom": 1.0,
-   "pzoom": 1.0
-  },
-  {
    "name": "options2",
    "src": "scratch/film/takes/s2_options.mov",
    "frame": 112,

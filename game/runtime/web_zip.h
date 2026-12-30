@@ -1,5 +1,6 @@
 #pragma once
 
+#include "runtime/collision_ray.h"
 #include "title_settings.h"
 
 #include <array>
@@ -33,15 +34,7 @@ inline constexpr std::int16_t zipLaunchFrame = 0xC;
 inline constexpr std::uint32_t markerNone = 0x202080u;
 inline constexpr std::uint32_t markerInReach = 0x208020u;
 
-// The collision ray: start +0, end +0xC, hit distance +0x40 (world units), hit record +0x68,
-// point +0x6C, normal halfwords +0x78, surface +0x80 whose flag halfword +0xE bit 2 refuses a zip.
-inline constexpr std::uint32_t rayEnd = 0xCu;
-inline constexpr std::uint32_t rayDistance = 0x40u;
-inline constexpr std::uint32_t rayHit = 0x68u;
-inline constexpr std::uint32_t rayPoint = 0x6Cu;
-inline constexpr std::uint32_t rayNormal = 0x78u;
-inline constexpr std::uint32_t raySurface = 0x80u;
-inline constexpr std::uint32_t surfaceFlags = 0xEu;
+// The surface flag that refuses a zip.
 inline constexpr std::uint16_t surfaceNoZip = 0x4u;
 
 // Player_zipLine's reach, and the length of the targeting mode's ray.
@@ -74,8 +67,7 @@ public:
     // Swing_validate(player, ray); the R2 tries for a swing and for a zip ahead (player);
     // Anim_set(player, animation, frame, -1).
     std::uint32_t playerUpdate;
-    std::uint32_t rayBegin;
-    std::uint32_t rayCast;
+    CollisionRay ray;
     std::uint32_t zipValidate;
     std::uint32_t swingValidate;
     std::uint32_t swingTry;
@@ -113,9 +105,6 @@ public:
     std::uint32_t aimRequest;
     std::array<std::uint32_t, 3> aimBlockers;
     std::uint32_t aimMarker;
-
-    // Ray_begin's writes end here.
-    std::uint32_t rayBytes;
   };
 
   // A title session that carries the web zip.
@@ -137,17 +126,8 @@ public:
   static psx::game::TitleIntSetting setting(psx::config::Var<long> &var);
 
 private:
-  struct Vec {
-    std::int32_t x = 0;
-    std::int32_t y = 0;
-    std::int32_t z = 0;
-  };
-  struct RayHit {
-    bool hit = false;
-    std::int32_t distance = 0;
-    Vec point;
-    Vec normal;
-  };
+  using Vec = GuestVec;
+  using RayHit = CollisionRay::Hit;
 
   // A zip along the wall he is on: the landing point on the wall and its normal, and the point
   // off the wall the flight steers for.
@@ -180,9 +160,6 @@ private:
   void writeTarget(Core &core, std::uint32_t player, const Vec &point, const Vec &normal) const;
   RayHit cast(Core &core, std::uint32_t frame, const Vec &from, const Vec &to) const;
   static RayHit readHit(Core &core, std::uint32_t ray);
-  static Vec readVec(Core &core, std::uint32_t address);
-  static Vec readNormal(Core &core, std::uint32_t address);
-  static void writeVec(Core &core, std::uint32_t address, const Vec &v);
 
   const Layout &layout_;
   bool r1Before_ = false;

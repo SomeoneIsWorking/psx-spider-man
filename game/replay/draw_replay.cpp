@@ -5,6 +5,7 @@
 #include "guest_call.h"
 #include "native_dispatch.h"
 #include "resumable_guest_call.h"
+#include "runtime/stick_camera.h"
 
 #include <cstdlib>
 #include <lucent/log.h>
@@ -46,6 +47,7 @@ void DrawReplay::report() const {
 void DrawReplay::renderWalkOverride(Core *core) {
   DrawReplay &replay = of(*core);
   if (!replay.frame().replaying()) {
+    StickCamera::of(*core).tick(*core);
     // The replays blend from the poses the last real draw fetched.
     replay.poses().openPass();
     replay.frame().beforeDraw(*core);

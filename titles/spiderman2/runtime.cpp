@@ -44,6 +44,7 @@ psx::game::TitleIntSetting level(const char *id, const char *label, psx::config:
 }
 
 const std::array kSettings{WebZip::setting(webZipSetting),
+                           StickCamera::setting(),
                            level("effects_volume", "Effects", cvEffects),
                            level("music_volume", "Music", cvMusic),
                            level("voice_volume", "Voices", cvVoices),
@@ -212,6 +213,7 @@ void Runtime::registerOverrides(Game &game) {
   replay::DrawReplay::registerOverrides(game.core);
   StageAutosave::registerOverrides<stageAutosave>(game.core);
   WebZip::install(game.core, webZipLayout);
+  StickCamera::install(game.core, stickCameraLayout);
   WebMoves::install<webMovesLayout>(game.core);
   OptionsMenu::install<optionsMenuLayout>(game.core);
   SoundSettings::install<soundLayout>(game.core);

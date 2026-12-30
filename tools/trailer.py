@@ -112,8 +112,6 @@ DODGE = (*hold("left", 4, 200), *taps("x", 80, 180), *taps("r2", 100, 200))
 ONWARD = (*hold("up", 4, 720), *taps("x", 60, 400, 560), *taps("r2", 76, 140, 200, 260, 416, 480, 576, 640))
 FAST_CHASE = ((2, "key 53 down"), *((round(at / 3) + 4, line) for at, line in ONWARD), (238, "key 53 up"))
 FALL = ((10, "key f5 tap"), *hold("left", 40, 250), *taps("x", 106), (300, "key f9 tap"), *hold("up", 340, 420), *taps("x", 390), *taps("r2", 406))
-WEBS = (*hold("up", 4, 300), *keys((60, "r"), (130, "v"), (200, "c")))
-ROUND_WEBS = (*hold("right", 4, 400), *keys((60, "r"), (130, "v"), (220, "c")))
 
 
 def stick(last: int) -> tuple[Event, ...]:
@@ -145,9 +143,6 @@ TAKES = {
     "s1_sharp": Take("s1_scorpion", 330, BRAWL, pair="s1_sharp"),
     "s2_sharp_native": Take("s2_electro", 300, DODGE, NATIVE, "s2_sharp"),
     "s2_sharp": Take("s2_electro", 300, DODGE, pair="s2_sharp"),
-    # Each web move on its own key, while he runs
-    "s1_webs": Take("s1_roof", 330, ROUND_WEBS),
-    "s2_webs": Take("s2_street", 330, WEBS),
     # Options from the pause menu, then a key changed
     "s1_options": Take("s1_roof", 560, controls(2, 11), alone=True),
     "s2_options": Take("s2_dusk", 560, controls(2, 11), alone=True),

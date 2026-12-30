@@ -35,6 +35,8 @@ add_library(spider_shared STATIC
   game/runtime/controls.cpp
   game/runtime/options_menu.cpp
   game/runtime/sound_settings.cpp
+  game/runtime/collision_ray.cpp
+  game/runtime/stick_camera.cpp
   game/runtime/web_moves.cpp
   game/runtime/web_zip.cpp
   game/runtime/runtime.cpp
