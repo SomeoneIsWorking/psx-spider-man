@@ -9,7 +9,7 @@ created: 2026-12-30
 updated: 2026-12-30
 ---
 
-Source: a player's report of 2026-12-30, both games finished on v0.4.3, Windows 11, no log.
+Source: a player's report of 2026-12-30, both games finished on v0.4.3, Windows 11, no log. The same text is psx-spider-man GitHub issue 3.
 
 
 Reproduced on 2831802 (16:9, 60 fps): the finishing hit ends the process, "Spider pose required a completed guest call, but execution

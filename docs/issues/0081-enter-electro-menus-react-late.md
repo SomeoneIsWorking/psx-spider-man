@@ -9,7 +9,7 @@ created: 2026-12-30
 updated: 2026-12-30
 ---
 
-Source: a player's report of 2026-12-30, both games finished on v0.4.3, Windows 11, no log.
+Source: a player's report of 2026-12-30, both games finished on v0.4.3, Windows 11, no log. The same text is psx-spider-man GitHub issue 3.
 
 
 Measured on 2026-12-30 from press to the row moving: main menu 8 fields in Enter Electro, 9 in the first game (8 with 60 fps off); pause

@@ -9,7 +9,7 @@ created: 2026-12-30
 updated: 2026-12-30
 ---
 
-Source: a player's report of 2026-12-30, both games finished on v0.4.3, Windows 11, no log.
+Source: a player's report of 2026-12-30, both games finished on v0.4.3, Windows 11, no log. The same text is psx-spider-man GitHub issue 3.
 
 
 Not found on 2026-12-30 at 16:9, 60 fps. Looked at, turning and walking in most: l1a1, l2a1, l3a1, l3a4, l5a1, l5a3, l6a1, l7a3, l8a1, l8a4 and
