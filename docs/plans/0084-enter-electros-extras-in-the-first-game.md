@@ -18,3 +18,6 @@ Wish from a player's report of 2026-12-30: what Enter Electro added, in the firs
 
 The user on 2026-12-30: bringing the moves over sounds like a good idea. They come first, before costumes and Create-A-Spider; and see psxport
 plan 0329, which would let players add such things themselves.
+
+Suit models of a player's own, in both games: wish of the player of GitHub issue 3, 2026-12-30. It is the same model swap as the costumes, with
+the model read from a mod folder (psxport 0329) instead of the other disc.
