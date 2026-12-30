@@ -70,7 +70,7 @@ F11 switches full screen.
 | Grab | Middle mouse button or G | Right stick click |
 | Web swing; zip up a wall | Left Shift | Right trigger |
 | Web zip | E | Right bumper |
-| Aim web, held | Left Ctrl | Left bumper |
+| Aim web, held | Left Ctrl, aim with the mouse | Left bumper |
 | Look at enemy; next target in Enter Electro | Tab | Left trigger |
 | Pause | Esc, P | Start |
 | Speed the game up, held | The key left of 1 | None until you set one |
@@ -82,7 +82,7 @@ While Spider-Man runs, the web moves on a controller want the left stick to run 
 
 ## Known problems
 
-In v0.4.4, the current release:
+In v0.5.0, the current release:
 
 - Nobody has confirmed a full playthrough of this version yet, so something later in the game may still break. This is
   true of both games.
