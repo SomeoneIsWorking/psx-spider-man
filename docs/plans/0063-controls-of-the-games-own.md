@@ -30,3 +30,8 @@ Speed Up held, about three times the fields in the same four seconds.
 
 Kick by the new keys and the touch button, L2's action in play, a grab or yank on an enemy, the aimed zip by the new keys, a boss's health bar with touch controls, PlayStation and
 Nintendo pictures in the prompts, the spare touch buttons.
+
+## Fewer keys (user, 2026-12-30)
+
+A key or button of its own for every web move is not needed: the moves stay with the stick and Web, as in the games. The separate actions go
+from the keys, the controller and the spare touch buttons, and the next trailer does not show them.

@@ -15,3 +15,6 @@ Wish from a player's report of 2026-12-30: what Enter Electro added, in the firs
 - Costumes: models and textures come from the player's own Enter Electro disc too, never from the repository; without that disc the rows
   are hidden. To find out first: whether both games' models share a skeleton and format.
 - Create-A-Spider is a costume plus chosen powers: after the two above, with its own menu page.
+
+The user on 2026-12-30: bringing the moves over sounds like a good idea. They come first, before costumes and Create-A-Spider; and see psxport
+plan 0329, which would let players add such things themselves.
