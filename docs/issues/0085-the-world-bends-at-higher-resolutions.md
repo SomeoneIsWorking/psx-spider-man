@@ -23,3 +23,20 @@ diagonal and makes them swim as the camera moves.
 **Fix.** psxport 0330: every textured polygon whose corners have depths gets straight textures. Not in v0.4.4; the next release carries it.
 
 Released in v0.5.0 and answered on GitHub issue 2, 2026-12-30.
+
+**Second cause (GitHub issue 3 again, v0.5.0, confirmed by the user 2026-12-30).** Walls next to the camera still had curved brick lines. A
+face with a corner nearer than 0x8B is cut at the picture's edges and drawn in 4 by 4 pieces by a writer that divides by hand, not with the GTE,
+so its pieces reached the renderer without depths and in whole pixels (Spider-Man `l2a1`, about a tenth of the picture).
+
+**Fix.** `render::FaceClip` cuts in full precision and writes the pieces itself, each corner with its exact place, depth and texel. The guest's
+writers of the pieces (Spider-Man 0x80079334, Enter Electro 0x80085974) are no longer called.
+
+**Third cause (GitHub issue 2 again, v0.5.0).** Whole panels beside the camera still bent as it turned: a corner more than 1024 pixels off the
+picture was kept at the console's screen limit, and the split grid rebuilt the wall from it. psxport 0332 keeps and draws it where it lies.
+
+**Loose pieces that flash (same report: "some flickering in the background").** Retail cuts near faces only in some levels ([0x800B58C0],
+Enter Electro [0x800C2A20]) and there only the ones flagged 0x80; any other face with a corner nearer than 0x8B was dropped, or drawn with that
+corner out of place, for a frame or two (`l2a2` ceiling while swinging). `ViewPublish` turns the cut on in every level and `render::FaceClip`
+cuts every face that comes that near. The report names no place, so whether this is the flicker its writer saw is not known.
+
+Left as retail: in `l2a2` the game itself hides the recess above the ceiling and shows it a few frames after the camera has passed (object flag 0x1).

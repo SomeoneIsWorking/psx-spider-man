@@ -82,6 +82,9 @@ void ViewPublish::publish(Core &core, const ScreenLayout &layout) {
                  core.mem_r32(words + word::far) + core.mem_r32(words + word::farStep));
   }
 
+  // Retail cuts near faces only in some levels; elsewhere one reaching behind the eye is torn.
+  core.mem_w32(layout.clipsFaces, 1u);
+
   // The draw area packet, linked at the OT entry.
   const std::uint32_t packet = core.mem_r32(layout.packetCursor);
   const std::uint32_t rect = sp + rectOffset;

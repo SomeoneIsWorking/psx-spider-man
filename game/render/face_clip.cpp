@@ -4,10 +4,13 @@
 #include "guest_call.h"
 #include "r3000.h"
 #include "render/screen_window.h"
+#include "render/view_corner.h"
 
 #include <algorithm>
 #include <array>
+#include <cmath>
 #include <cstddef>
+#include <optional>
 #include <vector>
 
 namespace spider::render {
@@ -18,36 +21,41 @@ constexpr std::string_view owner = "Spider face clip";
 // A face record: flags with its length in words at bit 18, vertex indices, colours, texels.
 constexpr std::uint32_t triangleFlag = 0x10u;
 constexpr std::uint32_t texturedFlags = 3u;
-constexpr std::uint32_t clippedFlag = 0x80u;
 constexpr std::uint32_t colouredFlag = 0x800u;
 constexpr unsigned lengthShift = 18u;
-// A list's vertices start after its header, one face normal each following them.
-constexpr std::uint32_t listHeader = 0x1Cu;
-// A face whose normal's y is below this is never cut.
-constexpr int uncutNormal = -3999;
 constexpr std::uint32_t screenCodes = 0x3Fu;
 constexpr std::uint32_t frameSize = 0x68u;
-// Retail's edges at a focal length of 276: half-widths of 256 and 120, all in tenths.
-constexpr int focal = 2760;
-constexpr int halfHeight = 1200;
-constexpr int widthUnit = 10;
+// Retail's edges at a focal length of 276: half-widths of 256 and 120.
+constexpr float focal = 276.0F;
+constexpr float halfHeight = 120.0F;
 constexpr int retailHalfWidth = 256;
-constexpr int whole = 0x1000;
-constexpr std::uint32_t depthCue = 0x4A780010u;
-
-// A vertex as the clip buffers hold it: SXY, view z, view x and y, colour, texels.
-constexpr std::uint32_t clipStride = 0x14u;
-struct ClipVertex {
-  int z = 0;
-  int x = 0;
-  int y = 0;
-  std::uint32_t colour = 0;
-  std::uint32_t texels = 0;
-};
-using Polygon = std::vector<ClipVertex>;
 
 int half(std::uint32_t word) {
   return static_cast<std::int16_t>(word & 0xFFFFu);
+}
+
+float channel(std::uint32_t word, unsigned index) {
+  return static_cast<float>((word >> (8u * index)) & 0xFFu);
+}
+
+// A corner of a cut polygon.
+struct ClipVertex {
+  ViewCorner view;
+  std::array<float, 3> colour{};
+};
+using Polygon = std::vector<ClipVertex>;
+
+// `from` moved `part` of the way to `to`.
+ClipVertex between(const ClipVertex &from, const ClipVertex &to, float part) {
+  ClipVertex result = from;
+  for (float ViewCorner::*value :
+       {&ViewCorner::x, &ViewCorner::y, &ViewCorner::z, &ViewCorner::u, &ViewCorner::v}) {
+    result.view.*value += (to.view.*value - from.view.*value) * part;
+  }
+  for (std::size_t at = 0; at < result.colour.size(); ++at) {
+    result.colour[at] += (to.colour[at] - from.colour[at]) * part;
+  }
+  return result;
 }
 
 struct Face {
@@ -65,129 +73,235 @@ struct Face {
   }
 };
 
-// The far colour the depth cue blends towards, one word's three bytes.
-void blendTowards(psx::cpu::Gte &gte, std::uint32_t word) {
-  for (std::uint32_t channel = 0; channel < 3u; ++channel) {
-    gte.writeControl(21u + channel, ((word >> (8u * channel)) & 0xFFu) << 4);
-  }
-}
-
-// `from` moved `part` / 0x1000 of the way to `to`, each byte alone.
-std::uint32_t blend(psx::cpu::Gte &gte, std::uint32_t from, std::uint32_t to, int part) {
-  gte.writeData(8u, static_cast<std::uint32_t>(part));
-  gte.writeData(6u, from);
-  blendTowards(gte, to);
-  gte.execute(depthCue);
-  return gte.readData(22u);
-}
-
 struct Plane {
-  // The coordinate the plane bounds, or none for the near plane.
-  int ClipVertex::*axis;
-  // Outside is axis * slope > z * bound, or z < bound for the near plane.
-  int slope;
-  int bound;
+  // Inside is x * alongX + y * alongY + z * alongZ >= from.
+  float alongX;
+  float alongY;
+  float alongZ;
+  float from;
 
-  [[nodiscard]] bool outside(int value, int z) const {
-    return axis == nullptr ? z < bound : z * bound < value * slope;
-  }
-  [[nodiscard]] bool outside(const ClipVertex &vertex) const {
-    return outside(axis == nullptr ? 0 : vertex.*axis, vertex.z);
-  }
-
-  // The cut between a vertex inside and one outside.
-  [[nodiscard]] ClipVertex
-  cut(psx::cpu::Gte &gte, const Face &face, const ClipVertex &inside, const ClipVertex &out) const {
-    ClipVertex result = out;
-    int part = whole;
-    if (axis == nullptr) {
-      part = (inside.z - bound) * whole / (inside.z - out.z);
-      result.z = bound;
-    } else {
-      // Retail's six halvings, kept on the outside.
-      int at = whole / 2;
-      for (int step = whole / 4, count = 0; count < 6; ++count, step >>= 1) {
-        const int value = inside.*axis + (((out.*axis - inside.*axis) * at) >> 12);
-        const int z = inside.z + (((out.z - inside.z) * at) >> 12);
-        if (outside(value, z)) {
-          part = at;
-          result.*axis = value;
-          result.z = z;
-          at -= step;
-        } else {
-          at += step;
-        }
-      }
-    }
-    for (int ClipVertex::*other : {&ClipVertex::x, &ClipVertex::y}) {
-      if (other != axis) {
-        result.*other = inside.*other + (((out.*other - inside.*other) * part) >> 12);
-      }
-    }
-    if (face.has(texturedFlags)) {
-      result.texels = blend(gte, inside.texels, out.texels, part);
-    }
-    if (face.has(colouredFlag)) {
-      result.colour = blend(gte, inside.colour, out.colour, part);
-    }
-    return result;
+  [[nodiscard]] float inside(const ClipVertex &vertex) const {
+    return (vertex.view.x * alongX) + (vertex.view.y * alongY) + (vertex.view.z * alongZ) - from;
   }
 
   // The part of `polygon` inside; empty when none is.
-  [[nodiscard]] Polygon clip(psx::cpu::Gte &gte, const Face &face, const Polygon &polygon) const {
+  [[nodiscard]] Polygon clip(const Polygon &polygon) const {
     Polygon kept;
     for (std::size_t at = 0; at < polygon.size(); ++at) {
       const ClipVertex &here = polygon[at];
       const ClipVertex &next = polygon[(at + 1u) % polygon.size()];
-      const bool hereOut = outside(here);
-      const bool nextOut = outside(next);
-      if (!hereOut) {
+      const float hereIn = inside(here);
+      const float nextIn = inside(next);
+      if (hereIn >= 0.0F) {
         kept.push_back(here);
       }
-      if (hereOut != nextOut) {
-        kept.push_back(hereOut ? cut(gte, face, next, here) : cut(gte, face, here, next));
+      if ((hereIn < 0.0F) != (nextIn < 0.0F)) {
+        kept.push_back(between(here, next, hereIn / (hereIn - nextIn)));
       }
     }
     return kept;
   }
 };
 
+// A cut polygon's triangles and quads in 4 by 4 pieces, each a face of its own for the plain face
+// writer (Spider-Man 1 0x80079574, 0x80079DB8), which sorts every piece by its own depth.
+class PieceWriter {
+public:
+  PieceWriter(Core &core, const ScreenLayout &layout, const Face &face)
+      : core_(core), layout_(layout), face_(face), projection_(Projection::read(core)),
+        projected_(core.mem_r32(layout.projectedVertices)),
+        views_(core.mem_r32(layout.viewVertices)),
+        faces_(core.r[psx::cpu::kSp] - frame + arguments),
+        colours_(faces_ + (pieces * recordBytes)) {}
+
+  void write(const Polygon &polygon) {
+    const std::size_t corners = polygon.size();
+    // Quads from the first corner on, a triangle first or last where the count is odd.
+    switch (corners) {
+    case 3:
+      triangle(polygon[0], polygon[1], polygon[2]);
+      break;
+    case 5:
+      triangle(polygon[0], polygon[1], polygon[2]);
+      quad(polygon[0], polygon[2], polygon[4], polygon[3]);
+      break;
+    default:
+      for (std::size_t at = 1; at + 2u < corners; at += 2u) {
+        quad(polygon[0], polygon[at], polygon[at + 2u], polygon[at + 1u]);
+      }
+      if (corners % 2u != 0u) {
+        triangle(polygon[0], polygon[corners - 2u], polygon[corners - 1u]);
+      }
+      break;
+    }
+  }
+
+private:
+  static constexpr std::uint32_t cells = 4u;
+  static constexpr std::uint32_t pieces = cells * cells;
+  static constexpr std::uint32_t recordBytes = 0x20u;
+  static constexpr std::uint32_t mostVertices = (cells + 1u) * (cells + 1u);
+  static constexpr std::uint32_t arguments = 0x20u;
+  static constexpr std::uint32_t frame =
+      (arguments + (pieces * recordBytes) + (mostVertices * 4u) + 7u) & ~7u;
+  // The pieces' vertices are the last of the projected ones.
+  static constexpr std::uint32_t firstVertex = 0xDCu;
+  // A piece is never cut or split again.
+  static constexpr std::uint32_t keptFlags = 0xEFEFu;
+  static constexpr std::uint32_t recordLength = (recordBytes / 4u) << lengthShift;
+  static constexpr std::uint32_t anywhere = 0xFF00u;
+
+  void triangle(const ClipVertex &a, const ClipVertex &b, const ClipVertex &c) {
+    const auto at = [](std::uint32_t row, std::uint32_t along) {
+      return (row * (row + 1u) / 2u) + along;
+    };
+    std::uint32_t piece = 0;
+    for (std::uint32_t row = 0; row <= cells; ++row) {
+      const float down = static_cast<float>(row) / cells;
+      const ClipVertex left = between(a, b, down);
+      const ClipVertex right = between(a, c, down);
+      for (std::uint32_t along = 0; along <= row; ++along) {
+        const float part = row == 0u ? 0.0F : static_cast<float>(along) / static_cast<float>(row);
+        vertex(at(row, along), between(left, right, part));
+      }
+    }
+    for (std::uint32_t row = 0; row < cells; ++row) {
+      for (std::uint32_t along = 0; along <= row; ++along) {
+        const std::uint32_t here = at(row, along);
+        const std::uint32_t below = at(row + 1u, along);
+        record(piece++, {here, below, below + 1u, below + 1u}, true);
+        if (along < row) {
+          record(piece++, {here, below + 1u, here + 1u, here + 1u}, true);
+        }
+      }
+    }
+    draw();
+  }
+
+  // `c` and `d` lie across from `a` and `b`.
+  void quad(const ClipVertex &a, const ClipVertex &b, const ClipVertex &c, const ClipVertex &d) {
+    constexpr std::uint32_t row = cells + 1u;
+    for (std::uint32_t at = 0; at < mostVertices; ++at) {
+      const float down = static_cast<float>(at / row) / cells;
+      const float along = static_cast<float>(at % row) / cells;
+      vertex(at, between(between(a, c, down), between(b, d, down), along));
+    }
+    for (std::uint32_t piece = 0; piece < pieces; ++piece) {
+      const std::uint32_t here = ((piece / cells) * row) + (piece % cells);
+      record(piece, {here, here + 1u, here + row, here + row + 1u}, false);
+    }
+    draw();
+  }
+
+  void vertex(std::uint32_t index, const ClipVertex &vertex) {
+    const ViewCorner &view = vertex.view;
+    const auto whole = [](float value) {
+      return static_cast<std::uint32_t>(std::lround(value)) & 0xFFFFu;
+    };
+    const std::uint32_t at = (firstVertex + index) * 8u;
+    core_.mem_w32(views_ + at, whole(view.x) | (whole(view.y) << 16));
+    core_.mem_w32(views_ + at + 4u, 0u);
+    GtePlace place = view.noted.place;
+    place.x = projection_.centreX + (projection_.focal * view.x / view.z);
+    place.y = projection_.centreY + (projection_.focal * view.y / view.z);
+    place.z = view.z;
+    place.placed = 1u;
+    texels_[index] = 0u;
+    if (face_.has(texturedFlags)) {
+      const float u = std::clamp(view.u, 0.0F, 255.0F);
+      const float v = std::clamp(view.v, 0.0F, 255.0F);
+      const auto wholeU = static_cast<std::uint32_t>(u);
+      const auto wholeV = static_cast<std::uint32_t>(v);
+      place.u = u - static_cast<float>(wholeU);
+      place.v = v - static_cast<float>(wholeV);
+      texels_[index] = wholeU | (wholeV << 8);
+    }
+    const std::uint32_t word = whole(place.x) | (whole(place.y) << 16);
+    core_.mem_w32(projected_ + at, word);
+    core_.mem_w32(projected_ + at + 4u, whole(view.z) | (anywhere << 16));
+    core_.vertexPlaces.note(projected_ + at, word, {.place = place, .site = view.noted.site});
+    if (face_.has(colouredFlag)) {
+      core_.mem_w32(colours_ + (index * 4u),
+                    whole(vertex.colour[0]) | (whole(vertex.colour[1]) << 8) |
+                        (whole(vertex.colour[2]) << 16));
+    }
+  }
+
+  void record(std::uint32_t piece, const std::array<std::uint32_t, 4> &corners, bool triangle) {
+    const std::uint32_t at = faces_ + (piece * recordBytes);
+    const std::uint32_t indices =
+        corners[0] | (corners[1] << 8) | (corners[2] << 16) | (corners[3] << 24);
+    const auto kept = [&](std::uint32_t offset) {
+      return core_.mem_r32(face_.at + offset);
+    };
+    core_.mem_w32(at, (face_.flags & keptFlags) | recordLength | (triangle ? triangleFlag : 0u));
+    core_.mem_w32(at + 4u, indices + (firstVertex * 0x01010101u));
+    core_.mem_w32(at + 8u, face_.has(colouredFlag) ? indices : kept(8u));
+    core_.mem_w32(at + 0xCu, kept(0xCu));
+    core_.mem_w32(at + 0x10u, texels_[corners[0]] | (kept(0x10u) & 0xFFFF0000u));
+    core_.mem_w32(at + 0x14u, texels_[corners[1]] | (kept(0x14u) & 0xFFFF0000u));
+    core_.mem_w32(at + 0x18u, texels_[corners[2]] | (texels_[corners[3]] << 16));
+    core_.mem_w32(at + 0x1Cu, kept(0x1Cu));
+  }
+
+  void draw() {
+    const std::uint32_t colours = core_.mem_r32(layout_.colourTable);
+    if (face_.has(colouredFlag)) {
+      core_.mem_w32(layout_.colourTable, colours_);
+    }
+    core_.r[psx::cpu::kSp] -= frame;
+    psx::cpu::callGuestNow(core_, owner, layout_.writeFaces, faces_, 0u, pieces);
+    core_.r[psx::cpu::kSp] += frame;
+    core_.mem_w32(layout_.colourTable, colours);
+  }
+
+  Core &core_;
+  const ScreenLayout &layout_;
+  const Face &face_;
+  Projection projection_;
+  std::uint32_t projected_;
+  std::uint32_t views_;
+  std::uint32_t faces_;
+  std::uint32_t colours_;
+  std::array<std::uint32_t, mostVertices> texels_{};
+};
+
 class ClippedList {
 public:
   ClippedList(Core &core, const ScreenLayout &layout)
-      : core_(core), layout_(layout), list_(core.r[psx::cpu::kA0]), face_(core.r[psx::cpu::kA1]),
+      : core_(core), layout_(layout), face_(core.r[psx::cpu::kA1]),
         vertices_(core.r[psx::cpu::kA2]), count_(core.r[psx::cpu::kA3]),
         projected_(core.mem_r32(layout.projectedVertices)),
         views_(core.mem_r32(layout.viewVertices)) {
     const std::uint32_t window = core.mem_r32(layout.screenWindow);
-    const int halfWidth = (retailHalfWidth + ScreenBounds::margin(core)) * widthUnit;
-    tooNear_ = core.mem_r16(window + 0xEu) >> 1;
-    planes_ = {{{nullptr, 0, static_cast<int>(core.mem_r16(window + 8u))},
-                {&ClipVertex::x, focal, halfWidth},
-                {&ClipVertex::x, -focal, halfWidth},
-                {&ClipVertex::y, focal, halfHeight},
-                {&ClipVertex::y, -focal, halfHeight}}};
+    const auto halfWidth = static_cast<float>(retailHalfWidth + ScreenBounds::margin(core));
+    const auto nearest = static_cast<float>(core.mem_r16(window + 8u));
+    tooNear_ = static_cast<float>(core.mem_r16(window + 0xEu) >> 1);
+    planes_ = {{{.alongX = 0.0F, .alongY = 0.0F, .alongZ = 1.0F, .from = nearest},
+                {.alongX = -focal, .alongY = 0.0F, .alongZ = halfWidth, .from = 0.0F},
+                {.alongX = focal, .alongY = 0.0F, .alongZ = halfWidth, .from = 0.0F},
+                {.alongX = 0.0F, .alongY = -focal, .alongZ = halfHeight, .from = 0.0F},
+                {.alongX = 0.0F, .alongY = focal, .alongZ = halfHeight, .from = 0.0F}}};
   }
 
   void write() {
-    core_.mem_w32(layout_.clipList, list_);
-    const std::uint32_t normals = list_ + listHeader + (core_.mem_r16(list_ + 2u) * 8u);
     std::uint32_t batch = face_;
     std::uint32_t batched = 0;
     for (std::uint32_t index = 0; index < count_; ++index) {
       const Face face{.at = face_, .flags = core_.mem_r32(face_)};
       face_ += (face.flags >> lengthShift) * 4u;
-      Polygon polygon;
-      if (face.has(clippedFlag) &&
-          half(core_.mem_r16(normals + (index * 8u) + 2u)) >= uncutNormal) {
-        polygon = clip(face);
-      }
-      if (polygon.empty()) {
+      // Retail cuts only the faces a level flags (0x80) and no floor; the others it drops, or draws
+      // with their nearest corners out of place.
+      const std::optional<Polygon> polygon = clip(face);
+      if (!polygon) {
         ++batched;
         continue;
       }
       writeBatch(batch, batched);
-      writeClipped(polygon);
+      if (!polygon->empty()) {
+        setFogColour();
+        PieceWriter(core_, layout_, face).write(*polygon);
+      }
       batch = face_;
       batched = 0;
     }
@@ -197,79 +311,73 @@ public:
 private:
   [[nodiscard]] bool anyNear(const Polygon &polygon) const {
     return std::ranges::any_of(polygon, [&](const ClipVertex &v) {
-      return v.z <= tooNear_;
+      return v.view.z <= tooNear_;
     });
   }
 
-  // The face cut at every plane, or nothing where the plain writer takes it whole.
-  [[nodiscard]] Polygon clip(const Face &face) {
+  // What the planes leave of the face, or no value where the plain writer takes it whole.
+  [[nodiscard]] std::optional<Polygon> clip(const Face &face) {
     Polygon polygon;
     std::uint32_t codes = screenCodes;
-    core_.mem_w32(layout_.clipFace, face.at);
+    const Projection projection = Projection::read(core_);
     for (std::size_t corner = 0; corner < face.corners(); ++corner) {
       const std::uint32_t stored = face.stored(corner);
       const std::uint32_t vertex = core_.mem_r8(face.at + 4u + stored) * 8u;
       codes &= core_.mem_r16(projected_ + vertex + 6u);
-      ClipVertex read{.z = half(core_.mem_r16(projected_ + vertex + 4u)),
-                      .x = half(core_.mem_r16(views_ + vertex)),
-                      .y = half(core_.mem_r16(views_ + vertex + 2u))};
+      const std::optional<ViewCorner> view =
+          ViewCorner::read(core_, projection, projected_ + vertex, views_ + vertex);
+      ClipVertex read;
+      if (view) {
+        read.view = *view;
+      } else {
+        read.view.x = static_cast<float>(half(core_.mem_r16(views_ + vertex)));
+        read.view.y = static_cast<float>(half(core_.mem_r16(views_ + vertex + 2u)));
+        read.view.z = static_cast<float>(half(core_.mem_r16(projected_ + vertex + 4u)));
+      }
       if (face.has(colouredFlag)) {
-        read.colour = core_.mem_r32(core_.mem_r32(layout_.colourTable) +
-                                    (core_.mem_r8(face.at + 8u + stored) * 4u));
+        const std::uint32_t colour = core_.mem_r32(core_.mem_r32(layout_.colourTable) +
+                                                   (core_.mem_r8(face.at + 8u + stored) * 4u));
+        read.colour = {channel(colour, 0u), channel(colour, 1u), channel(colour, 2u)};
       }
       if (face.has(texturedFlags)) {
         constexpr std::array<std::uint32_t, 4> texels{0x10u, 0x14u, 0x18u, 0x1Au};
-        read.texels = core_.mem_r16(face.at + texels[stored]);
+        const std::uint32_t at = core_.mem_r16(face.at + texels[stored]);
+        read.view.u = channel(at, 0u);
+        read.view.v = channel(at, 1u);
       }
       polygon.push_back(read);
     }
     if (codes != 0u || !anyNear(polygon)) {
-      return {};
+      return std::nullopt;
     }
     for (const Plane &plane : planes_) {
-      polygon = plane.clip(core_.gte(), face, polygon);
-      if (polygon.empty()) {
-        return {};
-      }
+      polygon = plane.clip(polygon);
     }
-    return anyNear(polygon) ? polygon : Polygon{};
+    return polygon;
   }
 
   void writeBatch(std::uint32_t first, std::uint32_t faces) {
     if (faces == 0u) {
       return;
     }
-    for (std::uint32_t channel = 0; channel < 3u; ++channel) {
-      core_.gte().writeControl(21u + channel,
-                               core_.mem_r16(layout_.fogColour + (channel * 2u)) << 4);
-    }
+    setFogColour();
     psx::cpu::callGuestNow(core_, owner, layout_.writeFaces, first, vertices_, faces);
   }
 
-  void writeClipped(const Polygon &polygon) {
-    std::uint32_t out = layout_.clipBuffer;
-    core_.mem_w32(layout_.clipSource, out);
-    for (const ClipVertex &vertex : polygon) {
-      core_.mem_w32(out + 4u, static_cast<std::uint32_t>(vertex.z));
-      core_.mem_w16(out + 8u, static_cast<std::uint16_t>(vertex.x));
-      core_.mem_w16(out + 0xAu, static_cast<std::uint16_t>(vertex.y));
-      core_.mem_w32(out + 0xCu, vertex.colour);
-      core_.mem_w32(out + 0x10u, vertex.texels);
-      out += clipStride;
+  void setFogColour() {
+    for (std::uint32_t index = 0; index < 3u; ++index) {
+      core_.gte().writeControl(21u + index, core_.mem_r16(layout_.fogColour + (index * 2u)) << 4);
     }
-    psx::cpu::callGuestNow(
-        core_, owner, layout_.writeClipped, static_cast<std::uint32_t>(polygon.size()));
   }
 
   Core &core_;
   const ScreenLayout &layout_;
-  std::uint32_t list_;
   std::uint32_t face_;
   std::uint32_t vertices_;
   std::uint32_t count_;
   std::uint32_t projected_;
   std::uint32_t views_;
-  int tooNear_ = 0;
+  float tooNear_ = 0.0F;
   std::array<Plane, 5> planes_{};
 };
 

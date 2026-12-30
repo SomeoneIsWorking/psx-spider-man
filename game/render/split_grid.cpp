@@ -5,6 +5,7 @@
 #include "r3000.h"
 #include "render.h"
 #include "render/screen_window.h"
+#include "render/view_corner.h"
 
 #include <algorithm>
 #include <array>
@@ -24,8 +25,7 @@ constexpr std::uint32_t skipBit = 0x40u;
 constexpr float edgeCover = 0.25F;
 // A grid vertex: its word, its texture coordinates.
 constexpr std::uint32_t gridTexels = 8u;
-// A projected vertex: SXY, view z; its view x and y lie a fixed way on.
-constexpr std::uint32_t projectedZ = 4u;
+// A projected vertex's view x and y lie a fixed way on.
 constexpr std::uint32_t projectedView = 0x1F40u;
 constexpr std::uint32_t packetTexels = 0xCu;
 // s6 while a face has texture coordinates.
@@ -42,56 +42,13 @@ void note(
   core.vertexPlaces.note(at, word, {.place = place, .site = site});
 }
 
-struct Projection {
-  float focal;
-  float centreX;
-  float centreY;
-
-  static Projection read(Core &core) {
-    constexpr float offsetUnit = 1.0F / 65536.0F;
-    psx::cpu::Gte &gte = core.gte();
-    const auto offset = [&](std::uint32_t reg) {
-      return static_cast<float>(static_cast<std::int32_t>(gte.readControl(reg))) * offsetUnit;
-    };
-    return {.focal = static_cast<float>(gte.readControl(26u) & 0xFFFFu),
-            .centreX = offset(24u),
-            .centreY = offset(25u)};
-  }
-};
-
 // A corner of the unsplit face in view space, with its texture coordinates.
-struct Corner {
-  float x = 0.0F;
-  float y = 0.0F;
-  float z = 0.0F;
-  float u = 0.0F;
-  float v = 0.0F;
-  psx::cpu::NotedPlace noted;
-};
-
-std::optional<Corner>
+std::optional<ViewCorner>
 readCorner(Core &core, const Projection &projection, std::uint32_t at, std::uint32_t packetVertex) {
-  const std::optional<psx::cpu::NotedPlace> noted = core.vertexPlaces.at(at, core.mem_r32(at));
-  if (!noted) {
-    return std::nullopt;
-  }
-  Corner corner{.noted = *noted};
-  const auto z = static_cast<float>(static_cast<std::int16_t>(core.mem_r16(at + projectedZ)));
-  const GtePlace &place = noted->place;
-  // The GTE divides by H/2 at least, so a corner nearer than that was not projected where it is: it
-  // has only the whole units.
-  if (std::abs(place.z - z) < 2.0F) {
-    corner.x = (place.x - projection.centreX) * place.z / projection.focal;
-    corner.y = (place.y - projection.centreY) * place.z / projection.focal;
-    corner.z = place.z;
-  } else {
-    corner.x = static_cast<float>(static_cast<std::int16_t>(core.mem_r16(at + projectedView)));
-    corner.y = static_cast<float>(static_cast<std::int16_t>(core.mem_r16(at + projectedView + 2u)));
-    corner.z = z;
-  }
-  if (packetVertex != 0u) {
-    corner.u = static_cast<float>(core.mem_r8(packetVertex + packetTexels));
-    corner.v = static_cast<float>(core.mem_r8(packetVertex + packetTexels + 1u));
+  std::optional<ViewCorner> corner = ViewCorner::read(core, projection, at, at + projectedView);
+  if (corner && packetVertex != 0u) {
+    corner->u = static_cast<float>(core.mem_r8(packetVertex + packetTexels));
+    corner->v = static_cast<float>(core.mem_r8(packetVertex + packetTexels + 1u));
   }
   return corner;
 }
@@ -117,9 +74,9 @@ std::uint32_t wordAt(std::uint32_t word, const GtePlace &place, std::uint32_t ed
 // The half of the face a fill makes. Its vertices are the corners' at (whole - down) / n of `apex`,
 // (down - along) / n of `start` and along / n of `end`, `down` cells from the apex.
 struct Half {
-  Corner start;
-  Corner end;
-  Corner apex;
+  ViewCorner start;
+  ViewCorner end;
+  ViewCorner apex;
   std::uint32_t downStride;
   std::uint32_t alongStride;
 };
@@ -137,23 +94,23 @@ void placeHalf(Core &core,
       const float apex = static_cast<float>(cells - down) / whole;
       const float start = static_cast<float>(down - along) / whole;
       const float end = static_cast<float>(along) / whole;
-      const auto mix = [&](float Corner::*value) {
+      const auto mix = [&](float ViewCorner::*value) {
         return (half.start.*value * start) + (half.end.*value * end) + (half.apex.*value * apex);
       };
-      const float z = mix(&Corner::z);
+      const float z = mix(&ViewCorner::z);
       if (z <= 0.0F) {
         continue;
       }
       const std::uint32_t at = grid + (down * half.downStride) + (along * half.alongStride);
       GtePlace place = half.start.noted.place;
-      place.x = projection.centreX + (projection.focal * mix(&Corner::x) / z);
-      place.y = projection.centreY + (projection.focal * mix(&Corner::y) / z);
+      place.x = projection.centreX + (projection.focal * mix(&ViewCorner::x) / z);
+      place.y = projection.centreY + (projection.focal * mix(&ViewCorner::y) / z);
       place.z = z;
       // Its word is the guest's, which another vertex near the eye may share.
       place.placed = 1u;
       if (textured) {
-        place.u = mix(&Corner::u) - static_cast<float>(core.mem_r8(at + gridTexels));
-        place.v = mix(&Corner::v) - static_cast<float>(core.mem_r8(at + gridTexels + 1u));
+        place.u = mix(&ViewCorner::u) - static_cast<float>(core.mem_r8(at + gridTexels));
+        place.v = mix(&ViewCorner::v) - static_cast<float>(core.mem_r8(at + gridTexels + 1u));
       }
       const std::uint32_t word = wordAt(core.mem_r32(at), place, edge);
       core.mem_w32(at, word);
@@ -176,9 +133,9 @@ void fill(Core &core,
   const auto corner = [&](unsigned vertex, unsigned packet) {
     return readCorner(core, projection, r[vertex] + base, textured ? r[packet] : 0u);
   };
-  const std::optional<Corner> start = corner(startRegister, psx::cpu::kT7);
-  const std::optional<Corner> end = corner(psx::cpu::kS2, psx::cpu::kT8);
-  const std::optional<Corner> apex = corner(psx::cpu::kS1, psx::cpu::kT9);
+  const std::optional<ViewCorner> start = corner(startRegister, psx::cpu::kT7);
+  const std::optional<ViewCorner> end = corner(psx::cpu::kS2, psx::cpu::kT8);
+  const std::optional<ViewCorner> apex = corner(psx::cpu::kS1, psx::cpu::kT9);
   if (!psx::cpu::callOriginalOrPropagate(core, entry)) {
     return;
   }
