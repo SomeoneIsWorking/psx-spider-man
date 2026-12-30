@@ -42,3 +42,6 @@ cuts every face that comes that near. The report names no place, so whether this
 Left as retail: in `l2a2` the game itself hides the recess above the ceiling and shows it a few frames after the camera has passed (object flag 0x1).
 
 Released in v0.5.1, 2026-12-30, with a correction on GitHub issues 2 and 3. Whether the flashing pieces are the "flickering in the background" of issue 2 is not known: the reporter was asked for the level or a marked spot.
+
+**Third cause (GitHub issue 3, v0.5.1, 2026-12-31).** The skies: colour bands with no texture, blended flat across the screen and kinked where
+their polygons meet. Fixed in psxport 0334; the next release carries it.
