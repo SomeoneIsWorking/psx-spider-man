@@ -16,3 +16,5 @@ Not found on 2026-12-30 at 16:9, 60 fps. Looked at, turning and walking in most:
 e1m1, e2m1, e3m0, e4m1, e5m1, e6m3, e6m4. World and objects reach both edges; in a 48-picture turn in e1m1 a gunman, lamps, bins and
 rubble leave and enter at the picture's edge, none at the 4:3 lines. The earlier causes were 0066 and 0073, both fixed before v0.4.3; the
 black outside of the round arenas is 0074. Needed: a level, or a picture.
+
+The same player on 2026-12-30 (GitHub issue 3): the geometry fault they mean is the world's textures warping, in both games. That is 0085.
