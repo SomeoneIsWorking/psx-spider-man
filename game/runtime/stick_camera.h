@@ -74,6 +74,8 @@ public:
     std::uint32_t unseen; // the costume that hides him
     std::uint32_t padRecord;
     std::uint32_t controlLock;
+    // Non-zero while a level's script plays him, by the drawn yaw.
+    std::uint32_t scripted;
     std::uint32_t aiming;
     std::span<const std::uint32_t> aimBlockers;
   };

@@ -63,7 +63,8 @@ void WebMoves::playerWeb(Core &core, const Layout &layout) {
   const std::uint32_t pad = core.mem_r32(player + layout.padRecord);
   std::optional<Move> move;
   if (player == core.mem_r32(layout.playerList) && core.mem_r32(layout.demoPlayback) == 0u &&
-      pad != 0u && core.mem_r8(pad + padWeb) != 0u) {
+      core.mem_r32(player + layout.scripted) == 0u && pad != 0u &&
+      core.mem_r8(pad + padWeb) != 0u) {
     move = asked(core, pad);
   }
   if (!move) {

@@ -261,7 +261,8 @@ void StickCamera::tick(Core &core) {
     letGo("he was put elsewhere", false);
   }
 
-  const bool locked = core.mem_r32(player + l.controlLock) != 0u;
+  const bool locked =
+      core.mem_r32(player + l.controlLock) != 0u || core.mem_r32(player + l.scripted) != 0u;
   const psx::input::CameraLook look = locked ? psx::input::CameraLook{} : stick(core);
   const bool touched =
       !locked && (look.x != 0.0 || look.y != 0.0 || mouse.x != 0.0 || mouse.y != 0.0);
@@ -453,6 +454,7 @@ void StickCamera::readStickOverride(Core *core) {
   const std::uint32_t player = core->r[psx::cpu::kA0];
   if (player != 0u && player == core->mem_r32(l.playerList) &&
       core->mem_r32(player + l.aiming) != 0u && core->mem_r32(player + l.controlLock) == 0u &&
+      core->mem_r32(player + l.scripted) == 0u &&
       std::ranges::none_of(l.aimBlockers, [&](std::uint32_t word) {
         return core->mem_r32(player + word) != 0u;
       })) {

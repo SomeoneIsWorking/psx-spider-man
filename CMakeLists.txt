@@ -70,6 +70,7 @@ set(SPIDERMAN1_SOURCES
   titles/spiderman1/runtime.cpp
   titles/spiderman1/session.cpp
   titles/spiderman1/frame_driver.cpp
+  titles/spiderman1/level_timers.cpp
   titles/spiderman1/load_floor.cpp
   titles/spiderman1/screen_skip.cpp
   titles/spiderman1/stream_driver.cpp

@@ -88,6 +88,8 @@ public:
     std::uint32_t padRecord;
     std::uint32_t state;
     std::uint32_t controlLock;
+    // Non-zero while a level's script plays him, its buttons in his pad record.
+    std::uint32_t scripted;
     std::uint32_t webLine;
     // Player_zipLine refuses while one is set; the first is the targeting mode's.
     std::array<std::uint32_t, 3> zipBlockers;

@@ -150,9 +150,11 @@ void WebZip::swingValidateOverride(Core *core) {
   (void)psx::cpu::callOriginalOrPropagate(*core, zip.layout_.swingValidate);
 }
 
-// An attract demo's pad is a recording.
+// An attract demo's pad is a recording, and a level's script presses the buttons of the game's own
+// moves.
 bool WebZip::enabled(Core &core) const {
-  return psx::config::enh_int(*layout_.setting) != 0 && core.mem_r32(layout_.demoPlayback) == 0u;
+  return psx::config::enh_int(*layout_.setting) != 0 && core.mem_r32(layout_.demoPlayback) == 0u &&
+         core.mem_r32(core.mem_r32(layout_.playerList) + layout_.scripted) == 0u;
 }
 
 void WebZip::beforeUpdate(Core &core, std::uint32_t player) {

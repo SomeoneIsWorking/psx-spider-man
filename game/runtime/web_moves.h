@@ -21,6 +21,8 @@ public:
     // Non-zero while an attract demo plays its recorded pad.
     std::uint32_t demoPlayback;
     std::uint32_t padRecord;
+    // Non-zero while a level's script plays him.
+    std::uint32_t scripted;
     // The stick bytes: down positive, then right positive.
     std::uint32_t stickDown;
     std::uint32_t stickRight;

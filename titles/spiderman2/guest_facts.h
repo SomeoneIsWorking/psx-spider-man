@@ -104,6 +104,7 @@ inline constexpr WebZip::Layout webZipLayout{
     .padRecord = 0xF90u,
     .state = 0xFACu,
     .controlLock = 0xFA8u,
+    .scripted = 0x190u,
     .webLine = 0x1000u,
     .zipBlockers = {0x944u, 0xFD8u, 0x560u},
     .zipTarget = 0xF40u,
@@ -122,6 +123,7 @@ inline constexpr WebMoves::Layout webMovesLayout{
     .playerList = webZipLayout.playerList,
     .demoPlayback = levelWarpLayout.demoPlayback,
     .padRecord = webZipLayout.padRecord,
+    .scripted = webZipLayout.scripted,
     .stickDown = 0xFBDu,
     .stickRight = 0xFBEu,
     .webSeen = 0x930u,
@@ -219,6 +221,7 @@ inline constexpr StickCamera::Layout stickCameraLayout{
     .unseen = 0x5ACu,
     .padRecord = webZipLayout.padRecord,
     .controlLock = webZipLayout.controlLock,
+    .scripted = webZipLayout.scripted,
     .aiming = webZipLayout.zipBlockers[0],
     .aimBlockers = webZipLayout.aimBlockers,
 };

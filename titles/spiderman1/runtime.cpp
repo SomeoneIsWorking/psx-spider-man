@@ -8,6 +8,7 @@
 #include "runtime/stage_autosave.h"
 #include "spiderman1/frame_driver.h"
 #include "spiderman1/guest_layout.h"
+#include "spiderman1/level_timers.h"
 #include "spiderman1/load_floor.h"
 #include "spiderman1/platform_facts.h"
 #include "spiderman1/screen_skip.h"
@@ -194,6 +195,7 @@ void Runtime::registerOverrides(Game &game) {
   game.frameDriverAs<FrameDriver>().installOverrides();
   session(game.core).stream.install();
   LoadFloor::install(game.core);
+  LevelTimers::install(game.core);
   WebZip::install(game.core, webZipLayout);
   StickCamera::install(game.core, stickCameraLayout);
   WebMoves::install<webMovesLayout>(game.core);
