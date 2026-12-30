@@ -82,7 +82,7 @@ While Spider-Man runs, the web moves on a controller want the left stick to run 
 
 ## Known problems
 
-In v0.5.1, the current release:
+In v0.5.2, the current release:
 
 - Nobody has confirmed a full playthrough of this version yet, so something later in the game may still break. This is
   true of both games.
