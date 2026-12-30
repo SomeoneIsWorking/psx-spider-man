@@ -40,3 +40,5 @@ corner out of place, for a frame or two (`l2a2` ceiling while swinging). `ViewPu
 cuts every face that comes that near. The report names no place, so whether this is the flicker its writer saw is not known.
 
 Left as retail: in `l2a2` the game itself hides the recess above the ceiling and shows it a few frames after the camera has passed (object flag 0x1).
+
+Released in v0.5.1, 2026-12-30, with a correction on GitHub issues 2 and 3. Whether the flashing pieces are the "flickering in the background" of issue 2 is not known: the reporter was asked for the level or a marked spot.
