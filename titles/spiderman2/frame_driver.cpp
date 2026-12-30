@@ -85,7 +85,11 @@ void FrameDriver::stepFrame(Core &core, uint32_t frame) {
   }
   // The replaced VSync(n), or every field edge a turn that ran out of budget crossed.
   const std::uint32_t fields = game_.timing.takeStepFields();
-  game_.presentation.commit(&core, static_cast<int>(fields));
+  if (loadCover.spinning(core) || loadCover.inCapture(core.pc)) {
+    game_.presentation.commitUnpresented(core, static_cast<int>(fields));
+  } else {
+    game_.presentation.commit(&core, static_cast<int>(fields));
+  }
   for (std::uint32_t field = 0; field < fields; ++field) {
     game_.spu_audio.frame();
   }

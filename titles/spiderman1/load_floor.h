@@ -1,5 +1,7 @@
 #pragma once
 
+#include "runtime/load_cover.h"
+
 #include <cstdint>
 
 class Core;
@@ -13,6 +15,9 @@ inline constexpr std::uint32_t bootLoadFloorReturn = 0x8006C304u;
 // cover before a chapter (0x800101CC, 300 fields) and main's marketing still (0x8002C74C, 1800).
 inline constexpr std::uint32_t chapterCoverReturn = 0x80010210u;
 inline constexpr std::uint32_t marketingStillReturn = 0x8002C754u;
+
+// PSXPORT_SPIDER1_LOAD_REMOVAL: the level change's cover (FUN_800604CC captures it).
+extern const LoadCover loadCover;
 
 // A poll loop with no wait of its own passes one field per poll. The boot floor's fields are
 // unpresented, so it never holds the picture; a screen's are shown.

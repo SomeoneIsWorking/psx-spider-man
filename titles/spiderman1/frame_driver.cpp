@@ -3,7 +3,6 @@
 #include "spiderman1/cd_initialization.h"
 #include "spiderman1/field_clock.h"
 #include "spiderman1/guest_layout.h"
-#include "spiderman1/load_cover.h"
 #include "spiderman1/load_floor.h"
 #include "spiderman1/platform_facts.h"
 #include "spiderman1/stream_driver.h"
@@ -54,7 +53,7 @@ void FrameDriver::stepFrame(Core &core, std::uint32_t) {
   // After the draw, so no frame draws with the new name.
   warp_.apply(core, core.pc == gameLoopFrameWaitReturn);
   traceMode(core);
-  if (LoadCover::spinning(core)) {
+  if (loadCover.spinning(core)) {
     deliverLoadField(core, core.pc);
     return;
   }
@@ -172,7 +171,7 @@ void FrameDriver::traceMode(Core &core) {
 }
 
 void FrameDriver::deliverWaitField(Core &core, std::uint32_t continuation) {
-  if (LoadCover::inCapture(continuation)) {
+  if (loadCover.inCapture(continuation)) {
     deliverLoadField(core, continuation);
     return;
   }
@@ -221,7 +220,7 @@ void FrameDriver::holdField(Core &core) {
   --heldFields_;
   // A skipped wait still passes every field it counts, unpresented.
   skippingHold_ =
-      skippingHold_ || LoadCover::inCapture(core.pc) || skip_.endsHeldWait(core, core.pc);
+      skippingHold_ || loadCover.inCapture(core.pc) || skip_.endsHeldWait(core, core.pc);
   if (skippingHold_) {
     deliverLoadField(core, core.pc);
   } else {

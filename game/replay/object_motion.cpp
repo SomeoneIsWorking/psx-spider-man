@@ -2,6 +2,7 @@
 
 #include "replay/pose_parts.h"
 
+#include "blend.h"
 #include "core.h"
 
 #include <algorithm>
@@ -13,6 +14,14 @@ namespace {
 
 constexpr std::uint32_t kBankMask = 0xFF000000u;
 constexpr std::uint32_t kModelMask = 0xFFFF0000u;
+
+std::uint32_t colourBetween(std::uint32_t from, std::uint32_t to, float t) {
+  std::uint32_t colour = to & 0xFF000000u;
+  for (unsigned shift = 0; shift < 24u; shift += 8u) {
+    colour |= psx::present::lerpWord((from >> shift) & 0xFFu, (to >> shift) & 0xFFu, t) << shift;
+  }
+  return colour;
+}
 
 } // namespace
 
@@ -35,6 +44,13 @@ void ObjectMotion::sample(Core &core) {
                       core.mem_r32(record + objectAngleZModel),
                       core.mem_r32(record + objectBank)};
       const std::uint16_t flags = core.mem_r16(record + objectFlags);
+      if ((flags & objectFlagScaled) != 0u) {
+        object.scale = {core.mem_r32(record + objectScale),
+                        core.mem_r32(record + objectScale + 4u)};
+      }
+      if ((flags & objectFlagColoured) != 0u) {
+        object.colour = core.mem_r32(record + objectColour);
+      }
       if ((flags & objectFlagArticulated) != 0u) {
         psx::gte::RotationWords &turn = object.turn.emplace();
         for (std::uint32_t i = 0; i < turn.size(); ++i) {
@@ -70,6 +86,24 @@ void ObjectMotion::place(Core &core, Tick tick) const {
   }
 }
 
+void ObjectMotion::writeLook(psx::present::GuestRedraw &redraw,
+                             const Object &from,
+                             const Object &object,
+                             float t) {
+  using psx::present::Motion;
+  if (from.scale && object.scale) {
+    redraw.writeWord(
+        object.record + objectScale,
+        psx::present::blendedWord(Motion::Halves, (*from.scale)[0], (*object.scale)[0], t));
+    redraw.writeWord(
+        object.record + objectScale + 4u,
+        psx::present::blendedWord(Motion::Low16, (*from.scale)[1], (*object.scale)[1], t));
+  }
+  if (from.colour && object.colour) {
+    redraw.writeWord(object.record + objectColour, colourBetween(*from.colour, *object.colour, t));
+  }
+}
+
 psx::present::MotionCount ObjectMotion::write(psx::present::GuestRedraw &redraw, float t) const {
   using psx::present::Motion;
   placed_.clear();
@@ -98,6 +132,7 @@ psx::present::MotionCount ObjectMotion::write(psx::present::GuestRedraw &redraw,
          .blended =
              psx::present::blendedWord(Motion::Angle12Low, from->words[4], object.words[4], t),
          .later = object.words[4]});
+    writeLook(redraw, *from, object, t);
     if (object.turn && from->turn) {
       psx::gte::RotationWords turn = psx::present::rotationBetween(*from->turn, *object.turn, t);
       // The ninth halfword's neighbour is another field.

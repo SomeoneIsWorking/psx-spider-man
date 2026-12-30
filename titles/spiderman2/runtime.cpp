@@ -20,6 +20,13 @@ psx::config::Var<long> webZipSetting("PSXPORT_SPIDER2_WEB_ZIP", 1, psx::config::
 
 namespace {
 
+psx::config::Var<bool> cvLoadRemoval("PSXPORT_SPIDER2_LOAD_REMOVAL", true, psx::config::kRunOnly);
+const psx::config::Registration kLoadRemovalRegistration{cvLoadRemoval};
+constexpr std::array<LoadCover::Range, 4> kCoverSpins{{{0x80031FB4u, 0x80031FC0u},
+                                                       {0x800320ECu, 0x800320F8u},
+                                                       {0x80032390u, 0x8003239Cu},
+                                                       {0x80032408u, 0x80032414u}}};
+
 psx::config::Var<bool> cvAutosave("PSXPORT_SPIDER2_AUTOSAVE", true, psx::config::kSaved);
 const psx::config::Registration kAutosaveRegistration{cvAutosave};
 const psx::config::Registration kWebZipRegistration{webZipSetting};
@@ -179,6 +186,11 @@ constexpr render::ScreenLayout screenLayout{
 };
 
 } // namespace
+
+const LoadCover loadCover({.hold = 0x800C2430u,
+                           .capture = {0x8006B058u, 0x8006B2D4u},
+                           .spins = kCoverSpins,
+                           .setting = &cvLoadRemoval});
 
 Runtime::Runtime()
     : spider::Runtime(

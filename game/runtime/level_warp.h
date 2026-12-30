@@ -12,6 +12,7 @@ namespace spider {
 // raises, the name in the level name buffer and the level-change selector in the main mode word,
 // with the attract demo flag cleared. Each title supplies its own RE'd layout and the frame
 // boundary it applies at.
+// Not from an open pause menu: its memory stays taken and the next load runs out of it.
 class LevelWarp {
 public:
   // A level table row's name pointer.

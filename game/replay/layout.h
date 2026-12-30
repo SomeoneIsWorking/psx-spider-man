@@ -81,6 +81,12 @@ inline constexpr std::uint32_t objectAngleZModel = 0x14u;
 inline constexpr std::uint32_t objectBank = 0x18u;
 inline constexpr std::uint32_t objectBankByte = 0x1Bu;
 inline constexpr std::uint32_t objectNext = 0x1Cu;
+// The model's colour (three bytes) and its scale along x, y and z (0x1000 = 1), which the draw
+// reads while the flag is set. An explosion grows and fades by them.
+inline constexpr std::uint32_t objectColour = 0x20u;
+inline constexpr std::uint32_t objectScale = 0x24u;
+inline constexpr std::uint32_t objectFlagScaled = 0x200u;
+inline constexpr std::uint32_t objectFlagColoured = 0x400u;
 // Flag bit 1 marks an articulated record (Model_drawArticulated), which is turned by its rotation
 // MATRIX, not by its angles; bit 2, one whose update leaves the pose, so the draw skips Pose_fetch.
 inline constexpr std::uint32_t objectFlagArticulated = 0x2u;

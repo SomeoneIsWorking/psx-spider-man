@@ -4,6 +4,7 @@
 #include "replay/layout.h"
 #include "runtime/controls.h"
 #include "runtime/level_warp.h"
+#include "runtime/load_cover.h"
 #include "runtime/options_menu.h"
 #include "runtime/shell_overlay.h"
 #include "runtime/web_moves.h"
@@ -70,6 +71,11 @@ inline constexpr spider::LevelWarp::Layout levelWarpLayout{
     .levelSelector = 3u,
     .demoPlayback = 0x800C28F4u,
 };
+
+// The level change's cover (RE: Spider-Man 1's, instruction for instruction): Screen_exitTint
+// 0x8006B058 arms Cover_hold and the mode handlers of main 0x80031F54 spin on it.
+// PSXPORT_SPIDER2_LOAD_REMOVAL (runtime.cpp).
+extern const LoadCover loadCover;
 
 // The web zip mod's setting (runtime.cpp) and its layout. The engine is Spider-Man 1's with the
 // player record grown (spider-man-decomp docs/notes/web-zip.md); Ray_begin writes up to +0x90.

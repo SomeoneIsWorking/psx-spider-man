@@ -4,6 +4,7 @@
 #include "game.h"
 #include "guest_call.h"
 #include "native_dispatch.h"
+#include "resumable_guest_call.h"
 
 #include <cstdlib>
 #include <lucent/log.h>
@@ -63,8 +64,8 @@ void DrawReplay::cameraUpdateOverride(Core *core) {
   // The view is blended from this update's result, so the update follows the tick's own objects:
   // following the blended ones would move the view half of half the way.
   replay.objects_.place(*core, ObjectMotion::Tick::Later);
-  psx::cpu::callOriginalToReturn(
-      *core, update, psx::cpu::ExecutionBudget::currentTurn(*core), "Spider camera update");
+  psx::cpu::callOriginalResumingToReturn(
+      *core, "Spider camera update", update, core->r[psx::cpu::kRa]);
   if (!replay.camera_.held()) {
     replay.objects_.place(*core, ObjectMotion::Tick::Blended);
   }

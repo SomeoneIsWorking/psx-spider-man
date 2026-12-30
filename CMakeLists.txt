@@ -52,6 +52,7 @@ add_library(spider_shared STATIC
   game/render/face_clip.cpp
   game/render/view_publish.cpp
   game/render/screen_widening.cpp
+  game/runtime/load_cover.cpp
   game/replay/camera_blend.cpp
   game/replay/draw_replay.cpp
   game/replay/draw_section.cpp
@@ -67,7 +68,6 @@ set(SPIDERMAN1_SOURCES
   titles/spiderman1/runtime.cpp
   titles/spiderman1/session.cpp
   titles/spiderman1/frame_driver.cpp
-  titles/spiderman1/load_cover.cpp
   titles/spiderman1/load_floor.cpp
   titles/spiderman1/screen_skip.cpp
   titles/spiderman1/stream_driver.cpp

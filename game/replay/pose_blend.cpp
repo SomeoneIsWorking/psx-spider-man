@@ -5,6 +5,7 @@
 
 #include "core.h"
 #include "guest_call.h"
+#include "resumable_guest_call.h"
 
 #include <algorithm>
 #include <lucent/log.h>
@@ -40,8 +41,12 @@ const PoseBlend::Pose *PoseBlend::drawnPose(std::uint32_t record) const {
 
 void PoseBlend::fetch(Core &core, std::optional<float> replaying) {
   const std::uint32_t record = core.r[psx::cpu::kA0];
-  psx::cpu::callOriginalToReturn(
-      core, layout_.objects.poseFetch, psx::cpu::ExecutionBudget::currentTurn(core), "Spider pose");
+  // A record's first fetch of an animation unpacks all its frames: a long one takes several fields.
+  psx::cpu::callOriginalResumingToReturn(core,
+                                         "Spider pose",
+                                         layout_.objects.poseFetch,
+                                         core.r[psx::cpu::kRa],
+                                         psx::cpu::kResumeToExitTurns);
   const std::uint32_t pose = core.r[psx::cpu::kV0];
   const std::uint32_t parts = posePartCount(core, layout_.objects, record);
   if (parts == 0u || parts > posePartLimit) {
