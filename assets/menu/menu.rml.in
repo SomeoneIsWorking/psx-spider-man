@@ -32,6 +32,7 @@
 			</pane>
 
 			<pane id="details" title="Details">
+				<select-button toggle="steady_3d" help="Straight textures, still edges. Off is the console's look."><key>Steady 3D</key><value></value></select-button>
 				<select-button toggle="smooth_geometry" help="Rounds off the corners of curved shapes."><key>Smooth shapes</key><value></value></select-button>
 				<select-button toggle="visual_packs" help="Uses the added picture packs."><key>Picture packs</key><value></value></select-button>
 			</pane>
