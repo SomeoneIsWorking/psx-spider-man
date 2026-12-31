@@ -6,7 +6,7 @@ symptom: "with the resolution turned up the world looks bendy: the floor shifts 
 state_items: [S008]
 tags: [spiderman1,spiderman2,render,user-report]
 created: 2026-12-30
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 
 Source: psx-spider-man GitHub issue 2, 2026-12-30, Windows, picture of 2560x1440. No version, level or settings given.
@@ -20,7 +20,7 @@ A second player (GitHub issue 3, v0.4.3, Windows 11) names the same: the world's
 drawn from two sites that are not marked. Those faces kept the console's flat texture walk, which bends a wall's lines along each panel's
 diagonal and makes them swim as the camera moves.
 
-**Fix.** psxport 0330: every textured polygon whose corners have depths gets straight textures. Not in v0.4.4; the next release carries it.
+**Fix.** psxport 0330: every textured polygon whose corners have depths gets straight textures. Not in v0.4.4; released in v0.5.2, 2026-12-31, answered on issue 3.
 
 Released in v0.5.0 and answered on GitHub issue 2, 2026-12-30.
 
@@ -44,4 +44,4 @@ Left as retail: in `l2a2` the game itself hides the recess above the ceiling and
 Released in v0.5.1, 2026-12-30, with a correction on GitHub issues 2 and 3. Whether the flashing pieces are the "flickering in the background" of issue 2 is not known: the reporter was asked for the level or a marked spot.
 
 **Third cause (GitHub issue 3, v0.5.1, 2026-12-31).** The skies: colour bands with no texture, blended flat across the screen and kinked where
-their polygons meet. Fixed in psxport 0334; the next release carries it.
+their polygons meet. Fixed in psxport 0334; released in v0.5.2, 2026-12-31, answered on issue 3.
