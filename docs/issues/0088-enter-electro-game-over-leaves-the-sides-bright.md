@@ -1,7 +1,7 @@
 ---
 id: "0088"
 title: "The game over shade leaves the sides bright at 16:9"
-status: open
+status: resolved
 symptom: "on Enter Electro's game over screen the picture is dark in the middle and bright in a strip at each side"
 state_items: [S008, S016]
 tags: [spiderman1,spiderman2,widescreen]
@@ -16,4 +16,7 @@ Found by psxport's picture warnings (psxport 0333) run on `e1m1_t`.
 and lays flat quads over it; the game over screen (`0x80017940`) then shows that copy.
 
 **Where it stops.** When the rows are applied the canvas's margins are 0 on both sides while its reach is 172 columns, so only the 512 retail
-columns are darkened. The next thing to find is why the canvas of that record has no margins; on 2026-12-16 it had them (0035).
+columns are darkened.
+
+**Cause and fix.** The tint runs over frames the game never shows, and psxport kept those records without their margins (psxport 0336).
+With that fixed the whole 16:9 picture is darkened (seen 2026-12-31). The release after v0.5.2 carries it.
