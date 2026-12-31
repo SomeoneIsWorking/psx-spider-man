@@ -28,6 +28,10 @@ PlayStation discs. One program holds both and asks which one to play.
 - **More web zips.** On a wall, Swing zips up it. While you aim, Zip goes to the point you aim at. Both are one option
   you can turn off.
 - **Saves without a memory card.** The menus talk about saved games, and nothing asks you to insert or format a card.
+- **Aiming with the mouse or the stick.** The web and the web zip follow every movement of the mouse.
+- **Straight textures.** Buildings and streets do not bend or swim as they do on the PlayStation.
+- **Speed up.** The game runs two, three or four times as fast while a key is held.
+- **Touch controls** with buttons made for these games, shown at the first touch.
 
 ## What you need
 
