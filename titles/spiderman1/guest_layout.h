@@ -18,6 +18,10 @@ namespace spider::spider1 {
 
 // The current level name, beside the mode argument block at 0x800A5688.
 inline constexpr uint32_t levelName = 0x800A568Cu;
+// Game_armour in the game record: the Spider-Armor he left the last level in (a byte).
+inline constexpr uint32_t recordArmour = 0x800A5701u;
+// Game_costume in the game record (a byte).
+inline constexpr uint32_t recordCostume = 0x800A5704u;
 // Gameplay loop FUN_8002C174 runs while zero; the value it stops on is main's jump table selector.
 inline constexpr uint32_t primaryModeState = 0x800B4F34u;
 // FUN_8005E748(n): spins until the field counter is n past its value at the call.

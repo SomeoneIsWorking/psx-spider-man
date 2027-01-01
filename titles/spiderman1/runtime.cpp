@@ -91,7 +91,7 @@ constexpr StageAutosave::Layout stageAutosave{
     .record = 0x800A5688u,
     .recordBytes = 0xB4u,
     .inProgress = 0x800A5700u,
-    .recordCostume = 0x800A5704u,
+    .recordCostume = recordCostume,
     .fileBuffer = 0x800967CCu,
     .slotsOffset = 0x200u,
     .slotCount = 8u,

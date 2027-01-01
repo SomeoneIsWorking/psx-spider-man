@@ -153,7 +153,8 @@ void FrameDriver::traceMode(Core &core) {
   const std::uint32_t player = core.mem_r32(playerList);
   lucent::info(
       "load",
-      "mode {} -> {} level {} -> {} at displayed {} undisplayed {} player 0x{:08X} at {} {} {}",
+      "mode {} -> {} level {} -> {} at displayed {} undisplayed {} player 0x{:08X} at {} {} {} "
+      "suit {} armour {}",
       traceMode_,
       mode,
       traceLevel_,
@@ -165,7 +166,9 @@ void FrameDriver::traceMode(Core &core) {
       player != 0u ? static_cast<std::int32_t>(core.mem_r32(player + replay::objectPosition + 4u))
                    : 0,
       player != 0u ? static_cast<std::int32_t>(core.mem_r32(player + replay::objectPosition + 8u))
-                   : 0);
+                   : 0,
+      core.mem_r8(recordCostume),
+      core.mem_r8(recordArmour));
   traceMode_ = mode;
   traceLevel_ = level;
 }
