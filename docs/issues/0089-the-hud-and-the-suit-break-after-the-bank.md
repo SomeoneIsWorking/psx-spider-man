@@ -32,4 +32,7 @@ only, no palette.
 **Since then** the `[load]` line of the log names the suit and the armour carried (`suit 0 armour 1`), so the next log tells the two apart. In a
 run it says 1 from `L2A1_T` on, and still after quitting to the title and choosing Continue: this player quit and continued twice.
 
+**Asked 2027-01-01** on the report, in Portuguese: how the suit and HUD looked (white and blue?), a picture if it was anything else, and whether v0.5.3
+still does it. The reply also says the bending textures are fixed since v0.4.2.
+
 **Left:** the player's answer or a picture. A white suit with a blue HUD is the armour; anything else reopens the search.
