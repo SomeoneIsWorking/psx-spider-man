@@ -175,6 +175,13 @@ private:
         }
       }
     }
+    std::array<std::array<std::uint32_t, cells + 1u>, 3> edges{};
+    for (std::uint32_t step = 0; step <= cells; ++step) {
+      edges[0][step] = at(step, 0u);
+      edges[1][step] = at(cells, step);
+      edges[2][step] = at(cells - step, cells - step);
+    }
+    seal(edges);
     draw();
   }
 
@@ -190,14 +197,62 @@ private:
       const std::uint32_t here = ((piece / cells) * row) + (piece % cells);
       record(piece, {here, here + 1u, here + row, here + row + 1u}, false);
     }
+    std::array<std::array<std::uint32_t, cells + 1u>, 4> edges{};
+    for (std::uint32_t step = 0; step <= cells; ++step) {
+      edges[0][step] = step;
+      edges[1][step] = (step * row) + cells;
+      edges[2][step] = (cells * row) + cells - step;
+      edges[3][step] = (cells - step) * row;
+    }
+    seal(edges);
     draw();
+  }
+
+  // Each inner vertex of the outline stepped one pixel outward, as retail's seals do for a split
+  // face: the neighbour across an edge has no vertex there. `edges` go once around.
+  template <std::size_t N>
+  void seal(const std::array<std::array<std::uint32_t, cells + 1u>, N> &edges) {
+    float area = 0.0F;
+    for (const auto &edge : edges) {
+      const GtePlace &from = places_[edge.front()];
+      const GtePlace &to = places_[edge.back()];
+      area += (from.x * to.y) - (to.x * from.y);
+    }
+    const float turn = area < 0.0F ? -1.0F : 1.0F;
+    for (const auto &edge : edges) {
+      const GtePlace &from = places_[edge.front()];
+      const GtePlace &to = places_[edge.back()];
+      const float outX = to.y < from.y ? -turn : turn;
+      const float outY = to.x < from.x ? turn : -turn;
+      for (std::uint32_t step = 1; step < cells; ++step) {
+        GtePlace place = places_[edge[step]];
+        const Pixel stepped{.x = std::floor(place.x) + outX, .y = std::floor(place.y) + outY};
+        place.x += edgeCover * outX;
+        place.y += edgeCover * outY;
+        project(edge[step], stepped, place);
+      }
+    }
+  }
+
+  static std::uint32_t whole(float value) {
+    return static_cast<std::uint32_t>(std::lround(value)) & 0xFFFFu;
+  }
+
+  struct Pixel {
+    float x;
+    float y;
+  };
+
+  // The projected vertex's word at `pixel`, its exact place noted.
+  void project(std::uint32_t index, const Pixel &pixel, const GtePlace &place) {
+    const std::uint32_t at = projected_ + ((firstVertex + index) * 8u);
+    const std::uint32_t word = whole(pixel.x) | (whole(pixel.y) << 16);
+    core_.mem_w32(at, word);
+    core_.vertexPlaces.note(at, word, {.place = place, .site = sites_[index]});
   }
 
   void vertex(std::uint32_t index, const ClipVertex &vertex) {
     const ViewCorner &view = vertex.view;
-    const auto whole = [](float value) {
-      return static_cast<std::uint32_t>(std::lround(value)) & 0xFFFFu;
-    };
     const std::uint32_t at = (firstVertex + index) * 8u;
     core_.mem_w32(views_ + at, whole(view.x) | (whole(view.y) << 16));
     core_.mem_w32(views_ + at + 4u, 0u);
@@ -216,10 +271,11 @@ private:
       place.v = v - static_cast<float>(wholeV);
       texels_[index] = wholeU | (wholeV << 8);
     }
-    const std::uint32_t word = whole(place.x) | (whole(place.y) << 16);
-    core_.mem_w32(projected_ + at, word);
+    // The GTE cuts a place down to its pixel; a rounded word leaves a gap to an uncut neighbour.
+    places_[index] = place;
+    sites_[index] = view.noted.site;
+    project(index, {.x = std::floor(place.x), .y = std::floor(place.y)}, place);
     core_.mem_w32(projected_ + at + 4u, whole(view.z) | (anywhere << 16));
-    core_.vertexPlaces.note(projected_ + at, word, {.place = place, .site = view.noted.site});
     if (face_.has(colouredFlag)) {
       core_.mem_w32(colours_ + (index * 4u),
                     whole(vertex.colour[0]) | (whole(vertex.colour[1]) << 8) |
@@ -264,6 +320,8 @@ private:
   std::uint32_t faces_;
   std::uint32_t colours_;
   std::array<std::uint32_t, mostVertices> texels_{};
+  std::array<GtePlace, mostVertices> places_{};
+  std::array<std::uint32_t, mostVertices> sites_{};
 };
 
 class ClippedList {

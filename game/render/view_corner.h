@@ -9,6 +9,10 @@ class Core;
 
 namespace spider::render {
 
+// How far an edge vertex's place moves of the whole pixel its word is stepped: enough to cover the
+// seam to a neighbour split otherwise, too little to shift the picture.
+inline constexpr float edgeCover = 0.25F;
+
 // The projection the GTE holds: H and the screen offset, in pixels.
 struct Projection {
   float focal = 0.0F;

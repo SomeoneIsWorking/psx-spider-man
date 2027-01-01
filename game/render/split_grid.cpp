@@ -20,9 +20,6 @@ constexpr std::uint32_t rowStride = 0x80u;
 constexpr std::uint32_t columnStride = 0x10u;
 constexpr std::uint32_t rejectMask = 0x6000E000u;
 constexpr std::uint32_t skipBit = 0x40u;
-// How far an edge vertex's place moves of the whole pixel its word is stepped: enough to cover the
-// seam to a neighbour split otherwise, too little to shift the picture.
-constexpr float edgeCover = 0.25F;
 // A grid vertex: its word, its texture coordinates.
 constexpr std::uint32_t gridTexels = 8u;
 // A projected vertex's view x and y lie a fixed way on.
